@@ -343,6 +343,7 @@ async function restoreSubjectPurchase(){
    if(data.subjectKey!==subject){setPaymentNote('저장된 구매 정보와 현재 출생정보가 일치하지 않습니다. 이 보고서는 열 수 없습니다.');return false;}
    updateSubjectPurchase(subject,{status:'paid'});
    $('purchase-overlay').hidden=true;
+   $('buy-btn').textContent='구매한 17개 장 다시 열기';
    showPremiumReport(data);
    return true;
   }
@@ -365,6 +366,7 @@ function render(data,y,m,d,h,minute){
  premiumProfile=getLuckProfile(data,y,m,d,h,minute);
  $('results').classList.remove('restored'); $('report').classList.remove('on');
  reportText='';$('payment-status').textContent='';$('payment-status').classList.remove('on');
+ $('buy-btn').textContent='전체 심층 풀이 열람하기 ›';
  const pillars=[['시주',data.hour],['일주',data.day],['월주',data.month],['연주',data.year]];
  $('pillars').innerHTML=pillars.map(([label,p])=>`<div class="pillar"><small>${label}</small><div class="hanja-box"><span class="hanja-top">${p?STEM_H[p.s]:'·'}</span><span class="hanja-bottom">${p?BRANCH_H[p.b]:'·'}</span></div><div class="hangul">${p?STEMS[p.s]+BRANCHES[p.b]:'시간 미상'}</div></div>`).join('');
  $('result-year').textContent=`${STEMS[data.year.s]}${BRANCHES[data.year.b]}년생`;
@@ -462,6 +464,10 @@ function closeCheckout(){
 }
 async function openCheckout(){
  if(!premiumInput){setPaymentNote('먼저 무료 사주를 계산해 주세요.');$('saju-form').scrollIntoView({behavior:'smooth'});return;}
+ // A paid reading must not cause another charge when the same subject is selected.
+ if(activeSubjectKey&&getSubjectPurchase(activeSubjectKey)){
+  if(await restoreSubjectPurchase())return;
+ }
  checkoutFocusReturn=document.activeElement;
  checkoutModal.hidden=false;
  document.body.classList.add('checkout-open');
@@ -623,7 +629,9 @@ async function restorePurchase(){
     if(data.subjectKey&&/^[a-f0-9]{64}$/.test(data.subjectKey)){
       updateSubjectPurchase(data.subjectKey,{token,orderId:match?.record?.orderId||'',status:'paid'});
     }
-    $('purchase-overlay').hidden=true;showPremiumReport(data);return;
+    $('purchase-overlay').hidden=true;
+    if(activeSubjectKey&&data.subjectKey===activeSubjectKey)$('buy-btn').textContent='구매한 17개 장 다시 열기';
+    showPremiumReport(data);return;
    }
    if(response.status===402 && attempts++<12 && data.error!=='취소된 주문입니다.'){
     setPaymentNote('아직 결제 완료 통보를 기다리고 있습니다. 잠시 후 다시 확인합니다…');
