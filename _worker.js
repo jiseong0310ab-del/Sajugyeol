@@ -74,14 +74,15 @@ function tenGod(day, other){
 function namePillar(p){return p?`${STEMS[p.s]}${ZHI[p.b]}(${STEMS_HANJA[p.s]}${ZHI_HANJA[p.b]})`:'미상';}
 function exactPair(a,b,table){return table.some(([x,y])=>(a===x&&b===y)||(a===y&&b===x));}
 function normalizeProfile(value,p){
- if(!value||typeof value!=='object')return {sex:'unspecified',year:null,startYears:null,dir:null};
+ if(!value||typeof value!=='object')value={};
  const sex=['male','female','unspecified'].includes(value.sex)?value.sex:'unspecified';
  const year=Number.isInteger(value.year)&&value.year>=1900&&value.year<=2027?value.year:null;
  // Client computes age from the actual 12 seasonal boundaries. Verify bounds here;
  // no raw birth date or time is persisted with the payment provider.
  const startYears=typeof value.startYears==='number'&&Number.isFinite(value.startYears)&&value.startYears>=0&&value.startYears<=11?value.startYears:null;
  const dir=(sex==='unspecified')?null:((p.year.s%2===0)===(sex==='male')?1:-1);
- return {sex,year,startYears:dir!==null?startYears:null,dir};
+ const concern=['general','family','money','career','relationships','later'].includes(value.concern)?value.concern:'general';
+ return {sex,year,startYears:dir!==null?startYears:null,dir,concern};
 }
 function decidePatterns(p){
  const a=[['연지',p.year.b],['월지',p.month.b],['일지',p.day.b],...(p.hour?[['시지',p.hour.b]]:[])];
@@ -113,6 +114,36 @@ function yearMarker(natal,y){
  }
  return found.length?found.join(', '):'주요 육합·충 표식 없음';
 }
+
+const FORTUNE_STAGES=['장생','목욕','관대','건록','제왕','쇠','병','사','묘','절','태','양'];
+const FORTUNE_START=[11,6,2,9,2,9,5,0,8,3];
+const FORTUNE_MEANINGS={
+ 장생:'새로운 기반과 출발',목욕:'시도와 조율',관대:'사회적 역할을 넓히는 시기',건록:'주도성을 안정적으로 사용하는 모습',제왕:'강한 추진력을 조절하는 문제',쇠:'기존 자원을 관리하는 문제',병:'생활을 재점검하는 상징',사:'한 일을 정리하고 돌아보는 상징',묘:'자원을 모으고 보존하는 상징',절:'익숙한 방식에 질문을 던지는 상징',태:'아직 보이지 않는 가능성을 구상하는 상징',양:'환경을 다듬고 준비하는 상징'};
+function fortuneStage(dayStem,b){return FORTUNE_STAGES[mod60(dayStem%2===0?b-FORTUNE_START[dayStem]:FORTUNE_START[dayStem]-b,12)];}
+function fullRelations(p){
+ const pillars=[['연지',p.year.b],['월지',p.month.b],['일지',p.day.b],...(p.hour?[['시지',p.hour.b]]:[])];
+ const set=new Set(pillars.map(x=>x[1])),out=[];
+ const combos=[['육합',BRANCH_HARMONY],['육충',BRANCH_CLASH]];
+ for(const [kind,pairs] of combos)for(const [a,b] of pairs)for(const L of pillars.filter(x=>x[1]===a))for(const R of pillars.filter(x=>x[1]===b))out.push(kind+' '+ZHI[a]+ZHI[b]+' — '+L[0]+'과 '+R[0]]);
+ const triple=[[8,0,4,'수'],[11,3,7,'목'],[2,6,10,'화'],[5,9,1,'금']];
+ const seasons=[[2,3,4,'목'],[5,6,7,'화'],[8,9,10,'금'],[11,0,1,'수']];
+ for(const [a,b,c,e] of triple){
+  const n=[a,b,c].filter(x=>set.has(x)).length;
+  if(n===3)out.push('삼합 '+ZHI[a]+ZHI[b]+ZHI[c]+' — '+e+'의 세 글자 조합');
+  else if(n===2&&set.has(b))out.push('반합 '+[a,b,c].filter(x=>set.has(x)).map(x=>ZHI[x]).join('')+' — '+e+'의 부분 조합(완성된 삼합 아님)');
+ }
+ for(const [a,b,c,e] of seasons)if([a,b,c].every(x=>set.has(x)))out.push('방합 '+ZHI[a]+ZHI[b]+ZHI[c]+' — '+e+'의 계절 조합');
+ return out;
+}
+const FOCUS_GUIDES={
+ general:{title:'삶의 선택을 돌아보는 종합 질문',prompt:'계획을 바꾸어야 할 때와 밀고 나가야 할 때를 구분할 나만의 객관적 기준은 무엇인가요?',action:'다음 한 달의 가장 중요한 선택을 적고, 실행 조건과 중단 조건을 따로 적어 보세요.'},
+ family:{title:'가족과 자녀 사이에서 먼저 확인할 질문',prompt:'나는 가까운 사람에게 나의 바람을 말하고 있나요, 아니면 상대가 이미 알고 있을 거라 생각하나요?',action:'가족 한 명에게 조언 대신 바라는 점을 먼저 물어보는 대화를 시도해 보세요.'},
+ money:{title:'재물·사업 판단에서 먼저 점검할 질문',prompt:'큰 기회라고 느껴지는 순간에도 감당 가능한 손실과 생활비를 분리했나요?',action:'예상 매출·고정비·손실 상한을 한 장의 숫자표로 만든 뒤 결정을 내리세요.'},
+ career:{title:'일과 진로에서 놓치지 말아야 할 질문',prompt:'내가 오래 유지해 온 역할과 지금 바꾸고 싶은 역할은 무엇이 다르며 무엇은 같나요?',action:'한 달 동안 내가 에너지를 얻는 일과 소진되는 일을 세 가지씩 기록해 보세요.'},
+ relationships:{title:'인연과 반복된 갈등을 위한 질문',prompt:'상대가 실제로 한 말과 내가 해석해서 받아들인 말을 구분해 보았나요?',action:'갈등이 생기면 사실·내 생각·상대에게 물어볼 질문을 한 줄씩 나누어 적으세요.'},
+ later:{title:'인생 후반기의 우선순위를 위한 질문',prompt:'시간과 자원이 제한된다면 앞으로 남기고 싶은 관계와 활동은 무엇인가요?',action:'건강·가족·생활비·소속감 중 다음 3개월에 직접 관리할 수 있는 것부터 정해 보세요.'}
+};
+
 function report(p,profileData){
  const profile=normalizeProfile(profileData,p),me=p.day.s,day=PERSONALITY[me],god=(s)=>tenGod(me,s);
  const pillars=[['연주',p.year],['월주',p.month],['일주',p.day],...(p.hour?[['시주',p.hour]]:[])];
@@ -153,6 +184,61 @@ function report(p,profileData){
  {title:'第九章 · 건강과 인생 후반기: 운명보다 일상',text:`사주로 병명·수명·치료 적합성이나 사고 시점을 판정할 수 없습니다. 건강에 관한 걱정은 검진·상담으로 확인하는 것이 먼저입니다. 여기서는 '후반기에 무엇을 지키고 싶은가'라는 질문을 다룹니다.\n\n${day.core} ${day.risk}\n\n월지 ${ZHI[p.month.b]}의 ${season} 상징과 ${gA[0]}의 주제를 함께 읽으면, 나의 책임을 유지하기 위한 회복과 생활 리듬을 점검하는 계기가 될 수 있습니다.\n\n[나의 후반기 준비]\n- 몸: 생활 리듬을 유지하기 위한 나만의 작은 규칙 하나.\n- 관계: 꾸준히 연락하고 싶은 두 사람.\n- 일: 돈이 들지 않아도 오래 하고 싶은 활동 하나.\n- 자산: 매월 지켜야 할 생활비와 비상자금 기준 하나.\n\n해당 항목은 사주가 밝혀낸 미래가 아니라 지금 선택할 수 있는 실천 목록입니다.`},
  {title:'終章 · 내 인생의 다음 30일을 쓰는 법',text:`이 보고서의 계산 재료는 일간 ${STEMS[me]}, 월지 ${ZHI[p.month.b]}, 십성 배치(${mainG}·${secG}), 지장간, 합충, 그리고 ${daewoon?'대운·':'대운 미표시·'}세운입니다. 그 위에 적힌 문장들은 당신이 실제 삶에서 확인할 질문들이지 정해진 결말이 아닙니다.\n\n[첫째 주] 가족이나 가까운 사람에게 기대하는 바를 한 문장으로 적습니다.\n[둘째 주] 재물·사업 판단의 손실 한도와 근거 자료를 먼저 확인합니다.\n[셋째 주] ${e.practice}\n[넷째 주] 올해의 세운 십성 하나를 골라 내 행동으로 바꿀 수 있는 질문을 만듭니다.\n\n${day.relation}\n\n좋은 사주는 겁을 주며 결제를 강요하지 않습니다. 나의 이야기를 조금 더 넓은 각도에서 바라보는 데 이 자료가 도움이 되었기를 바랍니다.`}
  ];
+
+ const detailedFortune=pillars.map(([nm,x])=>{
+  const phase=fortuneStage(me,x.b);
+  return nm+' '+ZHI[x.b]+'('+ZHI_HANJA[x.b]+') → '+phase+' · '+FORTUNE_MEANINGS[phase];
+ }).join('\n');
+ const allRelations=fullRelations(p);
+ const deepRelations=allRelations.length?allRelations.join('\n'):'대표적인 육합·육충·삼합·반합·방합 조합이 이 원국에서는 확인되지 않았습니다.';
+ const dayStage=fortuneStage(me,p.day.b),monthStage=fortuneStage(me,p.month.b);
+ const guide=FOCUS_GUIDES[profile.concern]||FOCUS_GUIDES.general;
+ const fullRelNote=allRelations.length?allRelations[0]+' 등이 관찰됩니다. 조합이 겹치거나 다른 형식의 관계가 함께 나타날 수 있어 한 글자로 단정하지 않습니다.':'대표 지지 합충 관계가 보이지 않지만, 그것만으로 갈등의 유무를 추정할 수 없습니다.';
+ sections.splice(4,0,
+  {title:'精密章 A · 12운성: 일간이 네 지지에서 만나는 단계',text:`12운성은 일간을 중심으로 네 지지가 어느 전통적 생애 단계에 대응하는지 보여주는 조견표입니다. 이 감정서는 음간 역행과 화토동궁 방식을 사용합니다.
+
+[실제 원국 자리별 단계]
+${detailedFortune}
+
+[중심 자리의 연결]
+월지 ${ZHI[p.month.b]}의 ${monthStage}와 일지 ${ZHI[p.day.b]}의 ${dayStage}를 함께 확인합니다. 월지는 계절과 사회적 환경을 읽는 자리이고 일지는 가까운 생활을 보는 자리로 다룹니다. ${monthStage}에서는 ${FORTUNE_MEANINGS[monthStage]}을, ${dayStage}에서는 ${FORTUNE_MEANINGS[dayStage]}을 상징적인 질문으로 활용할 수 있습니다.
+
+12운성의 '병·사·묘·절'이라는 이름은 건강상 질환·사망·불행을 예고하지 않습니다. 이 표만으로 사주의 신강·신약, 희신·용신을 확정하지 않습니다.`},
+  {title:'精密章 B · 삼합·방합·반합과 육합·육충의 교차',text:`지지의 관계를 두 글자(육합·육충), 세 글자(삼합·방합), 부분 조합(반합)으로 따로 확인했습니다. 각 표식은 원국에서 실제 있는 지지만으로 판정합니다.
+
+[명식에서 발견한 관계]
+${deepRelations}
+
+[자리별 해석의 한계]
+${fullRelNote}
+
+삼합 세 글자가 전부 모인 경우와 중심 글자가 있는 반합을 구분했습니다. 방합 역시 세 글자가 모두 있는 경우에만 표시합니다. '합'이라는 이름만으로 유리한 사건을, '충'이라는 이름만으로 이혼·사고·실패를 예고하지 않습니다.
+
+[현실의 질문]
+내가 반복하는 관계 갈등이 실제로 존재한다면, 상대가 한 말과 내가 해석한 말을 나누어 적고 해결 가능한 대화부터 시작해 보세요.`}
+ );
+ sections.splice(sections.length-1,0,{
+  title:'特別章 · 지금 가장 궁금한 주제에 대한 집중 해석: '+guide.title,
+  text:`[사용자가 직접 고른 관심 주제]
+${guide.title}
+
+[이 명식에서 확인한 근거]
+일간 ${STEMS[me]} — ${day.symbol}. 월지 ${ZHI[p.month.b]} — ${season} 계절. 겉천간과 지지 정기에서 비교적 두드러지는 전통 분류는 ${mainG}(${groupList[0][1]}개), ${secG}(${groupList[1][1]}개)입니다.
+
+월지 12운성은 ${monthStage}, 일지 12운성은 ${dayStage}입니다. 지지 관계로는 ${allRelations.length?allRelations.slice(0,3).join(' / '):'대표적 합·충·삼합·방합 표식 없음'}.
+
+[이 자료를 읽는 방식]
+${day.core} ${gA[1]} 이러한 요소는 독립적으로 검증된 성격 진단이나 미래 사건의 증거가 아닙니다. 실제 경험에 맞는 부분만 자기성찰의 질문으로 사용해 보세요.
+
+[나를 위한 세부 질문]
+${guide.prompt}
+
+[현실에서 시험할 한 가지 행동]
+${guide.action}
+
+이 장은 선택한 주제에 초점을 맞추지만 타인 마음이나 계약 결과, 건강상 변화, 돈이 들어올 시기를 예언하지 않습니다.`
+ });
+
  const subtitle=`일간 ${STEMS[me]}(${STEMS_HANJA[me]}) · 십성·지장간·합충·${daewoon?'대운·':''}3년 세운 · ${sections.length}개 장`;
  return {title:`${day.symbol}의 사주결 심층 감정서`,subtitle, sections, methodology:{season,dayStem:STEMS[me],hidden:roots.length,tenGods:exposed.length+roots.length,daeun:!!daewoon,years:[thisYear,thisYear+1,thisYear+2]}};
 }
@@ -180,9 +266,9 @@ export default {
    const pro=normalizeProfile(data.profile,p);
    const orderId=crypto.randomUUID();const secret=Array.from(crypto.getRandomValues(new Uint8Array(32))).map(x=>x.toString(16).padStart(2,'0')).join('');
    try{await env.DB.prepare('INSERT INTO orders (order_id, access_token, status, amount, pillars, profile) VALUES (?,?,?,?,?,?)')
-     .bind(orderId,secret,'pending',PRICE_KRW,JSON.stringify(p),JSON.stringify({sex:pro.sex,year:pro.year,startYears:pro.startYears})).run();}
+     .bind(orderId,secret,'pending',PRICE_KRW,JSON.stringify(p),JSON.stringify({sex:pro.sex,year:pro.year,startYears:pro.startYears,concern:pro.concern})).run();}
    catch(e){return deny('주문 정보를 저장하지 못했습니다.',503)}
-   const form=new URLSearchParams({cmd:'payrequest',userid:env.PAYAPP_USERID,goodname:'사주결 프리미엄 종합 감정서 10개 장',price:String(PRICE_KRW),recvphone:phone,
+   const form=new URLSearchParams({cmd:'payrequest',userid:env.PAYAPP_USERID,goodname:'사주결 프리미엄 종합 감정서 13개 장',price:String(PRICE_KRW),recvphone:phone,
     reqaddr:'0',feedbackurl:url.origin+'/api/payapp-feedback',returnurl:url.origin+'/?access_token='+secret,
     var1:orderId,var2:'SAJUGYEOL_12900',smsuse:'n',checkretry:'y',openpaytype:'card,kakaopay,naverpay,tosspay,rbank'});
    let result;try{
