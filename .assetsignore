@@ -1,0 +1,20 @@
+# Server-only code and project metadata must not be publicly served as static assets
+_worker.js
+wrangler.jsonc
+wrangler.toml
+wrangler.json
+schema.sql
+README.md
+.gitignore
+.assetsignore
+.git/**
+.github/**
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+package.json
+package-lock.json
+node_modules/**
+*.zip
+*.pdf
