@@ -15,5 +15,6 @@
       "database_name": "sajugyeol-orders",
       "database_id": "a7b20567-c82c-4a83-af56-7760bf97064a"
     }
-  ]
+  ],
+  "keep_vars": true
 }
