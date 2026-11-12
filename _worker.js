@@ -308,7 +308,7 @@ export default {
    catch(e){return deny('주문 정보를 저장하지 못했습니다.',503)}
    const form=new URLSearchParams({cmd:'payrequest',userid:env.PAYAPP_USERID,goodname:'사주결 프리미엄 밀서와 종합 감정서 17개 장',price:String(PRICE_KRW),recvphone:phone,
     reqaddr:'0',feedbackurl:url.origin+'/api/payapp-feedback',returnurl:url.origin+'/?access_token='+secret,
-    var1:orderId,var2:'SAJUGYEOL_9900',smsuse:'n',checkretry:'y',openpaytype:'card,kakaopay,naverpay,tosspay,rbank'});
+    var1:orderId,var2:'SAJUGYEOL_9900',smsuse:'n',checkretry:'y',openpaytype:'card,kakaopay,naverpay,tosspay,applepay,payco,smilepay,rbank'});
    let result;try{
      const r=await fetch('https://api.payapp.kr/oapi/apiLoad.html',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:form.toString()});
      if(!r.ok)throw Error('payapp_unavailable');
