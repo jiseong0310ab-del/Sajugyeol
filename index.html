@@ -108,7 +108,7 @@ body:before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.08;ba
   <div class="checkout-total"><span>프리미엄 감정서 · 1회 결제</span><strong>10,000원</strong></div>
   <form id="checkout-form">
    <label class="checkout-label" for="buyer-phone">결제 요청용 휴대전화번호</label>
-   <input id="buyer-phone" class="checkout-phone" name="buyer-phone" type="tel" inputmode="tel" autocomplete="tel-national" pattern="01[016789][0-9]{7,8}" maxlength="13" placeholder="01012345678" aria-describedby="phone-note" required>
+   <input id="buyer-phone" class="checkout-phone" name="buyer-phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="13" placeholder="01012345678" aria-describedby="phone-note" required>
    <p id="phone-note" class="checkout-help">페이앱 결제 요청에 필요한 한국 휴대전화번호입니다. 문자 발송은 요청하지 않으며, 사주결 주문 DB에는 번호를 저장하지 않습니다.</p>
    <div class="checkout-alert" id="checkout-alert" role="status" aria-live="polite"></div>
    <button class="checkout-submit" id="checkout-submit" type="submit" disabled>결제 가능 여부 확인 중…</button>
