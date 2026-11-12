@@ -325,9 +325,11 @@ export default {
    const p=cleanPillars(data?.pillars);if(!p)return deny('먼저 사주 결과를 생성해 주세요.');
    const phone=String(data?.phone||'').replace(/[^0-9]/g,'');if(!/^01[016789]\d{7,8}$/.test(phone))return deny('한국 휴대전화번호를 확인해 주세요.');
    const pro=normalizeProfile(data.profile,p);
+   const subjectKey=String(data.subjectKey||'');
+   if(!/^[a-f0-9]{64}$/.test(subjectKey))return deny('구매할 명식 정보를 다시 확인해 주세요. 페이지를 새로고침해 주세요.');
    const orderId=crypto.randomUUID();const secret=Array.from(crypto.getRandomValues(new Uint8Array(32))).map(x=>x.toString(16).padStart(2,'0')).join('');
    try{await env.DB.prepare('INSERT INTO orders (order_id, access_token, status, amount, pillars, profile) VALUES (?,?,?,?,?,?)')
-     .bind(orderId,secret,'pending',PRICE_KRW,JSON.stringify(p),JSON.stringify({sex:pro.sex,year:pro.year,startYears:pro.startYears,concern:pro.concern,storyTopic:pro.storyTopic})).run();}
+     .bind(orderId,secret,'pending',PRICE_KRW,JSON.stringify(p),JSON.stringify({sex:pro.sex,year:pro.year,startYears:pro.startYears,concern:pro.concern,storyTopic:pro.storyTopic,subjectKey})).run();}
    catch(e){return deny('주문 정보를 저장하지 못했습니다.',503)}
    const form=new URLSearchParams({cmd:'payrequest',userid:env.PAYAPP_USERID,goodname:'사주결 프리미엄 밀서와 종합 감정서 17개 장',price:String(PRICE_KRW),recvphone:phone,
     reqaddr:'0',feedbackurl:url.origin+'/api/payapp-feedback',returnurl:url.origin+'/?access_token='+secret,
@@ -378,7 +380,7 @@ export default {
    if(row.status!=='paid')return deny(row.status==='cancelled'?'취소된 주문입니다.':'결제 완료 통보를 기다리고 있습니다.',402);
    let p,pro;try{p=cleanPillars(JSON.parse(row.pillars));pro=JSON.parse(row.profile)}catch{}
    if(!p)return deny('보고서 입력 정보 오류',503);
-   return json(report(p,pro));
+   return json({...report(p,pro),subjectKey:typeof pro.subjectKey==='string'?pro.subjectKey:null});
   }
   if(path.startsWith('/api/'))return deny('지원하지 않는 API입니다.',404);
   return env.ASSETS.fetch(request);
