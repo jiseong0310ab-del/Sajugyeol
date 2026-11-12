@@ -111,3 +111,25 @@
 - `POST /api/create-checkout`과 `/api/payapp-feedback`·`/api/report`의 서버 검증·주문별 토큰 복원은 계속 유지합니다.
 - **상용 결제는 아직 비활성화**: Cloudflare Worker 런타임의 `ENABLE_PAYMENTS=true`와 `LEGAL_READY=true`가 모두 필요하며, 먼저 판매자·환불·개인정보 고지 확정, D1 `schema.sql` 실행, 페이앱 실계정 승인, 이전에 공개된 키 교체, 승인·취소 실거래 검증이 필요합니다.
 - Cloudflare Secret은 GitHub에 올리면 안 됩니다. 이 저장소의 `wrangler.jsonc`에 비밀키를 추가하지 마세요.
+
+
+## 2026-11-13 운영자 전용 유료 보고서 검수 및 실제 결제 시험
+
+### A. 결제 없이 본인만 17개 장 미리보기
+1. Cloudflare Worker `sajugyeol` → Settings → Variables and Secrets에서 `ADMIN_PREVIEW_KEY`에 **32자 이상 무작위 비밀키(Secret)**를 직접 저장합니다. 키는 GitHub, 채팅, 공유 링크에 넣지 않습니다.
+2. 같은 위치에 `ENABLE_ADMIN_PREVIEW=true`를 Variable로 추가합니다. 저장 후 배포를 확인합니다.
+3. `https://sajugyeol.dark-smoke-6a9b.workers.dev/?admin_preview=1`에 접속, 실제로 출생정보를 입력해 무료 명식을 계산합니다.
+4. 결과의 OWNER QA 패널에 비밀키 입력 → **17개 장 미리보기 열기**. 결제 주문·D1 주문 변경은 발생하지 않습니다.
+5. 미리보기를 마친 뒤 `ENABLE_ADMIN_PREVIEW=false`로 다시 닫습니다.
+
+`POST /api/admin-preview`는 올바른 관리자 키가 없으면 403, 기능이 꺼져 있으면 404를 반환합니다. 관리자 키 입력값은 프런트에서 저장하지 않습니다. 이 기능은 `ENABLE_PAYMENTS`와 독립되어 있습니다.
+
+### B. 결제 서비스 실행 확인
+1. `/api/health`에서 `dbBound`, `ordersTableReady`, `storageReady`가 true인 것은 D1 준비 확인입니다. `paymentReady=true`는 구성값이 있다는 뜻이며 PG의 실제 승인 성공을 보증하지 않습니다.
+2. 페이앱 심사·정산 자격, 실판매 법적 고지, 이전 노출된 인증키의 재발급이 완료되면 `ENABLE_PAYMENTS=true`, `LEGAL_READY=true`를 적용합니다. 미완료 시 false로 유지합니다.
+3. 테스트/실결제는 사주결 사이트에서 무료 명식을 계산한 후 **10,000원 결제하기** → 휴대전화번호 입력 → 결제창 진입 순서로 확인합니다. 외부 결제창 URL까지 도달한 단계는 **결제 요청 성공**일 뿐, 실제 승인 성공이 아닙니다.
+4. 페이앱 측에서 사전 승인된 테스트 결제나 허용된 실거래를 수행했으면 결제 완료 통보로 D1 orders가 `paid`가 되는지 확인합니다.
+5. 해당 구매자 브라우저에서 전체 17개 장과 목차가 자동으로 표시되는지 확인합니다. 환불·취소 시 접근이 차단되는지도 확인합니다.
+6. D1 주문 조회(구매 토큰은 출력하지 말 것): `SELECT order_id,status,amount,mul_no,created_at,paid_at FROM orders ORDER BY created_at DESC LIMIT 5;`
+
+공식 PayApp 결제요청 REST 경로는 `https://api.payapp.kr/oapi/v2`로 보정했습니다. 공식 문서: https://m.payapp.kr/dev_center/dev_center01.html
