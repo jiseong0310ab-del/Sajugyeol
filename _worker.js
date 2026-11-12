@@ -124,7 +124,7 @@ function fullRelations(p){
  const pillars=[['연지',p.year.b],['월지',p.month.b],['일지',p.day.b],...(p.hour?[['시지',p.hour.b]]:[])];
  const set=new Set(pillars.map(x=>x[1])),out=[];
  const combos=[['육합',BRANCH_HARMONY],['육충',BRANCH_CLASH]];
- for(const [kind,pairs] of combos)for(const [a,b] of pairs)for(const L of pillars.filter(x=>x[1]===a))for(const R of pillars.filter(x=>x[1]===b))out.push(kind+' '+ZHI[a]+ZHI[b]+' — '+L[0]+'과 '+R[0]]);
+ for(const [kind,pairs] of combos)for(const [a,b] of pairs)for(const L of pillars.filter(x=>x[1]===a))for(const R of pillars.filter(x=>x[1]===b))out.push(kind+' '+ZHI[a]+ZHI[b]+' — '+L[0]+'과 '+R[0]);
  const triple=[[8,0,4,'수'],[11,3,7,'목'],[2,6,10,'화'],[5,9,1,'금']];
  const seasons=[[2,3,4,'목'],[5,6,7,'화'],[8,9,10,'금'],[11,0,1,'수']];
  for(const [a,b,c,e] of triple){
