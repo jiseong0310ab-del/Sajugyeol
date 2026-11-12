@@ -117,7 +117,8 @@ function normalizeProfile(value,p){
  const startYears=typeof value.startYears==='number'&&Number.isFinite(value.startYears)&&value.startYears>=0&&value.startYears<=11?value.startYears:null;
  const dir=(sex==='unspecified')?null:((p.year.s%2===0)===(sex==='male')?1:-1);
  const concern=['general','family','money','career','relationships','later'].includes(value.concern)?value.concern:'general';
- return {sex,year,startYears:dir!==null?startYears:null,dir,concern};
+ const storyTopic=['shadow','loop','peak','turn'].includes(value.storyTopic)?value.storyTopic:'shadow';
+ return {sex,year,startYears:dir!==null?startYears:null,dir,concern,storyTopic};
 }
 function decidePatterns(p){
  const a=[['연지',p.year.b],['월지',p.month.b],['일지',p.day.b],...(p.hour?[['시지',p.hour.b]]:[])];
@@ -207,7 +208,8 @@ function report(p,profileData){
  }).join('\n\n');
  const e=ELEMENTS[rawLine?Object.entries(raw).sort((a,b)=>b[1]-a[1])[0][0]:'목'];
  const hUnknown=p.hour===null?'태어난 시간을 모르는 경우 시주 관련 근거는 분석에서 제외했습니다. ':'시간주까지 포함한 네 기둥을 사용했습니다. ';
- const narrativeChapters=buildSajuStories(p).map(x=>({title:x.order+' · '+x.title,text:x.lead+'\n\n'+x.continuation}));
+ const storyChapters=buildSajuStories(p);storyChapters.sort((a,b)=>Number(b.key===profile.storyTopic)-Number(a.key===profile.storyTopic));
+ const narrativeChapters=storyChapters.map(x=>({title:x.order+' · '+x.title,text:x.lead+'\n\n'+x.continuation}));
  const sections=[...narrativeChapters,
  {title:'第一章 · 네 기둥이 보여 주는 삶의 기본 무늬',text:`[실제 계산된 명식]\n${pillars.map(([nm,pl])=>`${nm} ${namePillar(pl)}`).join(' / ')}\n\n일간 ${STEMS[me]}(${STEMS_HANJA[me]})은 ${day.symbol}의 상징입니다. ${day.core}\n\n월지는 ${ZHI[p.month.b]}로, 명리학에서 계절의 바탕을 가늠하는 자리입니다. 전통적 분류로 ${season}의 계절 기운에 해당하며 ${SEASON_NOTES[season]} 이것만으로 신강·신약이나 용신을 확정하지 않습니다.\n\n[겉글자 오행] ${rawLine}. 이것은 천간과 지지를 각각 한 글자씩 센 현황표이지 오행의 강약 점수는 아닙니다.\n\n${hUnknown}이 보고서는 계산 근거를 먼저 공개하고 그 위에 자기성찰 질문을 얹습니다.`},
  {title:'第二章 · 십성: 나와 바깥세계의 관계',text:`십성은 일간을 '나'로 놓고 다른 천간의 오행·음양 관계를 열 가지 이름으로 분류한 전통 규칙입니다. 실제 성격 검사나 직업 적성 판정과는 다릅니다.\n\n[겉으로 드러난 천간]\n${skyLine||'일간 외 천간 없음'}\n\n[지지 정기의 십성]\n${rootLine}\n\n본 보고서에서 겉천간(일간 제외)과 지지의 정기만 함께 세어 보면 ${mainG} ${groupList[0][1]}개, ${secG} ${groupList[1][1]}개가 먼저 눈에 띕니다. ${mainG}은 ${gA[0]}의 이미지이며, ${gA[1]}입니다. ${secG}은 ${gB[0]}과 연결되는 표현으로, ${gB[1]}입니다.\n\n이 수치는 유파별 월령·통근·격국을 반영한 실제 세력 판정이 아닙니다. '많음=좋음' 또는 '적음=불행'으로 읽지 마세요.\n\n[나에게 남기는 질문]\n나는 ${gA[0]}의 문제 앞에서 어떤 선택을 자주 하나요? 그 선택을 바꿀 수 있는 작고 구체적인 행동은 무엇일까요?`},
@@ -302,7 +304,7 @@ export default {
    const pro=normalizeProfile(data.profile,p);
    const orderId=crypto.randomUUID();const secret=Array.from(crypto.getRandomValues(new Uint8Array(32))).map(x=>x.toString(16).padStart(2,'0')).join('');
    try{await env.DB.prepare('INSERT INTO orders (order_id, access_token, status, amount, pillars, profile) VALUES (?,?,?,?,?,?)')
-     .bind(orderId,secret,'pending',PRICE_KRW,JSON.stringify(p),JSON.stringify({sex:pro.sex,year:pro.year,startYears:pro.startYears,concern:pro.concern})).run();}
+     .bind(orderId,secret,'pending',PRICE_KRW,JSON.stringify(p),JSON.stringify({sex:pro.sex,year:pro.year,startYears:pro.startYears,concern:pro.concern,storyTopic:pro.storyTopic})).run();}
    catch(e){return deny('주문 정보를 저장하지 못했습니다.',503)}
    const form=new URLSearchParams({cmd:'payrequest',userid:env.PAYAPP_USERID,goodname:'사주결 프리미엄 밀서와 종합 감정서 17개 장',price:String(PRICE_KRW),recvphone:phone,
     reqaddr:'0',feedbackurl:url.origin+'/api/payapp-feedback',returnurl:url.origin+'/?access_token='+secret,
