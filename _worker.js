@@ -35,7 +35,7 @@ function buildSajuStories(p){
  ];
 }
 
-const PRICE_KRW = 9900;
+const PRICE_KRW = 10000;
 const STEMS = ['갑','을','병','정','무','기','경','신','임','계'];
 const HANJA = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
 const SE = ['목','목','화','화','토','토','금','금','수','수'];
@@ -308,7 +308,7 @@ export default {
    catch(e){return deny('주문 정보를 저장하지 못했습니다.',503)}
    const form=new URLSearchParams({cmd:'payrequest',userid:env.PAYAPP_USERID,goodname:'사주결 프리미엄 밀서와 종합 감정서 17개 장',price:String(PRICE_KRW),recvphone:phone,
     reqaddr:'0',feedbackurl:url.origin+'/api/payapp-feedback',returnurl:url.origin+'/?access_token='+secret,
-    var1:orderId,var2:'SAJUGYEOL_9900',smsuse:'n',checkretry:'y',openpaytype:'card,kakaopay,naverpay,tosspay,applepay,payco,smilepay,rbank'});
+    var1:orderId,var2:'SAJUGYEOL_10000',smsuse:'n',checkretry:'y',openpaytype:'card,kakaopay,naverpay,tosspay,applepay,payco,smilepay,rbank'});
    let result;try{
      const r=await fetch('https://api.payapp.kr/oapi/apiLoad.html',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:form.toString()});
      if(!r.ok)throw Error('payapp_unavailable');
@@ -332,7 +332,7 @@ export default {
    const calc=await sha256(uid+stamp+env.PAYAPP_REQUEST_KEY);
    if(!equalSecret(uid,env.PAYAPP_USERID)||!equalSecret(key,env.PAYAPP_LINKKEY)||!equalSecret(val,env.PAYAPP_LINKVAL)||!equalSecret(sig.toLowerCase(),calc))return plain('FAIL',403);
    const orderId=p.get('var1')||'',mul=p.get('mul_no')||'',price=p.get('price')||'',state=p.get('pay_state')||'';
-   const validPriceTag=(price==='9900'&&p.get('var2')==='SAJUGYEOL_9900')||(price==='12900'&&p.get('var2')==='SAJUGYEOL_12900');
+   const validPriceTag=(price==='10000'&&p.get('var2')==='SAJUGYEOL_10000')||(price==='9900'&&p.get('var2')==='SAJUGYEOL_9900')||(price==='12900'&&p.get('var2')==='SAJUGYEOL_12900');
    if(!/^[a-z0-9-]{36}$/i.test(orderId)||!/^\d+$/.test(mul)||!validPriceTag)return plain('FAIL',400);
    const row=await env.DB.prepare('SELECT order_id,status,amount,mul_no,last_event_at FROM orders WHERE order_id=?').bind(orderId).first();
    if(!row||String(row.amount)!==price||row.mul_no!==mul)return plain('FAIL',400);
