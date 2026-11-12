@@ -294,6 +294,24 @@ const ALLOWED_PAYAPP_HOSTS=new Set(['payapp.kr','www.payapp.kr','m.payapp.kr']);
 export default {
  async fetch(request,env){
   const url=new URL(request.url),path=url.pathname;
+  if(path==='/api/admin-preview' && request.method==='POST'){
+   // Owner-only preview. No charge, no DB order, no pay-state mutation.
+   // Disabled unless both a strong secret and the explicit feature flag are set.
+   const expected=env.ADMIN_PREVIEW_KEY||'';
+   if(env.ENABLE_ADMIN_PREVIEW!=='true'||typeof expected!=='string'||expected.length<32)return deny('미리보기 기능이 비활성화되어 있습니다.',404);
+   const origin=request.headers.get('origin');
+   if(origin&&origin!==url.origin)return deny('허용되지 않은 요청입니다.',403);
+   const supplied=request.headers.get('X-Sajugyeol-Preview-Key')||'';
+   if(!equalSecret(supplied,expected))return deny('미리보기 인증키가 올바르지 않습니다.',403);
+   let raw;
+   try{raw=await request.text();if(raw.length>4096)return deny('요청이 너무 깁니다.',413);}catch{return deny('미리보기 데이터를 읽을 수 없습니다.')}
+   let data;
+   try{data=JSON.parse(raw)}catch{return deny('잘못된 입력 형식입니다.')}
+   const pillars=cleanPillars(data?.pillars);
+   if(!pillars)return deny('먼저 무료 명식을 생성해 주세요.');
+   const profile=normalizeProfile(data?.profile,pillars);
+   try{return json({...report(pillars,profile),preview:true});}catch{return deny('보고서 생성에 실패했습니다.',500);}
+  }
   if(path==='/api/health'){
    const dbBound=Boolean(env.DB);
    let storageReady=false;
@@ -315,7 +333,7 @@ export default {
     reqaddr:'0',feedbackurl:url.origin+'/api/payapp-feedback',returnurl:url.origin+'/?access_token='+secret,
     var1:orderId,var2:'SAJUGYEOL_10000',smsuse:'n',checkretry:'y',openpaytype:'card,kakaopay,naverpay,tosspay,applepay,payco,smilepay,rbank'});
    let result;try{
-     const r=await fetch('https://api.payapp.kr/oapi/apiLoad.html',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:form.toString()});
+     const r=await fetch('https://api.payapp.kr/oapi/v2',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:form.toString()});
      if(!r.ok)throw Error('payapp_unavailable');
      result=Object.fromEntries(new URLSearchParams(await r.text()));
    }catch{return deny('결제 서비스 연결에 실패했습니다. 잠시 후 다시 시도해 주세요.',502)}
