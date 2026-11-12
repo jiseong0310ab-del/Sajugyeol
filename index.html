@@ -361,9 +361,11 @@ let reportText='';
 function showPremiumReport(obj){
  const report=$('report');$('report-title').textContent=obj.title||'사주결 프리미엄 리포트';$('report-desc').textContent=obj.subtitle||'결제 완료 · 1회 구매';
  const body=$('report-parts');body.textContent='';
+ const toc=$('report-toc-grid');toc.textContent='';
  let fragments=[];
  for(const [i,part] of (obj.sections||[]).entries()){
-  const section=document.createElement('section');section.className='report-part';
+  const section=document.createElement('section');section.className='report-part';section.id='paid-chapter-'+(i+1);
+  const navLink=document.createElement('a');navLink.href='#'+section.id;navLink.textContent=String(i+1).padStart(2,'0')+' · '+part.title;toc.appendChild(navLink);
   const number=document.createElement('div');number.className='number';number.textContent=`READING ${String(i+1).padStart(2,'0')}`;
   const h=document.createElement('h4');h.textContent=part.title;
   const p=document.createElement('p');p.textContent=part.text;
@@ -380,24 +382,38 @@ $('report-copy').addEventListener('click',async()=>{
  try{await navigator.clipboard.writeText(reportText);$('report-copy').textContent='전체 복사 완료 ✓';}
  catch{alert('기기에서 복사가 지원되지 않아요. 브라우저로 사이트를 열어 다시 시도해 주세요.')}
 });
+let retryPurchaseCheck=null;
+function purchaseScreen(title,description,state='pending'){
+ const overlay=$('purchase-overlay');
+ overlay.hidden=false;
+ overlay.className='purchase-overlay '+state;
+ $('purchase-state-title').textContent=title;
+ $('purchase-state-description').textContent=description;
+ $('purchase-retry').hidden=state==='pending';
+}
+$('purchase-retry').addEventListener('click',()=>{if(retryPurchaseCheck)retryPurchaseCheck()});
+$('purchase-close').addEventListener('click',()=>{$('purchase-overlay').hidden=true});
 async function restorePurchase(){
  const params=new URLSearchParams(location.search);
  let token=params.get('access_token');
  if(!token){try{token=JSON.parse(localStorage.getItem('sajugyeol_purchase')||'null')?.token;}catch{}}
  if(!token)return;
- if(!/^[a-f0-9]{64}$/.test(token)){setPaymentNote('구매 정보를 다시 확인해 주세요.');return;}
+ if(!/^[a-f0-9]{64}$/.test(token)){purchaseScreen('구매 정보를 확인할 수 없어요','보관 중인 구매 확인값이 올바르지 않습니다. 다시 확인해 주세요.','error');return;}
  if(params.has('access_token')){history.replaceState({},'',location.pathname+location.hash);}
  setPaymentNote('결제 완료 여부를 확인 중입니다…');
+ purchaseScreen('결제 상태를 확인하고 있어요','결제대행사의 승인 결과와 주문 금액을 확인하고 있습니다. 잠시 후 보고서가 자동으로 열립니다.');
  let attempts=0;
  const lookup=async()=>{
   try{
    const response=await fetch('/api/report?token='+encodeURIComponent(token),{cache:'no-store'});
    const data=await response.json();
-   if(response.ok){showPremiumReport(data);return;}
-   if(response.status===402 && attempts++<12){setPaymentNote('아직 결제 완료 통보를 기다리고 있습니다. 잠시 후 다시 확인합니다…');setTimeout(lookup,2500);return;}
+   if(response.ok){$('purchase-overlay').hidden=true;showPremiumReport(data);return;}
+   if(response.status===402 && attempts++<12 && data.error!=='취소된 주문입니다.'){setPaymentNote('아직 결제 완료 통보를 기다리고 있습니다. 잠시 후 다시 확인합니다…');purchaseScreen('결제 승인 알림을 기다리고 있어요','결제가 끝났어도 승인 알림 전달에 시간이 걸릴 수 있습니다. 중복 결제하지 말고 이 화면에서 확인해 주세요.');setTimeout(lookup,2500);return;}
    setPaymentNote(data.error||'결제 상태를 확인할 수 없습니다. 관리자에게 문의해 주세요.');
-  }catch{setPaymentNote('네트워크 문제로 결제를 확인하지 못했습니다. 새로고침 후 다시 확인해 주세요.');}
+   purchaseScreen('결제 상태를 다시 확인해 주세요',data.error||'결제 내역을 확인하지 못했습니다. 새 결제를 진행하기 전에 다시 확인을 눌러 주세요.','error');
+  }catch{setPaymentNote('네트워크 문제로 결제를 확인하지 못했습니다. 새로고침 후 다시 확인해 주세요.');purchaseScreen('일시적인 연결 문제가 발생했어요','결제가 실패했다는 뜻은 아닙니다. 연결을 확인한 뒤 상태를 다시 조회해 주세요.','error');}
  };
+ retryPurchaseCheck=()=>{attempts=0;purchaseScreen('결제 상태를 확인하고 있어요','승인 결과를 다시 조회합니다. 결제 버튼을 다시 누르지 않아도 됩니다.');return lookup();};
  await lookup();
 }
 restorePurchase();
