@@ -522,6 +522,7 @@ function purchaseScreen(title,description,state='pending'){
 $('purchase-retry').addEventListener('click',()=>{if(retryPurchaseCheck)retryPurchaseCheck()});
 $('purchase-close').addEventListener('click',()=>{$('purchase-overlay').hidden=true});
 async function restorePurchase(){
+ if(adminPreviewEnabled)return; // QA view must not be blocked by an earlier unfinished checkout.
  const params=new URLSearchParams(location.search);
  let token=params.get('access_token');
  if(!token){try{token=JSON.parse(localStorage.getItem('sajugyeol_purchase')||'null')?.token;}catch{}}
