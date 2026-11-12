@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Sitemap: https://sajugyeol.dark-smoke-6a9b.workers.dev/sitemap.xml
