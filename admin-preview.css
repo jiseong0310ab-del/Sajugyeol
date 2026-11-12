@@ -1,0 +1,14 @@
+/* Secret-gated owner QA UI. Does not enable payments. */
+.admin-preview-panel[hidden]{display:none!important}
+.admin-preview-panel{border:1px dashed #c3a36b;background:linear-gradient(135deg,#172b32,#0b2029);color:#eee3ce;border-radius:14px;margin:20px 0;padding:22px;box-shadow:0 12px 25px #0003;word-break:keep-all}
+.admin-preview-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:9px}
+.admin-preview-tag{font-size:11px;letter-spacing:.07em;color:#171c1c;background:#eccb84;border-radius:100px;font-weight:800;padding:3px 9px}
+.admin-preview-top strong{font:700 18px/1.5 var(--serif,'Batang',serif)}
+.admin-preview-panel p{font-size:12px;line-height:1.8;color:#cec0a6;margin:8px 0 15px}
+.admin-preview-panel label{display:block;font-size:13px;font-weight:750;margin:0 0 8px}
+.admin-preview-form{display:flex;gap:9px;align-items:stretch}
+.admin-preview-form input{flex:1;min-width:0;min-height:48px;padding:11px 13px;color:#2b2b2b;background:#fffaf1;border:1px solid #c5ae84;border-radius:10px;font-size:16px}
+.admin-preview-form button{padding:10px 17px;min-height:48px;color:#312413;background:#ebc478;border:1px solid #a78040;border-radius:10px;font-size:13px;line-height:1.6;font-weight:800;cursor:pointer}
+.admin-preview-form button:disabled{opacity:.6;cursor:not-allowed}
+.admin-preview-status{min-height:22px;margin:9px 0 0!important;color:#fff1c2!important}
+@media(max-width:580px){.admin-preview-panel{padding:16px 14px}.admin-preview-form{flex-direction:column}.admin-preview-form button{width:100%}}
