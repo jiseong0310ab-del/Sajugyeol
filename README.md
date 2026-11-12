@@ -102,3 +102,12 @@
 - `wrangler.jsonc`의 `env.DB`가 D1 `sajugyeol-orders` 데이터베이스 `a7b20567-c82c-4a83-af56-7760bf97064a`에 연결되도록 설정했습니다.
 - **별도 수동 작업:** Cloudflare D1 Console에서 `schema.sql`을 실행하여 `orders` 테이블과 인덱스를 생성해야 합니다. D1 바인딩만으로 테이블이 자동 생성되지는 않습니다.
 - 실제 결제 활성화는 페이앱 판매자 심사, 결제 통보 서명 검증, 비밀키 재발급, 법적 고지 확정, 실거래 테스트 이후에만 진행합니다. `ENABLE_PAYMENTS`·`LEGAL_READY`는 그전까지 활성화하지 마세요.
+
+
+## 2026-11-13 결제 입력창 모달화 및 상용 활성화 전 점검
+- `checkout-modal.css` 추가: 구매 전화번호를 본문에서 제거하고 결제 버튼 클릭 뒤 접근성 있는 결제 팝업으로 표시합니다. 모바일 하단 시트, 닫기/Esc, 포커스 순환, 오류 및 진행 상태를 지원합니다.
+- 팝업을 열 때 `GET /api/health` 확인: `paymentReady`·`storageReady`·`price === 10000`을 모두 만족할 때 결제창 이동 버튼이 활성화됩니다.
+- `GET /api/health`는 D1 바인딩 유무뿐 아니라 실제 `orders` 테이블을 조회하여 준비 상태를 확인합니다. 실제 결제 실패에 대한 별도의 보증은 아닙니다.
+- `POST /api/create-checkout`과 `/api/payapp-feedback`·`/api/report`의 서버 검증·주문별 토큰 복원은 계속 유지합니다.
+- **상용 결제는 아직 비활성화**: Cloudflare Worker 런타임의 `ENABLE_PAYMENTS=true`와 `LEGAL_READY=true`가 모두 필요하며, 먼저 판매자·환불·개인정보 고지 확정, D1 `schema.sql` 실행, 페이앱 실계정 승인, 이전에 공개된 키 교체, 승인·취소 실거래 검증이 필요합니다.
+- Cloudflare Secret은 GitHub에 올리면 안 됩니다. 이 저장소의 `wrangler.jsonc`에 비밀키를 추가하지 마세요.
