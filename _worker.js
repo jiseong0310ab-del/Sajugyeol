@@ -316,7 +316,7 @@ export default {
    const dbBound=Boolean(env.DB);
    let storageReady=false;
    if(dbBound){try{await env.DB.prepare('SELECT order_id FROM orders LIMIT 0').all();storageReady=true;}catch{}}
-   return json({ok:true,paymentReady:Boolean(isReady(env)&&storageReady),provider:'payapp',dbBound,ordersTableReady:storageReady,storageReady,price:PRICE_KRW});
+   return json({ok:true,paymentReady:Boolean(isReady(env)&&storageReady),provider:'payapp',dbBound,ordersTableReady:storageReady,storageReady,price:PRICE_KRW,previewEnabled:env.ENABLE_ADMIN_PREVIEW==='true',previewKeyReady:typeof env.ADMIN_PREVIEW_KEY==='string'&&env.ADMIN_PREVIEW_KEY.length>=32});
   }
   if(path==='/api/create-checkout' && request.method==='POST'){
    if(!isReady(env))return deny('현재 결제 준비 중입니다. 페이앱 인증과 판매자 정보를 확인해 주세요.',503);
