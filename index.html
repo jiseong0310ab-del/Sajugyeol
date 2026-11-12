@@ -295,12 +295,76 @@ function getLuckProfile(data,y,m,d,h,minute){
  if(typeof chosen!=='number')return {sex:'unspecified',year:y,startYears:null};
  return {sex,year:y,startYears:Math.round(Math.abs(chosen-utc)/86400000/3*10)/10};
 }
+
+/* Purchases belong to a specific birth profile, not the browser as a whole.
+   The birth date and time are hashed locally; only the digest and receipt token are kept. */
+const PURCHASE_STORE='sajugyeol_purchases_v2';
+let activeSubjectKey=null;
+let birthSelectionVersion=0;
+async function subjectFingerprint(y,m,d,h,minute,sex){
+ const source=['sajugyeol-person-v1',y,m,d,h===null?'unknown':h,minute===null?'unknown':minute,sex].join('|');
+ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(source));
+ return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('');
+}
+function allSubjectPurchases(){
+ try{
+  const data=JSON.parse(localStorage.getItem(PURCHASE_STORE)||'{}');
+  return data&&typeof data==='object'&&!Array.isArray(data)?data:{};
+ }catch{return {};}
+}
+function getSubjectPurchase(key){
+ if(!/^[a-f0-9]{64}$/.test(key||''))return null;
+ const rec=allSubjectPurchases()[key];
+ return rec&&/^[a-f0-9]{64}$/.test(rec.token||'')?rec:null;
+}
+function updateSubjectPurchase(key,patch){
+ if(!/^[a-f0-9]{64}$/.test(key||''))return;
+ const map=allSubjectPurchases(),old=map[key]||{};
+ const record={...old,...patch,subjectKey:key,updatedAt:Date.now()};
+ if(!/^[a-f0-9]{64}$/.test(record.token||''))return;
+ map[key]=record;
+ try{localStorage.setItem(PURCHASE_STORE,JSON.stringify(map));}catch{}
+}
+function paidRecordForToken(token){
+ if(!/^[a-f0-9]{64}$/.test(token||''))return null;
+ const list=allSubjectPurchases();
+ for(const key of Object.keys(list)){if(list[key]?.token===token)return {key,record:list[key]};}
+ return null;
+}
+async function restoreSubjectPurchase(){
+ if(adminPreviewEnabled||!activeSubjectKey)return false;
+ const subject=activeSubjectKey,version=birthSelectionVersion,rec=getSubjectPurchase(subject);
+ if(!rec||rec.status==='cancelled')return false;
+ try{
+  const resp=await fetch('/api/report?token='+encodeURIComponent(rec.token),{cache:'no-store'});
+  const data=await resp.json();
+  if(version!==birthSelectionVersion||subject!==activeSubjectKey)return false;
+  if(resp.ok){
+   if(data.subjectKey!==subject){setPaymentNote('저장된 구매 정보와 현재 출생정보가 일치하지 않습니다. 이 보고서는 열 수 없습니다.');return false;}
+   updateSubjectPurchase(subject,{status:'paid'});
+   $('purchase-overlay').hidden=true;
+   showPremiumReport(data);
+   return true;
+  }
+  if(resp.status===402){
+   if(data.error==='취소된 주문입니다.'){
+    updateSubjectPurchase(subject,{status:'cancelled'});
+    setPaymentNote('이 출생정보의 구매는 취소되어 무료 풀이만 표시합니다.');
+   }else{
+    setPaymentNote('이 출생정보의 기존 결제 요청이 아직 완료되지 않았습니다. 중복 결제에 주의해 주세요.');
+   }
+  }
+ }catch{if(version===birthSelectionVersion)setPaymentNote('저장된 구매 상태를 조회할 수 없어요. 연결을 확인해 주세요.');}
+ return false;
+}
+
 let premiumProfile=null;
 let premiumInput=null;
 function render(data,y,m,d,h,minute){
  premiumInput={year:data.year,month:data.month,day:data.day,hour:data.hour};
  premiumProfile=getLuckProfile(data,y,m,d,h,minute);
  $('results').classList.remove('restored'); $('report').classList.remove('on');
+ reportText='';$('payment-status').textContent='';$('payment-status').classList.remove('on');
  const pillars=[['시주',data.hour],['일주',data.day],['월주',data.month],['연주',data.year]];
  $('pillars').innerHTML=pillars.map(([label,p])=>`<div class="pillar"><small>${label}</small><div class="hanja-box"><span class="hanja-top">${p?STEM_H[p.s]:'·'}</span><span class="hanja-bottom">${p?BRANCH_H[p.b]:'·'}</span></div><div class="hangul">${p?STEMS[p.s]+BRANCHES[p.b]:'시간 미상'}</div></div>`).join('');
  $('result-year').textContent=`${STEMS[data.year.s]}${BRANCHES[data.year.b]}년생`;
@@ -339,8 +403,11 @@ function modeSwitch(newMode){mode=newMode;for(let part of ['solar','lunar']){con
 $('mode-solar').addEventListener('click',()=>modeSwitch('solar'));
 $('mode-lunar').addEventListener('click',()=>modeSwitch('lunar'));
 $('unknown-time').addEventListener('change',e=>{$('hour').disabled=e.target.checked;$('minute').disabled=e.target.checked});
-$('saju-form').addEventListener('submit',e=>{
+$('saju-form').addEventListener('submit',async e=>{
  e.preventDefault();$('error').classList.remove('show');
+ const thisVersion=++birthSelectionVersion;
+ activeSubjectKey=null;
+ $('report').classList.remove('on');reportText='';
  try{
   const y=Number($('year').value),m=Number($('month').value),d=Number($('day').value);
   if(!$('year').value||!Number.isInteger(y)||!Number.isInteger(m)||!Number.isInteger(d)||y<1900||y>2027)throw Error('1900~2027년 사이의 출생 연도를 정확히 입력해 주세요.');
@@ -349,8 +416,16 @@ $('saju-form').addEventListener('submit',e=>{
   if(!$('unknown-time').checked&&(!$('hour').value.trim()||!$('minute').value.trim()))throw Error('태어난 시간을 입력하거나 ‘시간을 몰라요’를 선택해 주세요.');
   const h=$('unknown-time').checked?null:Number($('hour').value),minute=$('unknown-time').checked?null:Number($('minute').value);
   if(h!==null && (!Number.isInteger(h)||h<0||h>23||!Number.isInteger(minute)||minute<0||minute>59))throw Error('출생 시간을 0~23시, 0~59분으로 입력해 주세요.');
+  const subject=await subjectFingerprint(dt.y,dt.m,dt.d,h,minute,$('traditional-sex').value);
+  if(thisVersion!==birthSelectionVersion)return;
+  activeSubjectKey=subject;
   render(getPillars(dt.y,dt.m,dt.d,h,minute),dt.y,dt.m,dt.d,h,minute);
- }catch(err){$('results').classList.remove('on');premiumInput=null;premiumProfile=null;reportText='';$('error').textContent=err.message||'계산 중 문제가 발생했어요.';$('error').classList.add('show')}
+  void restoreSubjectPurchase();
+ }catch(err){
+  if(thisVersion!==birthSelectionVersion)return;
+  $('results').classList.remove('on');premiumInput=null;premiumProfile=null;activeSubjectKey=null;reportText='';
+  $('error').textContent=err.message||'계산 중 문제가 발생했어요.';$('error').classList.add('show');
+ }
 });
 
 $('share-btn').addEventListener('click',async()=>{
@@ -437,14 +512,16 @@ $('checkout-form').addEventListener('submit',async(event)=>{
  checkoutReadyMessage('주문 정보를 안전하게 준비하고 있어요.');
  try{
   if(location.protocol!=='https:')throw Error('안전한 HTTPS 연결에서만 결제가 가능합니다.');
+  if(!activeSubjectKey)throw Error('먼저 구매할 출생정보로 무료 사주를 계산해 주세요.');
+  const checkoutSubject=activeSubjectKey;
   const resp=await fetch('/api/create-checkout',{
     method:'POST',
     headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({pillars:premiumInput,profile:{...premiumProfile,concern:document.getElementById('focus-topic')?.value||'general',storyTopic:currentTopic},phone})
+    body:JSON.stringify({pillars:premiumInput,profile:{...premiumProfile,concern:document.getElementById('focus-topic')?.value||'general',storyTopic:currentTopic},phone,subjectKey:checkoutSubject})
   });
   let obj={};try{obj=await resp.json()}catch{}
   if(!resp.ok||!obj.url)throw Error(obj.error||'결제 서비스에 연결할 수 없습니다.');
-  try{localStorage.setItem('sajugyeol_purchase',JSON.stringify({token:obj.token,orderId:obj.orderId}));}catch{}
+  updateSubjectPurchase(checkoutSubject,{token:obj.token,orderId:obj.orderId,status:'pending'});
   location.assign(obj.url);
  }catch(e){
   checkoutProcessing=false;checkoutSubmit.disabled=false;
@@ -524,11 +601,12 @@ $('purchase-close').addEventListener('click',()=>{$('purchase-overlay').hidden=t
 async function restorePurchase(){
  if(adminPreviewEnabled)return; // QA view must not be blocked by an earlier unfinished checkout.
  const params=new URLSearchParams(location.search);
- let token=params.get('access_token');
- if(!token){try{token=JSON.parse(localStorage.getItem('sajugyeol_purchase')||'null')?.token;}catch{}}
+ const token=params.get('access_token');
+ // Never auto-open the last purchased person's report on an unrelated visit.
+ // Only the explicit payment return URL can restore a report without a selected birth profile.
  if(!token)return;
- if(!/^[a-f0-9]{64}$/.test(token)){purchaseScreen('구매 정보를 확인할 수 없어요','보관 중인 구매 확인값이 올바르지 않습니다. 다시 확인해 주세요.','error');return;}
- if(params.has('access_token')){history.replaceState({},'',location.pathname+location.hash);}
+ if(!/^[a-f0-9]{64}$/.test(token)){purchaseScreen('구매 정보를 확인할 수 없어요','구매 확인값이 올바르지 않습니다.','error');return;}
+ history.replaceState({},'',location.pathname+location.hash);
  setPaymentNote('결제 완료 여부를 확인 중입니다…');
  purchaseScreen('결제 상태를 확인하고 있어요','결제대행사의 승인 결과와 주문 금액을 확인하고 있습니다. 잠시 후 보고서가 자동으로 열립니다.');
  let attempts=0;
@@ -536,11 +614,32 @@ async function restorePurchase(){
   try{
    const response=await fetch('/api/report?token='+encodeURIComponent(token),{cache:'no-store'});
    const data=await response.json();
-   if(response.ok){$('purchase-overlay').hidden=true;showPremiumReport(data);return;}
-   if(response.status===402 && attempts++<12 && data.error!=='취소된 주문입니다.'){setPaymentNote('아직 결제 완료 통보를 기다리고 있습니다. 잠시 후 다시 확인합니다…');purchaseScreen('결제 승인 알림을 기다리고 있어요','결제가 끝났어도 승인 알림 전달에 시간이 걸릴 수 있습니다. 중복 결제하지 말고 이 화면에서 확인해 주세요.');setTimeout(lookup,2500);return;}
+   if(response.ok){
+    const match=paidRecordForToken(token);
+    // Existing purchase receipt must not be re-labelled as another birth profile.
+    if(match&&data.subjectKey&&match.key!==data.subjectKey){
+     purchaseScreen('구매 정보를 확인할 수 없어요','출생정보와 구매 내역이 일치하지 않습니다.','error');return;
+    }
+    if(data.subjectKey&&/^[a-f0-9]{64}$/.test(data.subjectKey)){
+      updateSubjectPurchase(data.subjectKey,{token,orderId:match?.record?.orderId||'',status:'paid'});
+    }
+    $('purchase-overlay').hidden=true;showPremiumReport(data);return;
+   }
+   if(response.status===402 && attempts++<12 && data.error!=='취소된 주문입니다.'){
+    setPaymentNote('아직 결제 완료 통보를 기다리고 있습니다. 잠시 후 다시 확인합니다…');
+    purchaseScreen('결제 승인 알림을 기다리고 있어요','결제가 끝났어도 승인 알림 전달에 시간이 걸릴 수 있습니다. 중복 결제하지 말고 이 화면에서 확인해 주세요.');
+    setTimeout(lookup,2500);return;
+   }
+   if(data.error==='취소된 주문입니다.'){
+    const match=paidRecordForToken(token);
+    if(match)updateSubjectPurchase(match.key,{status:'cancelled'});
+   }
    setPaymentNote(data.error||'결제 상태를 확인할 수 없습니다. 관리자에게 문의해 주세요.');
    purchaseScreen('결제 상태를 다시 확인해 주세요',data.error||'결제 내역을 확인하지 못했습니다. 새 결제를 진행하기 전에 다시 확인을 눌러 주세요.','error');
-  }catch{setPaymentNote('네트워크 문제로 결제를 확인하지 못했습니다. 새로고침 후 다시 확인해 주세요.');purchaseScreen('일시적인 연결 문제가 발생했어요','결제가 실패했다는 뜻은 아닙니다. 연결을 확인한 뒤 상태를 다시 조회해 주세요.','error');}
+  }catch{
+   setPaymentNote('네트워크 문제로 결제를 확인하지 못했습니다. 새로고침 후 다시 확인해 주세요.');
+   purchaseScreen('일시적인 연결 문제가 발생했어요','결제가 실패했다는 뜻은 아닙니다. 연결을 확인한 뒤 상태를 다시 조회해 주세요.','error');
+  }
  };
  retryPurchaseCheck=()=>{attempts=0;purchaseScreen('결제 상태를 확인하고 있어요','승인 결과를 다시 조회합니다. 결제 버튼을 다시 누르지 않아도 됩니다.');return lookup();};
  await lookup();
