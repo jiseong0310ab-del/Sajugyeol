@@ -238,8 +238,14 @@ function showTeaser(){
  $('teaser-chapter').textContent=story?story.order+' · 당신의 명식에서 시작한 기록':'아직 열지 않은 밀서';
  $('teaser-question').textContent=story?story.title:'생년월일을 입력하면 첫 장이 열립니다';
  $('teaser-excerpt').textContent=story?story.lead:'무료 사주를 먼저 계산하면, 일간·월지·일지를 바탕으로 서로 다른 네 가지 이야기가 열립니다.';
- $('locked-q1').textContent=story?'잠긴 장면: '+story.title+'의 다음 문장':'다음 문장';
- $('locked-q2').textContent=story?'결제 후 열리는 같은 이야기의 결말과 명식 해설':'이어지는 이야기';
+ const lockedPrompts={
+   shadow:['문 뒤에 숨겨져 있던 것은 누구의 얼굴일까?','월지와 일지의 표식이 그 장면을 바꾸는 이유'],
+   loop:['두 봉투를 가르는 결정적인 단서는 무엇일까?','선택 후에도 남겨야 할 세 줄의 약속'],
+   peak:['2027년 편지의 마지막 한 줄은 무엇일까?','정미년의 글자를 내 삶의 질문으로 읽는 법'],
+   turn:['두 사람이 끝내 묻지 못한 질문은 무엇일까?','같은 침묵을 다르게 들은 이유와 마지막 문장']
+ };
+ $('locked-q1').textContent=story?lockedPrompts[currentTopic][0]:'다음 문장';
+ $('locked-q2').textContent=story?lockedPrompts[currentTopic][1]:'이어지는 이야기';
  document.querySelectorAll('.teaser-tab').forEach(btn=>{const active=btn.dataset.topic===currentTopic;btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',String(active));});
 }
 
