@@ -60,7 +60,14 @@ function render(p,profile,birthYear){
  const bset=new Set(known.map(([,q])=>q.b));
  for(const [branches,name] of TRI)if(branches.every(b=>bset.has(b)))mark.push('삼합 · '+branches.map(b=>B[b]).join('·')+' '+name);
  for(const [branches,name] of DIR)if(branches.every(b=>bset.has(b)))mark.push('방합 · '+branches.map(b=>B[b]).join('·')+' '+name);
- const intro='<div class="fd-eyebrow">無料詳解 · 무료 원국 감정</div><h2>네 글자의 겉면뿐 아니라 안쪽까지</h2><p class="fd-intro">일간·오행은 시작일 뿐입니다. 아래에서는 네 기둥의 십성, 모든 지장간, 음양의 균형, 합·충 관계, 대운과 향후 3년 세운까지 무료로 공개합니다. 유료 밀서는 같은 표를 길게 늘리는 상품이 아니라, 이 상징들에서 출발하는 별도의 서사형 풀이입니다.</p><nav class="fd-nav"><a href="#fd-4">명식 전체</a><a href="#fd-5">오행·음양</a><a href="#fd-6">십성</a><a href="#fd-7">합·충</a><a href="#fd-8">대운·세운</a><a href="#fd-9">실생활</a></nav>';
+ const intro='<div class="fd-eyebrow">원국 감정 · 무료 상세 해석</div><h2>네 기둥의 겉과 속을 읽다</h2><p class="fd-intro">숫자와 표를 많이 보여 주는 것보다, 어떤 글자를 근거로 읽는지 이해하기 쉽게 정리했습니다. 먼저 핵심 요약을 확인하고, 궁금한 항목을 선택해 아래의 실제 명식표와 비교해 보세요.</p><nav class="fd-nav"><a href="#fd-4">명식 전체</a><a href="#fd-5">오행·음양</a><a href="#fd-6">십성</a><a href="#fd-7">합·충</a><a href="#fd-8">대운·세운</a><a href="#fd-9">실생활</a></nav>';
+ const overview='<section class="fd-overview" aria-label="이번 사주의 핵심 요약">'
+  +'<div class="fd-overview-kicker">THE READING AT A GLANCE</div><h3>먼저 읽는 세 가지 단서</h3>'
+  +'<div class="fd-overview-grid">'
+  +'<div class="fd-overview-card"><span>01 · 나를 읽는 기준</span><strong>일간 '+S[d]+'('+SH[d]+')</strong><p>'+el(d)+'의 글자입니다. 이것만으로 성격을 확정하지 않고, 다른 글자와의 관계를 함께 확인합니다.</p></div>'
+  +'<div class="fd-overview-card"><span>02 · 계절과 자리</span><strong>월지 '+B[p.month.b]+'('+BH[p.month.b]+')</strong><p>'+SEASON[p.month.b]+'의 계절 상징입니다. 월주 '+han(p.month)+'과 일주 '+han(p.day)+'를 비교해 읽으세요.</p></div>'
+  +'<div class="fd-overview-card"><span>03 · 반복되는 관계</span><strong>'+groups[0].name+' '+groups[0].qty+'회</strong><p>'+groups[0].desc+'. 겉천간(일간 제외)과 지지 본기를 센 참고 분포이며 힘의 점수가 아닙니다.</p></div>'
+  +'</div></section>';
  const four=section('fd-4','第一 · 네 기둥과 숨은 천간',
    '<p class="fd-helper">시·일·월·연주를 나누어 확인합니다. 지장간 표기는 통상 조견표 순서이며 마지막 글자를 본기로 표시했습니다.</p>'+
    table(['기둥','간지','겉천간 십성','지장간과 십성'],pillarRows)+
@@ -95,7 +102,7 @@ function render(p,profile,birthYear){
     '<details><summary>일·직업 · 사회에서 맡는 역할</summary><p>월간 '+S[p.month.s]+'은 일간에 대해 '+god(d,p.month.s)+'입니다. 이 이름에는 '+NOTES[god(d,p.month.s)]+'의 상징이 붙습니다. 실제 직업 적성이나 성공 가능성을 확정하지는 않습니다.</p></details>'+
     '<details><summary>돈 · 자원을 다루는 태도</summary><p>이 명식에서 재성 계열은 '+groups.find(g=>g.name==='재성').qty+'회로 분류됩니다. 재성은 자원·관리·거래를 읽는 전통적 개념이지 수익률이나 대출 가능성을 예언하는 숫자가 아닙니다. 실제 소비·저축 패턴을 함께 살펴보세요.</p></details>'+
     '<details><summary>관계 · 서로 다른 입장과 거리감</summary><p>일지 '+B[p.day.b]+'은 가까운 관계, 월지 '+B[p.month.b]+'은 사회적 환경을 읽는 전통적 자리입니다. 합·충 표식이 있더라도 타인의 속마음을 알아낼 수는 없습니다. 나와 상대의 실제 말과 행동을 우선해 해석하세요.</p></details>');
- root.innerHTML=intro+four+balance+godsPart+relations+years+life+'<p class="fd-bottom">※ 한국 표준시 기록을 기준으로 계산하며, 지역별 태양시·자시 처리·월령·지장간·대운법 등은 유파에 따라 차이가 있을 수 있습니다. 전통 사주해석은 미래의 사건·재물·건강을 보장하지 않습니다.</p>';
+ root.innerHTML=intro+overview+four+balance+godsPart+relations+years+life+'<p class="fd-bottom">※ 한국 표준시 기록을 기준으로 계산하며, 지역별 태양시·자시 처리·월령·지장간·대운법 등은 유파에 따라 차이가 있을 수 있습니다. 전통 사주해석은 미래의 사건·재물·건강을 보장하지 않습니다.</p>';
 }
 window.addEventListener('saju:calculated',evt=>{try{render(evt.detail.pillars,evt.detail.profile,evt.detail.birthYear)}catch(err){console.error('free report',err);root.textContent='무료 상세 풀이를 표시하는 중 오류가 발생했습니다. 다시 계산해 주세요.';}});
 })();
