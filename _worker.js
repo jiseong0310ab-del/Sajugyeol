@@ -279,6 +279,46 @@ ${guide.action}
 
  const foundational=sections.splice(6,4);
  sections.splice(4,0,...foundational);
+
+ const PALETTE={
+  비겁:{force:'자기 기준과 타인과의 협력 사이의 거리',strength:'무엇을 스스로 결정하고 무엇을 함께 정할지 명확히 하는 일',risk:'동의하지 않은 책임까지 혼자 떠안는 일',trial:'공동으로 정할 일과 혼자 정할 일을 서로 다른 칸에 기록하기'},
+  식상:{force:'생각을 표현하는 속도와 실제 성과의 차이',strength:'아이디어를 검증 가능한 결과로 바꾸는 순서',risk:'표현 자체를 완성이나 성과로 착각하는 일',trial:'한 가지 아이디어를 작게 공개하고 실제 반응 세 가지를 기록하기'},
+  재성:{force:'새로운 자원을 쓰는 선택과 이미 가진 자원을 지키는 기준',strength:'기회비용과 반복되는 지출을 나란히 보는 습관',risk:'가능한 이익만 보고 감당할 손실을 늦게 계산하는 일',trial:'예상 이익·필요 비용·손실 한도를 같은 표에 적기'},
+  관성:{force:'밖에서 요구하는 책임과 자신이 정한 경계의 차이',strength:'기대와 규칙을 우선순위로 정렬하는 능력',risk:'규칙이 바뀌어도 자신에게만 같은 의무를 부과하는 일',trial:'지금 맡은 역할 하나의 종료 조건을 명확히 적기'},
+  인성:{force:'자료를 충분히 이해하는 일과 실제로 움직이는 일의 간격',strength:'알아낸 것을 오래 사용할 수 있는 체계로 남기는 방법',risk:'더 알아야만 시작할 수 있다고 판단하는 일',trial:'오늘 아는 것으로 먼저 시도할 수 있는 최소 단위 정하기'}
+ };
+ const one=PALETTE[mainG],two=PALETTE[secG];
+ const dayName=STEMS[me]+'('+STEMS_HANJA[me]+')';
+ const monthName=ZHI[p.month.b]+'('+ZHI_HANJA[p.month.b]+')';
+ const dayBranch=ZHI[p.day.b]+'('+ZHI_HANJA[p.day.b]+')';
+ const monthGod=god(p.month.s);
+ const difference=fullRelations(p).filter(x=>/육충|육합/.test(x)).slice(0,2);
+ const relationText=difference.length?difference.join(' / '):'대표적인 육충·육합 표식은 확인되지 않았음';
+ const topElement=Object.entries(raw).sort((a,b)=>b[1]-a[1])[0];
+ const dateEvidence='일간 '+dayName+', 월지 '+monthName+', 월간의 '+monthGod+' 관계';
+ const label='[이 장을 개인화하는 명식 근거]';
+ const accent=(i,value)=>{sections[i].text+='\n\n'+value;};
+ accent(0,label+'\n'+dateEvidence+'. 월지는 사회적 환경을, 일간은 해석의 기준점을 나타내는 전통적 자리입니다.\n\n[겉모습과 속마음의 차이를 점검할 장면]\n'+one.force+'가 일상에서 반복되는지 먼저 살펴보세요. '+one.risk+'과 같은 순간이 실제로 있었는지, 있다면 언제였는지 기록합니다.\n\n다음에 비슷한 상황이 오면 '+one.trial+'. 장면과 행동이 구체적으로 남을수록 이 글은 막연한 성격 묘사를 벗어납니다.');
+ accent(1,label+'\n월간 '+STEMS[p.month.s]+'의 십성은 '+monthGod+'이고, 겉천간과 지지 정기에서 비교적 눈에 띄는 분류는 '+mainG+'('+groupList[0][1]+'회)입니다.\n\n[두 제안을 비교하는 실제 질문]\n금액만 바꿔 계산하지 말고 시간·관계·회복 가능한 정도까지 포함해 보세요. '+one.strength+'을 우선한 뒤 '+two.trial+'. 같은 선택을 24시간 뒤에도 설명할 수 있다면, 비로소 기준이 기록된 셈입니다.');
+ accent(2,label+'\n2027년 정(丁)은 일간 '+dayName+'에 대해 '+god(3)+'으로 분류됩니다. 이 분류를 예언이 아닌 연간 검토 주제로 바꾸어 보겠습니다.\n\n[지금 기록해 둘 세 가지]\n① 올해 그대로 두고 싶은 습관 하나\n② 내년에는 중단할 반복 하나\n③ 내년 말 확인할 수 있는 숫자 또는 행동 기록 하나\n\n'+one.trial+'. 어느 일이 실제로 일어나는지를 맞히는 대신, 실제로 해 본 일과 하지 못한 일을 나누는 편지로 남겨 보세요.');
+ accent(3,label+'\n월지 '+monthName+'와 일지 '+dayBranch+'의 대표 관계: '+relationText+'. 이 글자들은 상대방의 감정 상태를 판정하는 장치가 아닙니다.\n\n[다음 대화에서 시험할 방법]\n사실·해석·요청을 세 줄로 나눕니다. 사실은 상대가 실제로 한 말, 해석은 내가 그 말에 붙인 의미, 요청은 확인하고 싶은 질문입니다. '+two.risk+'이 반복되는 상황이라면, 해결책을 설명하기 전에 서로 같은 사실을 말하고 있는지 확인해 보세요.');
+ accent(4,'[한눈에 읽는 이 원국의 세 단서]\n① 일간 '+dayName+' — '+day.symbol+'의 상징으로 읽는 해석의 출발점\n② 월지 '+monthName+' — 계절의 바탕을 가늠하는 자리\n③ 겉글자에서 상대적으로 많이 보이는 오행 '+topElement[0]+' '+topElement[1]+'개 — 단순 출현 빈도이며 실제 힘의 점수는 아님\n\n이 세 단서를 합치면 “나는 어떤 기운인가”라는 한 줄보다 “'+one.force+'를 어떤 상황에서 느끼는가”라는 구체적인 질문이 남습니다. 이 보고서는 뒤쪽 표에서 출처가 되는 각 글자를 다시 확인할 수 있도록 구성했습니다.');
+ accent(5,'[두 십성 계열이 동시에 나타나는 상황]\n'+mainG+'이 던지는 질문은 '+one.force+'입니다. 함께 눈에 띄는 '+secG+'은 '+two.force+'를 묻습니다.\n\n한쪽이 늘 옳다고 판단하기보다 두 기준이 동시에 필요한 결정을 골라 보세요. 그 상황에서 '+one.strength+'과 '+two.strength+'을 모두 만족시키려면 어떤 순서가 적절할까요? 이것은 단순한 성격 형용사보다 관찰 가능한 비교 기준입니다.');
+ accent(6,'[지장간에서 확인할 실마리]\n월지 '+monthName+' 안에는 '+HIDDEN_STEMS[p.month.b].map(x=>STEMS[x]+'('+god(x)+')').join(' · ')+'이 배정돼 있습니다. 앞의 십성 요약은 마지막 정기만 한 번 셌기 때문에, 이 목록은 다른 층위를 보여 줍니다.\n\n표에 있는 이름을 모두 “성격이 여러 개다”라는 뜻으로 받아들이지는 마세요. 어떤 십성이 표면 천간에도 있는지, 숨은 천간에만 보이는지 비교하는 것이 이 장에서 할 일입니다.');
+ accent(12,'[이 명식의 관찰 초점]\n월간 '+STEMS[p.month.s]+'은 '+monthGod+'의 전통적 관계에 놓입니다. 가족 안에서 자주 마주하는 문제를 명식으로 확정할 수는 없지만, '+one.force+'가 실제로 갈등의 배경이었는지는 자신이 확인할 수 있습니다.\n\n이번 주에는 상대가 원하는 도움과 내가 하고 싶은 도움을 별도로 적어 보세요. 내용이 서로 다를 때 그것을 비난이 아니라 대화의 시작으로 사용할 수 있습니다.');
+ accent(13,'[돈을 움직이기 전의 두 가지 다른 기준]\n'+mainG+'의 관점에서는 '+one.strength+'을, '+secG+'의 관점에서는 '+two.strength+'을 생각해 볼 수 있습니다.\n\n거래·계약·소비의 사례 하나를 정하고 실제 금액과 예상 시간을 적어 보세요. 두 기준이 충돌한다면 어느 쪽을 포기하는 것이 더 작은 손실인지 확인할 수 있는 자료를 먼저 모아야 합니다.');
+ accent(14,'[후반기라는 단어를 오늘로 당겨 보기]\n이 명식의 월지 '+monthName+'와 일지 '+dayBranch+'는 서로 다른 자리에 있습니다. 과거를 되짚는 대신 지금 내 생활에서 가장 오래 유지하고 싶은 활동 하나를 적으세요.\n\n그 활동을 유지하려면 돈, 시간, 관계 중 무엇이 가장 먼저 필요한지 정하고, 이번 달에 직접 바꿀 수 있는 조건 하나만 선택합니다. 수명·건강 상태를 사주로 추정하는 뜻은 아닙니다.');
+ const userLens={
+  general:'다음 선택을 “유지할 것·바꿀 것·멈출 것”으로 나누고 각각에 실제 비용을 적어 보세요.',
+  family:'가족과의 최근 갈등 하나를 고르고 기대했던 말, 실제로 들은 말, 이번에 확인할 질문을 분리해 보세요.',
+  money:'현재 판단 중인 금전 선택의 숫자를 예측 이익, 고정비, 회복 가능한 손실 한도로 나누어 적어 보세요.',
+  career:'앞으로 맡고 싶은 역할의 조건 세 가지를 적고 이번 달 실행 가능한 작은 프로젝트 하나와 비교해 보세요.',
+  relationships:'반복된 관계의 장면 하나에서 사실과 나의 해석을 분리한 뒤 확인 질문을 만들어요.',
+  later:'지속하고 싶은 활동을 세 가지 고른 뒤 이를 유지할 시간과 자원을 현실적으로 정리해 보세요.'
+ };
+ accent(15,'[선택한 주제에 이 명식의 근거 연결하기]\n'+mainG+'의 분류에서는 '+one.force+'가, '+secG+'에서는 '+two.force+'가 비교의 축이 됩니다. 월간의 '+monthGod+'도 참고할 수 있지만 어느 한 글자가 답을 확정하지는 않습니다.\n\n[오늘부터 검증할 한 가지]\n'+(userLens[profile.concern]||userLens.general)+'\n\n그 결과를 7일 동안 기록해 보세요. 처음의 해석과 실제 관찰이 달랐다면, 그 차이가 이 보고서에서 가장 중요한 발견입니다.');
+ accent(16,'[30일 뒤 이 보고서를 다시 펼칠 때]\n명식의 기초 단서는 달라지지 않지만, 그동안의 선택과 상황은 달라질 수 있습니다. 다음 한 달 동안 '+one.trial+'.\n\n한 달 뒤에는 “나의 성격이 맞았나?”보다는 “어떤 관찰은 실제로 확인됐고 어떤 부분은 맞지 않았나?”를 점검하세요. 맞지 않는 내용은 억지로 자신에게 끼워 맞추지 않아도 됩니다.');
+
  const subtitle=`일간 ${STEMS[me]}(${STEMS_HANJA[me]}) · 십성·지장간·합충·${daewoon?'대운·':''}3년 세운 · ${sections.length}개 장`;
  return {title:`${day.symbol}의 사주결 심층 감정서`,subtitle, sections, methodology:{season,dayStem:STEMS[me],hidden:roots.length,tenGods:exposed.length+roots.length,daeun:!!daewoon,years:[thisYear,thisYear+1,thisYear+2]}};
 }
