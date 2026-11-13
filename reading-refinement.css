@@ -80,3 +80,25 @@ html{scroll-padding-top:76px}
  .report-part h4{font-size:20px}
 }
 @media(prefers-reduced-motion:reduce){.report-part{scroll-behavior:auto}}
+
+/* Editorial navigation and a calm first glance at the free report. */
+#free-deep-report .fd-overview{margin:19px 0 24px;background:#f8efe1;border:1px solid #d5bd93;border-radius:13px;padding:clamp(15px,3vw,23px)}
+#free-deep-report .fd-overview-kicker{font-weight:800;font-size:11px;letter-spacing:.1em;color:#8b693c;margin-bottom:5px}
+#free-deep-report .fd-overview h3{margin:5px 0 15px;font-size:clamp(19px,3.4vw,22px)}
+#free-deep-report .fd-overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#free-deep-report .fd-overview-card{background:#fffaf1;border:1px solid #e2d1b8;border-radius:11px;padding:14px 12px;min-width:0}
+#free-deep-report .fd-overview-card span{display:block;font-size:11px;font-weight:800;color:#85603a;letter-spacing:.02em;line-height:1.6;margin-bottom:7px}
+#free-deep-report .fd-overview-card strong{font-family:var(--serif,'Batang',serif);font-weight:750;color:#4b3623;font-size:17px;line-height:1.5;word-break:keep-all}
+#free-deep-report .fd-overview-card p{font-size:13px;color:#635849;line-height:1.75;margin:7px 0 0;word-break:keep-all}
+.report-toc-group{grid-column:1/-1;font-weight:800;font-size:13px;letter-spacing:.03em;color:#7c582a;padding:15px 2px 4px;border-bottom:1px solid #dfcaaa;margin-top:5px}
+.report-toc-group:first-child{margin-top:0;padding-top:0}
+.report-toc-grid a:focus-visible{outline:3px solid #c29a58;outline-offset:2px}
+.report-toc-grid a[href]:active{background:#f5e4c4}
+@media(max-width:850px){#free-deep-report .fd-overview-grid{grid-template-columns:1fr}}
+@media(max-width:650px){
+ #free-deep-report .fd-overview{margin:17px 0;padding:16px 13px}
+ #free-deep-report .fd-overview-grid{gap:8px}
+ #free-deep-report .fd-overview-card{padding:12px 13px}
+ #free-deep-report .fd-overview-card strong{font-size:17px}
+ #free-deep-report .fd-overview-card p{font-size:14px}
+}
