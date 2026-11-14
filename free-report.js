@@ -25,7 +25,11 @@ const exactPair=(pairs,a,b)=>pairs.some(([x,y])=>(a===x&&b===y)||(a===y&&b===x))
 const TRI=[[[8,0,4],'수국'],[[11,3,7],'목국'],[[2,6,10],'화국'],[[5,9,1],'금국']];
 const DIR=[[[2,3,4],'봄 목방합'],[[5,6,7],'여름 화방합'],[[8,9,10],'가을 금방합'],[[11,0,1],'겨울 수방합']];
 const mod=(x,n)=>((x%n)+n)%n;
-const joinJosa=word=>{const code=String(word).charCodeAt(String(word).length-1)-0xac00;return code>=0&&code<11172&&code%28?'과':'와';};
+const josa=(word,kind='join')=>{
+  const code=String(word).charCodeAt(String(word).length-1)-0xac00;
+  const final=code>=0&&code<11172?code%28:0;
+  return kind==='topic'?(final?'은':'는'):kind==='subject'?(final?'이':'가'):(final?'과':'와');
+};
 const el=s=>E[Math.floor(s/2)];
 const god=(d,s)=>{const diff=mod(Math.floor(s/2)-Math.floor(d/2),5),same=d%2===s%2;return(same?['비견','식신','편재','편관','편인']:['겁재','상관','정재','정관','정인'])[diff];};
 const e=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -70,17 +74,17 @@ function render(p,profile,birthYear){
   +'<div class="fd-overview-kicker">THE READING AT A GLANCE</div><h3>먼저 읽는 세 가지 단서</h3>'
   +'<div class="fd-overview-grid">'
   +'<div class="fd-overview-card"><span>01 · 나를 읽는 기준</span><strong>일간 '+S[d]+'('+SH[d]+')</strong><p>'+el(d)+'의 글자입니다. 이것만으로 성격을 확정하지 않고, 다른 글자와의 관계를 함께 확인합니다.</p></div>'
-  +'<div class="fd-overview-card"><span>02 · 계절과 자리</span><strong>월지 '+B[p.month.b]+'('+BH[p.month.b]+')</strong><p>'+SEASON[p.month.b]+'의 계절 상징입니다. 월주 '+han(p.month)+'과 일주 '+han(p.day)+'를 비교해 읽으세요.</p></div>'
+  +'<div class="fd-overview-card"><span>02 · 계절과 자리</span><strong>월지 '+B[p.month.b]+'('+BH[p.month.b]+')</strong><p>'+SEASON[p.month.b]+'의 계절 상징입니다. 월주 '+han(p.month)+josa(B[p.month.b])+' 일주 '+han(p.day)+'를 비교해 읽으세요.</p></div>'
   +'<div class="fd-overview-card"><span>03 · 반복되는 관계</span><strong>'+groups[0].name+' '+groups[0].qty+'회</strong><p>'+groups[0].desc+'. 겉천간(일간 제외)과 지지 본기를 센 참고 분포이며 힘의 점수가 아닙니다.</p></div>'
   +'</div></section>';
  const four=section('fd-4','第一 · 네 기둥과 숨은 천간',
    '<p class="fd-helper">시·일·월·연주를 나누어 확인합니다. 지장간 표기는 통상 조견표 순서이며 마지막 글자를 본기로 표시했습니다.</p>'+
    table(['기둥','간지','겉천간 십성','지장간과 십성'],pillarRows)+
-   '<p class="fd-paragraph">당신의 일간은 <strong>'+S[d]+'('+SH[d]+')</strong>이며 '+el(d)+'의 기운으로 분류됩니다. 월주 '+han(p.month)+'은 '+SEASON[p.month.b]+'의 계절 상징을 담고 있습니다. 명식은 한 글자가 아니라 각 자리의 관계를 함께 읽는 전통 체계입니다.</p>');
+   '<p class="fd-paragraph">당신의 일간은 <strong>'+S[d]+'('+SH[d]+')</strong>이며 '+el(d)+'의 기운으로 분류됩니다. 월주 '+han(p.month)+josa(B[p.month.b],'topic')+' '+SEASON[p.month.b]+'의 계절 상징을 담고 있습니다. 명식은 한 글자가 아니라 각 자리의 관계를 함께 읽는 전통 체계입니다.</p>');
  const balance=section('fd-5','第二 · 오행과 음양, 계절의 힘',
     chips(order.map(([k,n])=>k+' '+n+'글자'))+
     '<div class="fd-grid"><div class="fd-panel"><b>음양 겉글자</b><p>양 '+yang+'개 · 음 '+yin+'개 · 합계 '+(yang+yin)+'개</p></div>'+
-    '<div class="fd-panel"><b>월령</b><p>월지 '+B[p.month.b]+'('+BH[p.month.b]+')은 '+SEASON[p.month.b]+'과 연결됩니다. 계절은 각 오행을 이해하는 맥락입니다.</p></div></div>'+
+    '<div class="fd-panel"><b>월령</b><p>월지 '+B[p.month.b]+'('+BH[p.month.b]+')'+josa(B[p.month.b],'topic')+' '+SEASON[p.month.b]+'과 연결됩니다. 계절은 각 오행을 이해하는 맥락입니다.</p></div></div>'+
     '<p class="fd-paragraph">겉글자에서 가장 자주 나타난 것은 '+order[0][0]+'('+order[0][1]+'개), 가장 적게 나타난 것은 '+order[order.length-1][0]+'('+order[order.length-1][1]+'개)입니다. 이것은 천간·지지를 한 글자씩 센 분포이지, 용신·신강·신약이나 실제 오행의 강약을 확정한 결과는 아닙니다.</p>');
  const godsPart=section('fd-6','第三 · 십성의 다섯 계열',
    '<p class="fd-helper">겉천간(일간 제외)과 각 지지의 본기를 한 번씩 세어 분류합니다. 지장간 전체의 가중치는 포함하지 않습니다.</p>'+
@@ -103,7 +107,7 @@ function render(p,profile,birthYear){
    table(['연도','세운 간지','십성','원국 지지 충 표식'],annual)+
    '<div class="fd-year-preview"><h4>나의 2027년, 정미년의 두 갈래</h4>'+
    '<p>2027년 정(丁)은 이 일간에서 <b>'+god(d,3)+'</b>('+NOTES[god(d,3)]+')이고, 미(未)의 본기 기(己)는 <b>'+god(d,5)+'</b>('+NOTES[god(d,5)]+')입니다. 하늘의 글자와 땅의 글자를 따로 보는 이유는 새해의 모든 일을 하나의 길흉으로 묶지 않기 위해서입니다.</p>'+
-   '<p>일지 '+B[p.day.b]+joinJosa(B[p.day.b])+' 새해의 미(未)는 '+(exactPair(CLASH,p.day.b,7)?'육충':exactPair(PAIRS,p.day.b,7)?'육합':p.day.b===7?'같은 글자':'대표적인 육합·충이 없는 조합')+'입니다. '+(exactPair(CLASH,p.day.b,7)?'가까운 생활에서 무엇을 바꾸어야 하는지 묻는 상징으로 읽되, 사고나 갈등을 예고하는 뜻은 아닙니다.':exactPair(PAIRS,p.day.b,7)?'관계와 역할이 맞물리는 경험을 떠올릴 수 있으나 실제 성사를 보장하지 않습니다.':'이 표식만으로 특정 달의 사건을 단정할 이유는 없습니다.')+'</p>'+
+   '<p>일지 '+B[p.day.b]+josa(B[p.day.b])+' 새해의 미(未)는 '+(exactPair(CLASH,p.day.b,7)?'육충':exactPair(PAIRS,p.day.b,7)?'육합':p.day.b===7?'같은 글자':'대표적인 육합·충이 없는 조합')+'입니다. '+(exactPair(CLASH,p.day.b,7)?'가까운 생활에서 무엇을 바꾸어야 하는지 묻는 상징으로 읽되, 사고나 갈등을 예고하는 뜻은 아닙니다.':exactPair(PAIRS,p.day.b,7)?'관계와 역할이 맞물리는 경험을 떠올릴 수 있으나 실제 성사를 보장하지 않습니다.':'이 표식만으로 특정 달의 사건을 단정할 이유는 없습니다.')+'</p>'+
    '<a class="fd-year-more" href="/2027-fortune.html">2027년 월별 십성과 일지 관계 무료로 읽기 →</a></div><h4>10년 단위 대운표</h4>'+luck);
   const lens={
    비겁:{habit:'사람들의 말을 들은 뒤에도 최종 선택만큼은 스스로 책임지고 싶어 하는 모습',counter:'혼자 처리할 수 있다는 생각 때문에 도움을 요청할 시점을 늦추는 모습',money:'이익의 크기 못지않게 누가 결정권을 쥐고 있는지를 살피는 판단',bond:'상대와 나의 몫을 분명하게 나누지 않으면 마음에 묵은 빚을 남기는 장면'},
@@ -166,7 +170,7 @@ function render(p,profile,birthYear){
        '큰돈이 아니라 작은 소비와 시간 약속에서도 무엇을 먼저 계산하는지 떠올려 보십시오. 실제 금전 운세의 좋고 나쁨보다 그 기준의 순서가 이 장의 핵심입니다.'
     ])+'<div class="fd-scene-evidence">재성 '+groups.find(g=>g.name==='재성').qty+'회 · 비교 기준 '+first.name+' / '+second.name+'</div></details>'+
     '<details><summary>第四 · 가까운 사람 앞에서 달라지는 말</summary>'+paragraphs([
-       '일지 '+B[p.day.b]+'('+BH[p.day.b]+')와 월지 '+B[p.month.b]+'('+BH[p.month.b]+')를 따로 놓고 봅니다. '+dayPair,
+       '일지 '+B[p.day.b]+'('+BH[p.day.b]+')'+josa(B[p.day.b])+' 월지 '+B[p.month.b]+'('+BH[p.month.b]+')를 따로 놓고 봅니다. '+dayPair,
        '그런 가운데 '+first.name+'의 상징에서는 '+dominant.bond+'이, '+second.name+'의 상징에서는 '+support.bond+'이 읽힙니다. 같은 애정도 기대하는 역할이 다르면 다른 언어로 전달되기 쉽습니다.',
        '상대의 실제 마음을 예언하는 문장은 아닙니다. 다만 그대가 가까운 사이에서 무엇을 당연하게 여겼는지 다시 보게 하는 전통적 표식입니다.'
     ])+'<div class="fd-scene-evidence">일지 '+B[p.day.b]+' · 월지 '+B[p.month.b]+' · 주요 십성 '+first.name+' / '+second.name+'</div></details>'+
