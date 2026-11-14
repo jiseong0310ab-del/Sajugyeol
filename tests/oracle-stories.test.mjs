@@ -77,3 +77,17 @@ test('2027 ten-god statement derives from the day stem', () => {
   p.day.s = 2; // 병화 vs 2027 정화 = 겁재
   assert.match(makeStories(p)[2].lead, /겁재의 관계/);
 });
+
+test('oracle speaks from the actual monthly and daily branches and directional ten-gods', () => {
+  const original = example(18);
+  const changed = structuredClone(original);
+  changed.day.b = (changed.day.b + 1) % 12;
+  const a = makeStories(original);
+  const b = makeStories(changed);
+  assert.match(a[0].lead, /월지 .*바깥 얼굴.*일지/);
+  assert.match(a[1].lead, /월간 .*일간 기준/);
+  assert.match(a[3].lead, /일지 .*본기 .*입니다/);
+  assert.notEqual(a[0].lead, b[0].lead, 'a distinct day branch must alter the first reading');
+  assert.notEqual(a[3].lead, b[3].lead, 'a distinct day branch must alter the relationship reading');
+  assert.match(a[2].lead, /2027년.*원국에서|2027년.*대표적인 육합·충/s);
+});
