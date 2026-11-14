@@ -695,6 +695,11 @@ document.addEventListener('keydown',event=>{
  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
 });
+function checkoutIntentId(subject){
+ const key='sajugyeol_intent_'+subject;
+ try{let id=sessionStorage.getItem(key);if(id)return id;id=crypto.randomUUID();sessionStorage.setItem(key,id);return id;}
+ catch{return crypto.randomUUID();}
+}
 $('checkout-form').addEventListener('submit',async(event)=>{
  event.preventDefault();
  if(checkoutProcessing||checkoutSubmit.disabled)return;
@@ -714,9 +719,10 @@ $('checkout-form').addEventListener('submit',async(event)=>{
   const resp=await fetch('/api/create-checkout',{
     method:'POST',
     headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({pillars:premiumInput,profile:{...premiumProfile,concern:document.getElementById('focus-topic')?.value||'general',storyTopic:currentTopic},phone,subjectKey:checkoutSubject})
+    body:JSON.stringify({pillars:premiumInput,profile:{...premiumProfile,concern:document.getElementById('focus-topic')?.value||'general',storyTopic:currentTopic},phone,subjectKey:checkoutSubject,requestId:checkoutIntentId(checkoutSubject)})
   });
   let obj={};try{obj=await resp.json()}catch{}
+  if(!resp.ok&&obj.retryAllowed){try{sessionStorage.removeItem('sajugyeol_intent_'+checkoutSubject);}catch{}}
   if(!resp.ok||!obj.url)throw Error(obj.error||'결제 서비스에 연결할 수 없습니다.');
    updateSubjectPurchase(checkoutSubject,{token:obj.token,orderId:obj.orderId,status:'pending',checkoutUrl:safePayappUrl(obj.url)});
   location.assign(obj.url);
