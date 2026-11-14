@@ -25,6 +25,7 @@ const exactPair=(pairs,a,b)=>pairs.some(([x,y])=>(a===x&&b===y)||(a===y&&b===x))
 const TRI=[[[8,0,4],'수국'],[[11,3,7],'목국'],[[2,6,10],'화국'],[[5,9,1],'금국']];
 const DIR=[[[2,3,4],'봄 목방합'],[[5,6,7],'여름 화방합'],[[8,9,10],'가을 금방합'],[[11,0,1],'겨울 수방합']];
 const mod=(x,n)=>((x%n)+n)%n;
+const joinJosa=word=>{const code=String(word).charCodeAt(String(word).length-1)-0xac00;return code>=0&&code<11172&&code%28?'과':'와';};
 const el=s=>E[Math.floor(s/2)];
 const god=(d,s)=>{const diff=mod(Math.floor(s/2)-Math.floor(d/2),5),same=d%2===s%2;return(same?['비견','식신','편재','편관','편인']:['겁재','상관','정재','정관','정인'])[diff];};
 const e=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -102,7 +103,7 @@ function render(p,profile,birthYear){
    table(['연도','세운 간지','십성','원국 지지 충 표식'],annual)+
    '<div class="fd-year-preview"><h4>나의 2027년, 정미년의 두 갈래</h4>'+
    '<p>2027년 정(丁)은 이 일간에서 <b>'+god(d,3)+'</b>('+NOTES[god(d,3)]+')이고, 미(未)의 본기 기(己)는 <b>'+god(d,5)+'</b>('+NOTES[god(d,5)]+')입니다. 하늘의 글자와 땅의 글자를 따로 보는 이유는 새해의 모든 일을 하나의 길흉으로 묶지 않기 위해서입니다.</p>'+
-   '<p>일지 '+B[p.day.b]+'와 새해의 미(未)는 '+(exactPair(CLASH,p.day.b,7)?'육충':exactPair(PAIRS,p.day.b,7)?'육합':p.day.b===7?'같은 글자':'대표적인 육합·충이 없는 조합')+'입니다. '+(exactPair(CLASH,p.day.b,7)?'가까운 생활에서 무엇을 바꾸어야 하는지 묻는 상징으로 읽되, 사고나 갈등을 예고하는 뜻은 아닙니다.':exactPair(PAIRS,p.day.b,7)?'관계와 역할이 맞물리는 경험을 떠올릴 수 있으나 실제 성사를 보장하지 않습니다.':'이 표식만으로 특정 달의 사건을 단정할 이유는 없습니다.')+'</p>'+
+   '<p>일지 '+B[p.day.b]+joinJosa(B[p.day.b])+' 새해의 미(未)는 '+(exactPair(CLASH,p.day.b,7)?'육충':exactPair(PAIRS,p.day.b,7)?'육합':p.day.b===7?'같은 글자':'대표적인 육합·충이 없는 조합')+'입니다. '+(exactPair(CLASH,p.day.b,7)?'가까운 생활에서 무엇을 바꾸어야 하는지 묻는 상징으로 읽되, 사고나 갈등을 예고하는 뜻은 아닙니다.':exactPair(PAIRS,p.day.b,7)?'관계와 역할이 맞물리는 경험을 떠올릴 수 있으나 실제 성사를 보장하지 않습니다.':'이 표식만으로 특정 달의 사건을 단정할 이유는 없습니다.')+'</p>'+
    '<a class="fd-year-more" href="/2027-fortune.html">2027년 월별 십성과 일지 관계 무료로 읽기 →</a></div><h4>10년 단위 대운표</h4>'+luck);
   const lens={
    비겁:{habit:'사람들의 말을 들은 뒤에도 최종 선택만큼은 스스로 책임지고 싶어 하는 모습',counter:'혼자 처리할 수 있다는 생각 때문에 도움을 요청할 시점을 늦추는 모습',money:'이익의 크기 못지않게 누가 결정권을 쥐고 있는지를 살피는 판단',bond:'상대와 나의 몫을 분명하게 나누지 않으면 마음에 묵은 빚을 남기는 장면'},
