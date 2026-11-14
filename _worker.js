@@ -796,6 +796,54 @@ ${guide.action}
   '그대의 명식은 일간 '+dayName+', 월지 '+monthName+', '+mainG+'와 '+secG+'의 배치로 정리됩니다. 그러나 끝맺음은 계산표가 아니라 그대가 앞으로 남길 선택에 있습니다.'
  ];
  for(let i=4;i<sections.length;i++)sections[i].text=oracleOpenings[i-4]+'\n\n'+sections[i].text;
+
+ // Premium-only reading: cross-check independent chart positions and translate
+ // their agreement or tension into distinct scenarios. The free report already
+ // publishes the raw tables, so paid pages must deliver a new synthesis.
+ const rootGod=(b)=>god(HIDDEN_STEMS[b].slice(-1)[0]);
+ const outsideGod=god(p.month.s),insideGod=rootGod(p.day.b),yearGod=god(p.year.s);
+ const roleDifference=outsideGod===insideGod
+  ?'월간과 일지의 정기가 모두 '+outsideGod+'입니다. 바깥에서 맡는 역할이 집에서도 반복되기 쉬운 상징이므로, 같은 기준이 신뢰가 되는 순간과 부담이 되는 순간을 따로 살펴야 합니다.'
+  :'월간의 '+outsideGod+'과 일지 정기의 '+insideGod+'은 서로 다릅니다. 사람들이 기대하는 역할과 가까운 사람에게 필요한 태도를 하나로 맞추려 할수록 피로가 생기는지 돌아볼 만합니다.';
+ const relationOf=(a,b)=>exactPair(a,b,BRANCH_CLASH)?'육충':exactPair(a,b,BRANCH_HARMONY)?'육합':a===b?'동일한 지지':'대표 육합·충 없음';
+ const relationDayMonth=relationOf(p.month.b,p.day.b),relationYearDay=relationOf(p.year.b,p.day.b);
+ const deepMoney=exposed.filter(x=>TEN_GOD_GROUPS[x.g]==='재성').map(x=>x.nm+' '+STEMS[x.p.s]).join(' · ');
+ const buriedMoney=roots.flatMap(x=>x.hidden.map(s=>({nm:x.nm,stem:s,g:god(s)}))).filter(x=>TEN_GOD_GROUPS[x.g]==='재성');
+ const hiddenOnly=roots.flatMap(x=>x.hidden.map(s=>god(s))).filter(g=>!exposed.some(x=>x.g===g));
+ const sourceContrast=groups[mainG]===groups[secG]
+  ?'두 계열의 단순 집계가 동수이므로 한 가지가 절대적으로 우세하다고 단정하지 않겠습니다.'
+  :'두 계열의 단순 출현 차이는 '+(groups[mainG]-groups[secG])+'자리입니다. 이 숫자는 중요도를 확정하는 강약 판정이 아니라 어느 관점을 먼저 점검할지 정하는 순서표입니다.';
+ const year27months=Array.from({length:12},(_,i)=>{
+  const stem=[7,8,9,0,1,2,3,4,5,6,7,8][i],branch=[1,2,3,4,5,6,7,8,9,10,11,0][i];
+  const q={s:stem,b:branch},mg=god(stem),rg=rootGod(branch),phase=fortuneStage(me,branch);
+  const dayLink=relationOf(branch,p.day.b),socialLink=relationOf(branch,p.month.b);
+  return `${i+1}월 · ${namePillar(q)} · 월간 ${mg} / 지지 정기 ${rg}\n일지 ${ZHI[p.day.b]}와 ${dayLink}, 월지 ${ZHI[p.month.b]}와 ${socialLink}. 12운성 ${phase}(${FORTUNE_MEANINGS[phase]}). 두 표식이 서로 다르면 일과 가까운 관계에 동일한 결정을 적용하지 않는 편이 좋습니다.`;
+ }).join('\n\n');
+ const personalConcern={
+  general:`월간의 ${outsideGod}과 일지의 ${insideGod}을 별개로 놓고, 지금 미루는 선택의 주체가 나인지 타인의 기대인지 가려 보십시오. ${roleDifference}`,
+  family:`가족을 뜻하는 단일 글자는 없습니다. 다만 연주의 ${yearGod}, 일지의 ${insideGod}과 연지·일지 ${relationYearDay} 표식을 나란히 보면, 집안에서 내려온 기준과 내가 직접 만든 생활의 기준을 분리해 볼 근거가 생깁니다.`,
+  money:`겉천간의 재성은 ${deepMoney||'별도 표식 없음'}, 지장간의 재성은 ${buriedMoney.length}자리입니다. 겉에서 다루는 돈의 역할과 마음속에만 남아 있는 위험 계산이 같은지 실제 거래 사례로 비교해 보십시오.`,
+  career:`사회적 환경을 상징하는 월간 ${STEMS[p.month.s]}의 ${outsideGod}과 일지의 ${insideGod}을 비교합니다. ${roleDifference} 내 직업 자체를 예언하기보다 업무 속에서 나에게 맞는 역할 경계를 찾는 자료입니다.`,
+  relationships:`월지와 일지가 ${relationDayMonth}, 연지와 일지가 ${relationYearDay}입니다. 타인에게 보이는 태도 ${outsideGod}과 가까운 자리 ${insideGod}을 비교해, 관계의 속도 문제와 실제 약속의 문제를 한꺼번에 다투지 않는 법을 생각해 보십시오.`,
+  later:`월지의 ${monthStage}와 일지의 ${dayStage}를 함께 읽습니다. ${monthStage}의 ${FORTUNE_MEANINGS[monthStage]}과 ${dayStage}의 ${FORTUNE_MEANINGS[dayStage]} 중 어느 쪽이 지금의 일상에 더 부족한지 관찰해 보십시오. 나이와 건강을 이 글자로 예단하지 않습니다.`
+ };
+ const premiumSpecificity=[
+  `[두 자리가 같은 날 다른 이야기를 쓰는 까닭]\n${roleDifference}\n\n월지 ${ZHI[p.month.b]}와 일지 ${ZHI[p.day.b]} 사이에는 ${relationDayMonth}이라는 분류가 있습니다. 사회적 위치가 바뀌었을 때도 가깝게 지내는 방식이 그대로 남는지, 두 상황에서 실제 행동이 어떻게 달랐는지 사례를 하나씩 떠올려 보십시오.`,
+  `[겉에 드러난 힘과 속에 남은 힘의 순서]\n겉천간에서 확인되는 월간 ${outsideGod}, 연간 ${yearGod}, 일지 정기의 ${insideGod}은 각각 다른 자리에서 읽힙니다. ${sourceContrast}\n\n${mainG}의 질문은 “${one.force}”, ${secG}의 질문은 “${two.force}”입니다. 이 둘을 같은 문장으로 합치지 말고, 언제 첫 번째 기준을 먼저 쓰고 언제 두 번째 기준을 앞세울지를 실제 상황별로 기록해 보십시오.`,
+  `[표면의 말과 숨은 선택의 차이]\n원국 겉천간에서 직접 보이지 않는 십성 중 지장간에만 나타나는 이름은 ${[...new Set(hiddenOnly)].join('·')||'확인된 차이 없음'}입니다. 월지 ${ZHI[p.month.b]} 안의 정기 ${STEMS[roots[1].root]}(${rootGod(p.month.b)})와 일지 ${ZHI[p.day.b]} 안의 정기 ${STEMS[roots[2].root]}(${insideGod})를 비교하면 같은 마음이 사회에서는 행동, 가까운 곳에서는 침묵으로 표현되는지를 돌아볼 수 있습니다.\n\n'없다'는 말과 '겉으로 드러나지 않았다'는 말은 전혀 다릅니다. 이 차이를 실제 선택의 빈도와 혼동하지 않도록 표면·지장간·경험을 세 칸으로 나누십시오.`,
+  `[관계는 자리마다 달리 움직입니다]\n연지 ${ZHI[p.year.b]}와 일지 ${ZHI[p.day.b]}: ${relationYearDay}. 월지 ${ZHI[p.month.b]}와 일지 ${ZHI[p.day.b]}: ${relationDayMonth}. 두 관계가 다르다면 가족·주변의 기대와 가까운 생활 속의 기대가 같지 않다는 상징적 차이가 드러납니다.\n\n충 표식은 떠나야 한다는 지시가 아니며, 합 표식은 반드시 붙잡아야 한다는 보증이 아닙니다. 다툼이 있었다면 '어떤 말'보다 '어느 생활의 자리에서' 시작됐는지를 먼저 구별해 보십시오.`,
+  `[같은 일간, 서로 다른 리듬]\n월지에서 읽히는 ${monthStage}(${FORTUNE_MEANINGS[monthStage]})와 일지의 ${dayStage}(${FORTUNE_MEANINGS[dayStage]})는 같지 않을 수 있습니다. ${monthStage===dayStage?'두 자리가 같은 이름이라도 실제 사회와 사생활의 속도까지 똑같다는 뜻은 아닙니다.':'두 이름이 서로 다르므로 사회에서 요구받는 속도를 사생활에도 그대로 적용할 필요가 없다는 질문을 던집니다.'}\n\n해가 바뀔 때의 12운성 역시 일간과 지지에 따라 달라집니다. 이번 장의 단계표를 2027년 월별 표식과 대조하면 어느 달에 '시작'의 질문, 어느 달에 '보존'의 질문을 붙일지 구별할 수 있습니다.`,
+  `[발견된 관계와 발견되지 않은 관계]\n현재 원국의 주요 관계는 ${allRelations.length?allRelations.slice(0,3).join(' / '):'대표적인 완성 합·충 조합이 확인되지 않음'}입니다. ${allRelations.length?'이 관계들의 원국 자리 이름을 먼저 확인하십시오.':'아무 관계가 없다는 뜻은 아닙니다. 좁은 조견표에 없는 수많은 현실 관계가 남아 있습니다.'}\n\n완성된 삼합과 두 글자짜리 반합을 구별하는 이유는 뜻을 부풀리지 않기 위해서입니다. 특정 자리를 두 번 세어 해석이 겹치는지, 표에 있는 글자가 실제로 모두 포함되었는지 직접 확인해 보십시오.`,
+  daewoon?`[현재와 다음 대운의 다른 문턱]\n${(()=>{const age=Math.max(0,thisYear-(profile.year||thisYear)),idx=daewoon.findIndex((c,i)=>age>=c.age&&(i===daewoon.length-1||age<daewoon[i+1].age));return idx>=0?`현재 나이 기준 약 ${age}세의 흐름은 ${namePillar(daewoon[idx].pillar)}, 천간 ${daewoon[idx].stemTen}입니다. ${idx+1<daewoon.length?`그다음 약 10년은 ${namePillar(daewoon[idx+1].pillar)}, 천간 ${daewoon[idx+1].stemTen}으로 옮겨갑니다.`:'제시된 조견표의 마지막 대운 구간에 해당합니다.'} 앞뒤의 십성을 비교해 그 시기에 실제로 변한 역할과 책임만 확인하십시오.`:'제시한 대운표가 아직 시작되기 전이거나 산정 범위 밖입니다. 출생연도와 시작 나이부터 다시 확인하십시오.';})()}\n\n첫 대운과 그다음 대운의 차이가 곧 재산·인연의 변화를 예언하지는 않습니다. 장기 계획을 세운다면 10년을 한 번에 결정하지 말고 1년 단위로 점검할 항목을 남겨 두십시오.`:'[대운표가 빠진 이유와 남아 있는 해석]\n전통 순행·역행을 선택하지 않아 이 장에는 정밀한 대운 간지를 확정하지 않았습니다. 이 경우에도 원국의 월주 '+namePillar(p.month)+'와 세운 비교는 계산할 수 있습니다. 다만 대운을 포함한 17장이라고 오인하지 않도록 구매 전 안내해야 하며, 선택하지 않은 정보를 임의로 추정하지 않습니다.',
+  `[2027년 월별 간지와 원국의 교차표]\n아래 각 달은 절입 이후 중순의 월주를 사용합니다. 1월은 입춘 전 병오년의 끝자락이고 2월부터 정미년의 월주입니다. 월초 절입 전에는 이전 달의 간지가 적용될 수 있습니다.\n\n${year27months}\n\n이 표는 미래 사건의 달력이 아니라 월간의 십성·지지 정기·일지 및 월지와의 합충을 나누어 확인하는 개인별 독서 지도입니다.`,
+  `[가족 안에서 맡은 역할은 한 가지가 아닙니다]\n연간 ${STEMS[p.year.s]}의 ${yearGod}, 월간 ${STEMS[p.month.s]}의 ${outsideGod}, 일지 ${ZHI[p.day.b]} 정기의 ${insideGod}은 세 단계가 각기 다른 역할을 가리킵니다. 연지·일지 관계는 ${relationYearDay}, 월지·일지 관계는 ${relationDayMonth}입니다.\n\n먼저 가족에게 기대하는 역할이 어린 시절의 기준인지, 현재 사회에서 맡은 기준인지, 지금의 가까운 생활에서 만든 기준인지 따로 적어 보십시오. 세 자리를 섞어 단 하나의 성격으로 읽을 수는 없습니다.`,
+  `[드러난 재성과 숨은 재성을 구별해 읽기]\n천간에서 직접 확인되는 재성 표식: ${deepMoney||'없음'}. 지장간 안의 재성: ${buriedMoney.length}자리(${buriedMoney.slice(0,5).map(x=>x.nm+'의 '+STEMS[x.stem]+' '+x.g).join(' · ')||'해당 없음'}). 겉으로 보이는 돈의 역할과 마음속에서 계산하는 비용을 구분하는 표입니다.\n\n재성 표식이 없어도 실제 소득이 없다는 뜻이 아니며, 많아도 수익이 보장되지 않습니다. 이 명식에서 두드러지는 ${mainG}·${secG}을 현실의 수입·지출·계약 과정 중 어느 단계에 적용할지 결정하면 표에 없는 자신의 습관까지 점검할 수 있습니다.`,
+  `[앞으로도 지키고 싶은 두 가지 리듬]\n월지 ${ZHI[p.month.b]}의 ${monthStage}는 ${FORTUNE_MEANINGS[monthStage]}, 일지 ${ZHI[p.day.b]}의 ${dayStage}는 ${FORTUNE_MEANINGS[dayStage]}의 표식입니다. 사회적 일정을 유지하는 힘과 내 생활의 회복을 위해 필요한 조건을 구별해 보십시오.\n\n${mainG}의 과제는 ${one.risk}, ${secG}의 과제는 ${two.risk}입니다. 몸이 아플 때를 예언하는 대신 지금 줄여야 하는 의무와 오래 유지하고 싶은 활동을 한 가지씩 분리하십시오.`,
+  `[선택한 질문을 원국의 세 자리로 검증하기]\n${personalConcern[profile.concern]||personalConcern.general}\n\n첫째, 월간의 ${outsideGod}을 떠올리게 했던 실제 일을 하나 적습니다. 둘째, 일지의 ${insideGod}에 해당한다고 느낀 가까운 장면을 하나 적습니다. 셋째, 두 장면이 다르면 어느 쪽이 더 지금의 내 선택을 설명하는지 판단하십시오. 이 비교는 무료 계산표에 없는, 자신이 고른 주제에 대한 독립된 읽기 과정입니다.`,
+  `[이 보고서만의 한 달짜리 확인법]\n첫째 주에는 ${outsideGod}과 ${insideGod}이 서로 다른 순간을 기록합니다. 둘째 주에는 ${one.trial}. 셋째 주에는 ${two.trial}. 넷째 주에는 기록을 읽고 남길 습관 하나, 멈출 습관 하나를 정합니다.\n\n30일 후 명식은 달라지지 않아도 자신의 답은 달라질 수 있습니다. 전통 간지는 좋은 질문을 만드는 재료이고, 그 질문에 대한 증거는 실제 경험에서만 얻을 수 있습니다.`
+ ];
+ if(premiumSpecificity.length!==13)throw Error('프리미엄 장별 내용 수 불일치');
+ for(let i=4;i<sections.length;i++)sections[i].text+='\n\n'+premiumSpecificity[i-4];
  const paidTitles=[
   '남들에게 보이지 않는 두 번째 얼굴','재물 앞에서 드러나는 진짜 선택','2027년 정미년이 남기는 편지',
   '인연이 어긋날 때 드러나는 두 목소리','네 기둥이 보여 주는 삶의 기본 무늬','십성 · 나와 바깥세계의 관계',
