@@ -674,7 +674,7 @@ function report(p,profileData){
  const storyChapters=buildSajuStories(p);
  const narrativeChapters=storyChapters.map(x=>({title:x.order+' · '+x.title,text:x.lead+'\n\n'+x.continuation,selected:x.key===profile.storyTopic}));
  const sections=[...narrativeChapters,
- {title:'第一章 · 네 기둥이 보여 주는 삶의 기본 무늬',text:`[실제 계산된 명식]\n${pillars.map(([nm,pl])=>`${nm} ${namePillar(pl)}`).join(' / ')}\n\n일간 ${STEMS[me]}(${STEMS_HANJA[me]})은 ${day.symbol}의 상징입니다. ${day.core}\n\n월지 ${ZHI[p.month.b]}(${ZHI_HANJA[p.month.b]})에서 계절의 바탕을 가늠합니다. 전통적 분류로 ${season}의 계절 기운에 해당하며 ${SEASON_NOTES[season]} 이것만으로 신강·신약이나 용신을 확정하지 않습니다.\n\n[겉글자 오행] ${rawLine}. 이것은 천간과 지지를 각각 한 글자씩 센 현황표이지 오행의 강약 점수는 아닙니다.\n\n${hUnknown}이 보고서는 계산 근거를 먼저 공개하고 그 위에 자기성찰 질문을 얹습니다.`},
+ {title:'第一章 · 네 기둥이 보여 주는 삶의 기본 무늬',text:`[실제 계산된 명식]\n${pillars.map(([nm,pl])=>`${nm} ${namePillar(pl)}`).join(' / ')}\n\n일간 ${STEMS[me]}(${STEMS_HANJA[me]})${hangulParticle(STEMS[me],'은','는')} ${day.symbol}의 상징입니다. ${day.core}\n\n월지 ${ZHI[p.month.b]}(${ZHI_HANJA[p.month.b]})에서 계절의 바탕을 가늠합니다. 전통적 분류로 ${season}의 계절 기운에 해당하며 ${SEASON_NOTES[season]} 이것만으로 신강·신약이나 용신을 확정하지 않습니다.\n\n[겉글자 오행] ${rawLine}. 이것은 천간과 지지를 각각 한 글자씩 센 현황표이지 오행의 강약 점수는 아닙니다.\n\n${hUnknown}이 보고서는 계산 근거를 먼저 공개하고 그 위에 자기성찰 질문을 얹습니다.`},
  {title:'第二章 · 십성: 나와 바깥세계의 관계',text:`십성은 일간을 '나'로 놓고 다른 천간의 오행·음양 관계를 열 가지 이름으로 분류한 전통 규칙입니다. 실제 성격 검사나 직업 적성 판정과는 다릅니다.\n\n[겉으로 드러난 천간]\n${skyLine||'일간 외 천간 없음'}\n\n[지지 정기의 십성]\n${rootLine}\n\n본 보고서에서 겉천간(일간 제외)과 지지의 정기만 함께 세어 보면 ${mainG} ${groupList[0][1]}개, ${secG} ${groupList[1][1]}개가 먼저 눈에 띕니다. ${mainG} 범주는 ${gA[0]}의 이미지에 연결됩니다. 구체적으로 ${gA[1]}을 떠올려 볼 수 있습니다. ${secG} 범주는 ${gB[0]}의 관점과 관련되며, ${gB[1]}도 함께 볼 주제입니다.\n\n이 수치는 유파별 월령·통근·격국을 반영한 실제 세력 판정이 아닙니다. '많음=좋음' 또는 '적음=불행'으로 읽지 마세요.\n\n[나에게 남기는 질문]\n나는 ${gA[0]}의 문제 앞에서 어떤 선택을 자주 하나요? 그 선택을 바꿀 수 있는 작고 구체적인 행동은 무엇일까요?`},
  {title:'第三章 · 지장간: 겉글자 아래에 있는 단서',text:`지장간은 지지 속의 천간을 '여기·중기·정기'로 나눠 읽는 전통 분류표입니다. 이 보고서는 한국에서 흔히 사용하는 지장간 조견표를 적용했습니다.\n\n[나의 지장간과 십성]\n${hiddenLines}\n\n정기는 각 지지에 대표적으로 배정된 천간입니다. 예를 들어 월지 ${ZHI[p.month.b]}에는 ${HIDDEN_STEMS[p.month.b].map(s=>STEMS[s]).join('·')}의 순서가 들어가며, 본기는 ${STEMS[HIDDEN_STEMS[p.month.b].slice(-1)[0]]}로 분류합니다. 십성은 해당 지장간을 이 명식의 일간에 비추어 분류한 값입니다.\n\n이 표를 통해 표면에 안 보인다는 이유만으로 어떤 기운이 '완전히 없다'고 단언하지 않게 됩니다. 다만 지장간을 얼마만큼 가중할지는 학파에 따라 다르므로 점수화하지 않았습니다.`},
  {title:'第四章 · 합과 충: 관계를 바라보는 두 가지 렌즈',text:`지지 육합(六合)은 두 지지가 맞물리는 상징, 충(沖)은 서로 다른 방향이 부딪히는 상징으로 쓰입니다. 천간합은 일간과 다른 천간의 짝을 확인한 것입니다. 충이 있다고 이별이나 사고가 생기는 것은 아니며, 합이 있다고 관계가 반드시 좋아지는 것도 아닙니다.\n\n[원국에서 확인한 대표 표식]\n${patternLine}\n\n${pattern.length?'표식이 확인된 자리를 현재의 가족·일·관계 상황에 대입하되, 실제로 일어난 사실이 있는지 먼저 점검해 보세요.':'대표 표식이 없더라도 인간관계의 변화는 경험과 환경에 따라 나타날 수 있습니다.'}\n\n[실제 대화로 바꿔보기]\n상대가 한 말과 내가 그 말에 붙인 해석을 두 줄로 따로 적어 보세요. 위 표식은 미래를 단정하는 근거가 아니라, 서로 다른 입장을 살펴보는 상징적인 독서 도구입니다.`},
@@ -781,11 +781,11 @@ ${guide.action}
 
  // Editor: oracle voice for evidence-based analysis chapters.
  const oracleOpenings=[
-  '그대의 중심인 일간 '+dayName+'과 월지 '+monthName+'를 먼저 놓겠습니다. 하나의 성격표보다 어느 자리에서 어떤 태도가 바뀌는지를 읽어야 이 명식의 무늬가 보입니다.',
-  '월간 '+STEMS[p.month.s]+'은 그대의 일간에서 '+monthGod+'입니다. 사람들 앞에서 요구받는 역할을 읽는 첫 단서이지요. 그러나 다른 자리의 십성이 모두 이 이름과 같지는 않습니다.',
-  '월지 '+monthName+'에는 '+HIDDEN_STEMS[p.month.b].map(s=>STEMS[s]).join('·')+'이 숨어 있습니다. 한 글자처럼 보이던 자리에 여러 층위가 있음을 확인하는 장입니다.',
+  '그대의 중심인 일간 '+dayName+hangulParticle(STEMS[me],'과','와')+' 월지 '+monthName+hangulParticle(ZHI[p.month.b],'을','를')+' 먼저 놓겠습니다. 하나의 성격표보다 어느 자리에서 어떤 태도가 바뀌는지를 읽어야 이 명식의 무늬가 보입니다.',
+  '월간 '+STEMS[p.month.s]+hangulParticle(STEMS[p.month.s],'은','는')+' 그대의 일간에서 '+monthGod+'입니다. 사람들 앞에서 요구받는 역할을 읽는 첫 단서이지요. 그러나 다른 자리의 십성이 모두 이 이름과 같지는 않습니다.',
+  '월지 '+monthName+'에는 '+HIDDEN_STEMS[p.month.b].map(s=>STEMS[s]).join('·')+'의 천간이 배정되어 있습니다. 한 글자처럼 보이던 자리에 여러 층위가 있음을 확인하는 장입니다.',
   '월지와 일지의 관계는 '+relationText+'입니다. 밖에서 해야 할 일과 가까운 사람 앞에서 바라는 것이 같은 결인지, 이제 실제 지지의 짝을 근거로 가릅니다.',
-  '그대의 일간 '+dayName+'이 월지 '+monthName+'를 만나면 12운성 '+monthStage+', 일지 '+dayBranch+'에서는 '+dayStage+'입니다. 같은 일간의 다른 자리라는 사실이 중요합니다.',
+  '그대의 일간 '+dayName+hangulParticle(STEMS[me],'이','가')+' 월지 '+monthName+hangulParticle(ZHI[p.month.b],'을','를')+' 만나면 12운성 '+monthStage+', 일지 '+dayBranch+'에서는 '+dayStage+'입니다. 같은 일간의 다른 자리라는 사실이 중요합니다.',
   '원국에서 확인한 표식은 '+(allRelations.length?allRelations.slice(0,2).join(' / '):'대표적인 완성 합과 충을 포함한 주요 조합 미발견')+'입니다. 두 글자와 세 글자의 조합은 같은 이름으로 뭉뚱그리지 않겠습니다.',
   daewoon?'그대의 첫 대운은 '+daewoon[0].age+'세 무렵, '+namePillar(daewoon[0].pillar)+'의 글자로 시작합니다. 열 해의 흐름은 단정적인 길흉보다 어떤 책임을 맡는 시기로 읽습니다.':'그대의 명식은 그대로 보존하되, 대운의 방향과 시작 연령을 정할 입력 정보가 없으므로 시기를 함부로 채우지 않겠습니다.',
   '가까운 '+thisYear+'년부터 세 해의 간지는 각각 다른 천간과 지지를 지닙니다. 그대의 일간 '+dayName+'에 비추어 세운의 이름이 어떻게 바뀌는지 차례로 비교하겠습니다.',
