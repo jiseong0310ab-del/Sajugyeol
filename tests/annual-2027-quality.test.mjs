@@ -40,11 +40,22 @@ test('2027 monthly letters change with both calendar month and actual natal day'
   assert.match(letter,/관계와 마음의 자리/);
   assert.match(letter,/12운성과 이번 달에 남길 질문/);
   assert.doesNotMatch(letter,/이\(가\)|undefined|NaN/);
+  assert.doesNotMatch(letter,/겁재으로|겁재이|겁재은|축는|축와|상관와/);
   assert.ok(letter.length>520);
  }
  assert.match(first.jan,/1월은 입춘 전이므로/);
  assert.equal(first.api.months.length,12);
  assert.deepEqual(first.api.months.map(x=>x.s),[7,8,9,0,1,2,3,4,5,6,7,8]);
+});
+
+test('dynamic Korean particles stay natural across twelve branches and ten gods',()=>{
+ for(let d=1;d<=20;d++){
+  const {jan,july,year}=preview({y:2000,m:1,d});
+  for(const str of [jan,july,year]){
+   assert.doesNotMatch(str,/겁재으로|겁재이|겁재은|축는|축와|상관와|미은|정인는/);
+   assert.doesNotMatch(str,/\bundefined\b|NaN/);
+  }
+ }
 });
 
 test('2027 seasonal mid-month pillars agree with the full solar-term calculation',()=>{
