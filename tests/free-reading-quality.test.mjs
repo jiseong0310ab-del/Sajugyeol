@@ -54,12 +54,25 @@ test('free chapter explanations use natural particles for month and day branches
 });
 
 test('free first impression and calculation preview precede the checkout teaser on result pages',()=>{
- const css=readFileSync(resolve(root,'experience-v9.css'),'utf8');
- assert.match(css,/#technical-preview\{order:4\}/);
- assert.match(css,/#advanced-free\{order:5\}/);
- assert.match(css,/\.spoiler-panel\{order:6\}/);
- assert.match(css,/#free-deep-report\{order:8\}/);
- assert.match(css,/\.fd-verdict/);
+ const css=readFileSync(resolve(root,'conversion-v2.css'),'utf8');
+ const previous=readFileSync(resolve(root,'experience-v9.css'),'utf8');
+ assert.match(css,/#free-deep-report\{order:4/);
+ assert.match(css,/#advanced-free\{order:5/);
+ assert.match(css,/\.feature-links\{order:7/);
+ assert.match(css,/\.spoiler-panel\{order:8/);
+ assert.match(css,/#technical-preview\{display:none\}/);
+ assert.match(previous,/\.fd-verdict/);
+ assert.match(readFileSync(resolve(root,'index.html'),'utf8'),/experience-v9\.css"><link rel="stylesheet" href="\/conversion-v2\.css"/);
+});
+
+test('free overview is visible and complete technical tables remain openable without buying',()=>{
+ const result=freeResult({y:2004,m:3,d:10,h:3,mi:1});
+ assert.match(result.details,/fd-overview/);
+ assert.match(result.details,/<details class="fd-free-evidence"/);
+ assert.match(result.details,/명식의 계산 근거 전체 보기/);
+ assert.match(result.details,/id="fd-4"/);
+ assert.match(result.details,/id="fd-8"/);
+ assert.ok(result.details.indexOf('fd-overview')<result.details.indexOf('fd-free-evidence'));
 });
 
 test('the landing page promises the actual free scope before asking for payment',()=>{
