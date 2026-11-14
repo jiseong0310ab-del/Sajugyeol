@@ -92,3 +92,54 @@
  .premium-example-body h3{font-size:18px}
  .premium-example-body p{font-size:13px;line-height:1.95}
 }
+
+/* Editorial conversion: a gentle invitation inside the free reading, followed
+   by the actual personal excerpt before the technical product inventory. */
+.results.on>.sealed-invitation{order:4}
+.results.on>#free-deep-report{order:5}
+.results.on>#advanced-free{order:6}
+.results.on>.insight{order:7}
+.results.on>.feature-links{order:8}
+.results.on>.spoiler-panel{order:9}
+.results.on>#technical-preview{display:none}
+.results.on>.report{order:10}
+.results.on>.action-row{order:11}
+
+.sealed-invitation{display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:19px;margin:23px 0 10px;padding:22px 23px;border:1px solid #b99457;border-radius:17px;background:radial-gradient(ellipse at 4% 5%,#31413d 0%,#142831 48%,#0a1d26 100%);box-shadow:0 13px 32px #0004;color:#f8e7c8;position:relative;overflow:hidden}
+.sealed-invitation:after{content:"";position:absolute;right:-32px;bottom:-58px;width:150px;height:150px;border-radius:50%;border:1px solid #b69a6444;box-shadow:0 0 0 15px #b69a640c,0 0 0 30px #b69a6409;pointer-events:none}
+.sealed-invitation-mark{width:54px;height:54px;display:grid;place-items:center;flex:none;border:1px solid #d6b77e;border-radius:50%;font:31px/1 var(--serif);color:#f0cf8b;box-shadow:inset 0 0 0 5px #a9895429,0 0 24px #c49c4521}
+.sealed-invitation-copy{min-width:0}.sealed-invitation-copy span{display:block;margin-bottom:7px;font-size:10px;font-weight:800;letter-spacing:.11em;color:#dbbd84}
+.sealed-invitation-copy h3{margin:0;color:#fbe4b1;font:700 clamp(18px,2.2vw,23px)/1.5 var(--serif);word-break:keep-all}
+.sealed-invitation-copy p{margin:6px 0 0;font-size:12px;line-height:1.75;color:#c5cac0;word-break:keep-all}
+.sealed-invitation-link{position:relative;z-index:1;display:inline-flex;justify-content:center;align-items:center;gap:10px;min-height:46px;padding:10px 16px;border:1px solid #e1bd72;border-radius:999px;color:#251b12;background:linear-gradient(130deg,#fff0bd,#d5ae68);font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap;box-shadow:0 8px 22px #0005}
+.sealed-invitation-link:hover{background:#fff0bd;transform:translateY(-1px)}
+
+#premium{display:flex;flex-direction:column;scroll-margin-top:16px;border-color:#d2ae72;background:radial-gradient(ellipse at 0 0,#2f3936 0%,#172a31 30%,#0a1c25 85%);box-shadow:0 22px 60px #0006,0 0 0 4px #b6954618}
+#premium>.story-chapter-kicker{order:0;color:#e6c386;letter-spacing:.14em}
+#premium>.story-main-title{order:1;max-width:860px;color:#f7dba4;font-size:clamp(26px,3.6vw,38px);line-height:1.48;text-wrap:balance}
+#premium>.story-intro{order:2;max-width:760px;font-size:14px;line-height:1.95;color:#d7d2c3;word-break:keep-all}
+#premium>.story-selector{order:3}
+#premium>.story-reader{order:4;position:relative;background:linear-gradient(153deg,#fff9ec 0%,#f2e5ce 100%);box-shadow:0 11px 35px #0004}
+#premium>.story-reader:before{content:"開封 · 이 명식에서 실제로 시작한 첫 장";letter-spacing:.055em}
+#premium>.story-reader h3{color:#3d2b20}
+#premium>.story-reader .locked-questions{margin-top:4px}
+#premium>.story-reader .lock-tag{border-color:#bc9560;color:#674421}
+#premium>.story-reader .story-reader-ending{margin-top:19px;padding:18px 17px 5px;border-top:1px solid #c7aa7c;text-align:center}
+.story-reader-ending>span{display:block;font:700 14px/1.6 var(--serif);color:#67523a;word-break:keep-all}
+.story-reader-ending>a{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:12px;padding:12px 18px;min-height:44px;border-radius:999px;background:#233b3d;color:#f7dfa9;text-decoration:none;font-size:13px;font-weight:800;line-height:1.6;word-break:keep-all}
+.story-reader-ending>a:hover{background:#334f4e;color:white}
+#premium>#focus-wrap{order:5}
+#premium>.personal-premium-preview{order:6;box-shadow:0 16px 42px #0004}
+#premium>.purchase-scope{order:7}
+#premium>.paid-benefit-map{order:8}
+#premium>.premium-example{order:9}
+#premium>.story-checkout{order:10;scroll-margin-top:25px;margin-top:25px;padding:23px 20px;border:1px solid #c4a46e;border-radius:14px;background:linear-gradient(125deg,#352e25,#182e33);gap:16px}
+#premium>.story-checkout .paid-button{white-space:normal;text-wrap:balance;line-height:1.55;min-width:0}
+#premium>.story-promise{order:11}
+#premium>.pay-details{order:12}
+#premium>.payment-status{order:13}
+#premium>.admin-preview-panel{order:14}
+
+@media(max-width:900px){.sealed-invitation{grid-template-columns:46px minmax(0,1fr)}.sealed-invitation-mark{width:46px;height:46px;font-size:27px}.sealed-invitation-link{grid-column:2;justify-self:start}}
+@media(max-width:540px){.sealed-invitation{grid-template-columns:1fr;gap:12px;padding:20px 17px}.sealed-invitation-mark{width:44px;height:44px}.sealed-invitation-link{grid-column:1;justify-self:stretch;white-space:normal}.sealed-invitation-copy h3{font-size:19px}#premium>.story-intro{font-size:13px}#premium>.story-main-title{font-size:25px}#premium>.story-checkout{padding:19px 14px}#premium>.story-reader .story-reader-ending{padding:15px 3px 4px}.story-reader-ending>a{display:flex;text-align:center;font-size:12px;padding:12px 11px}}
+@media(prefers-reduced-motion:reduce){.sealed-invitation-link:hover{transform:none}}
