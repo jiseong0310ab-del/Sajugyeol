@@ -78,13 +78,14 @@ test('2027 ten-god statement derives from the day stem', () => {
   assert.match(makeStories(p)[2].lead, /관계는 겁재/);
 });
 
-test('oracle speaks from the actual monthly and daily branches and directional ten-gods', () => {
+test('paid first story opens with a chart-specific choice rather than repeating the free public/private scene', () => {
   const original = example(18);
   const changed = structuredClone(original);
   changed.day.b = (changed.day.b + 1) % 12;
   const a = makeStories(original);
   const b = makeStories(changed);
-  assert.match(a[0].lead, /월지 .*바깥 얼굴.*일지/);
+  assert.match(a[0].lead, /일지 .*정기에 놓인 .*선택의 갈림길/);
+  assert.doesNotMatch(a[0].lead, /월지 .*바깥 얼굴.*일지/);
   assert.match(a[1].lead, /월간 .*일간 기준/);
   assert.match(a[3].lead, /일지 .*본기 .*입니다/);
   assert.notEqual(a[0].lead, b[0].lead, 'a distinct day branch must alter the first reading');
