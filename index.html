@@ -624,7 +624,7 @@ function render(data,y,m,d,h,minute){
  const total=h===null?6:8;
  $('element-list').innerHTML=Object.entries(count).map(([key,val])=>`<div class="element-row"><span>${key}</span><div class="track"><div class="fill" style="width:${val/total*100}%;background:${COLOR[key]}"></div></div><output>${val}</output></div>`).join('');
  $('insight-title').textContent=`${desc[0]}의 언어로 나를 바라보기`;
- $('insight-desc').textContent=`일간 ${STEMS[s]}(${STEM_H[s]})은 사주에서 '나'를 나타내는 한 글자입니다. ${desc[1]} 이것은 개인의 성격을 확정하는 진단이 아니라 스스로에게 새로운 질문을 던져 보는 하나의 상징적 관점이에요.`;
+ $('insight-desc').textContent=`일간 ${STEMS[s]}(${STEM_H[s]})${['무','기','계'].includes(STEMS[s])?'는':'은'} 사주에서 '나'를 나타내는 한 글자입니다. ${desc[1]} 이것은 개인의 성격을 확정하는 진단이 아니라 스스로에게 새로운 질문을 던져 보는 하나의 상징적 관점이에요.`;
  $('strength-tip').textContent=desc[2];$('balance-tip').textContent=desc[3];
  currentTeaser=TEASER[s];teaserElement=Object.entries(count).sort((a,b)=>b[1]-a[1])[0][0];$('teaser-headline').textContent=desc[0]+' — 그 뒤에 숨은 이야기는?';$('teaser-lead').textContent='당신의 일간은 '+STEMS[s]+'('+STEM_H[s]+'). 첫 장에서 알게 된 '+desc[0]+'의 상징을 네 가지 시선으로 다시 읽어보세요.';showTeaser();
  const notices=[];
