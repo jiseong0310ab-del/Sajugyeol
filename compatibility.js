@@ -3,12 +3,16 @@
  'use strict';
  const $=id=>document.getElementById(id);
  const STORE='sajugyeol_compatibility_purchases_v1';
- const idFor=['ay','am','ad','by','bm','bd'];
+ const idFor=['ay','am','ad','by','bm','bd','atime','btime'];
  const payDomains=new Set(['payapp.kr','www.payapp.kr','m.payapp.kr']);
- let selectedPair=null,subjectKey=null,pendingLookup=false,resumeUrl=null,processing=false;
+ let selectedPair=null,subjectKey=null,resumeUrl=null,processing=false,previewSequence=0;
  const note=(message)=>{$('pair-payment-status').textContent=message;};
  function pairFromForm(){
-  const birth=(prefix)=>({y:Number($(prefix+'y').value),m:Number($(prefix+'m').value),d:Number($(prefix+'d').value)});
+  const birth=(prefix)=>{
+   const raw=$(prefix+'time').value||'';
+   const parts=raw?raw.split(':').map(Number):null;
+   return {y:Number($(prefix+'y').value),m:Number($(prefix+'m').value),d:Number($(prefix+'d').value),h:parts?parts[0]:null,mi:parts?parts[1]:null};
+  };
   const valid=({y,m,d})=>{
    if(!Number.isInteger(y)||y<1900||y>2027||!Number.isInteger(m)||!Number.isInteger(d))return false;
    const date=new Date(Date.UTC(y,m-1,d));
@@ -16,10 +20,14 @@
   };
   const a=birth('a'),b=birth('b');
   if(!valid(a)||!valid(b))throw Error('두 사람 모두 양력 생년월일을 정확히 입력해 주세요.');
+  for(const x of [a,b])if(x.h!==null&&(!Number.isInteger(x.h)||x.h<0||x.h>23||!Number.isInteger(x.mi)||x.mi<0||x.mi>59))throw Error('태어난 시각은 00:00~23:59 사이로 입력해 주세요.');
   return {a,b};
  }
  async function fingerprint(pair){
-  const bytes=new TextEncoder().encode('sajugyeol-compatibility-v1|'+JSON.stringify(pair));
+  // Preserve receipts of existing purchases made before optional birth times were added.
+  const legacy=pair.a.h===null&&pair.b.h===null;
+  const payload=legacy?{a:{y:pair.a.y,m:pair.a.m,d:pair.a.d},b:{y:pair.b.y,m:pair.b.m,d:pair.b.d}}:pair;
+  const bytes=new TextEncoder().encode((legacy?'sajugyeol-compatibility-v1|':'sajugyeol-compatibility-v2|')+JSON.stringify(payload));
   const digest=await crypto.subtle.digest('SHA-256',bytes);
   return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('');
  }
@@ -31,6 +39,11 @@
   if(!key)return;
   const all=receipts();all[key]={...all[key],...values,updatedAt:Date.now()};
   try{localStorage.setItem(STORE,JSON.stringify(all));}catch{note('기기 저장소가 차단되어 있습니다. 결제 완료 후 주소를 따로 보관해 주세요.');}
+ }
+ function checkoutIntentId(key){
+  const name='sajugyeol_pair_intent_'+key;
+  try{let id=sessionStorage.getItem(name);if(id)return id;id=crypto.randomUUID();sessionStorage.setItem(name,id);return id;}
+  catch{return crypto.randomUUID();}
  }
  function safePaymentLink(raw){
   try{const url=new URL(raw);return url.protocol==='https:'&&payDomains.has(url.hostname)?url.href:null;}catch{return null;}
@@ -64,6 +77,7 @@
    if(selectedPair){
     for(const [prefix,person] of [['a',selectedPair.a],['b',selectedPair.b]]){
      $(prefix+'y').value=person.y;$(prefix+'m').value=person.m;$(prefix+'d').value=person.d;
+     $(prefix+'time').value=person.h==null?'':String(person.h).padStart(2,'0')+':'+String(person.mi??0).padStart(2,'0');
     }
    }
    note('결제 확인이 완료되었습니다. 구매했던 두 사람의 명서를 열었습니다.');
@@ -81,6 +95,20 @@
   if(!receipt||receipt.status==='cancelled')return false;
   try{return await lookUp(receipt.token,key);}catch(e){note('구매내역 조회 실패: '+e.message+' 새 주문 생성은 중단합니다.');return false;}
  }
+ async function showFreeEvidence(pair){
+  const sequence=++previewSequence;
+  $('pair-evidence-preview').hidden=true;
+  try{
+   const response=await fetch('/api/compatibility-preview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pair}),cache:'no-store'});
+   if(!response.ok)throw Error('미리보기 계산 실패');
+   const data=await response.json();
+   if(sequence!==previewSequence||!selectedPair||!Array.isArray(data.highlights))return;
+   $('pair-evidence-pillars').textContent='첫 사람: '+data.first+'\n둘째 사람: '+data.second;
+   const list=$('pair-evidence-highlights');list.replaceChildren();
+   for(const line of data.highlights){const item=document.createElement('li');item.textContent=line;list.append(item);}
+   $('pair-evidence-preview').hidden=false;
+  }catch{if(sequence===previewSequence)$('pair-evidence-preview').hidden=true;}
+ }
  $('form').addEventListener('submit',async()=>{
   try{
    selectedPair=pairFromForm();
@@ -89,6 +117,7 @@
    $('pair-offer').hidden=false;
    $('pair-paid').hidden=true;
    note('두 사람의 무료 궁합을 확인했습니다. 심층 인연서는 입력한 두 사람만을 위해 만들어집니다.');
+   void showFreeEvidence(selectedPair);
    await refreshExisting(next);
   }catch(e){note(e.message);}
  });
@@ -128,8 +157,9 @@
   const pair=selectedPair,key=subjectKey;
   processing=true;btn.disabled=true;btn.textContent='결제 페이지 준비 중…';
   try{
-   const response=await fetch('/api/create-checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'compatibility',pair,subjectKey:key,phone})});
+   const response=await fetch('/api/create-checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'compatibility',pair,subjectKey:key,phone,requestId:checkoutIntentId(key)})});
    const data=await response.json();
+   if(!response.ok&&data.retryAllowed){try{sessionStorage.removeItem('sajugyeol_pair_intent_'+key);}catch{}}
    if(!response.ok)throw Error(data.error||'주문을 생성할 수 없습니다.');
    const url=safePaymentLink(data.url);
    if(!url||!/^[a-f0-9]{64}$/.test(data.token||''))throw Error('결제 주소를 확인하지 못했습니다.');
