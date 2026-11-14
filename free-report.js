@@ -107,32 +107,66 @@ function render(p,profile,birthYear){
    관성:{habit:'누가 지켜보지 않아도 먼저 기준을 정하고 책임을 맡는 모습',counter:'내 일이 아닌 부담까지 말없이 떠안고 뒤늦게 지치는 모습',money:'좋은 수익보다 그 선택이 감당 가능한지를 먼저 확인하는 판단',bond:'상대가 약속을 가볍게 여기면 내용보다 태도에서 먼저 거리가 생기는 장면'},
    인성:{habit:'급히 나서기 전에 맥락과 원리를 충분히 파악하려는 모습',counter:'더 알아야 한다는 생각에 시작할 타이밍을 놓치는 모습',money:'정보를 충분히 모을 때까지 결정을 미루거나 반대로 익숙한 방식만 고수하는 판단',bond:'상대의 말을 오래 헤아리다가 직접 확인할 질문을 뒤로 미루는 장면'}
   };
+  // A concrete first impression should be based on two independently calculated
+  // chart positions, not a generic question or the paid story's first paragraph.
+  const outside={
+   비견:{name:'스스로 기준을 정하는 사람',scene:'남들이 정한 방법을 듣고도 마지막에는 자기 방식으로 다시 정리하려는 장면입니다. 함께하는 일에서도 최종 판단의 이유를 스스로 납득해야 움직입니다.'},
+   겁재:{name:'몫과 공정함을 놓치지 않는 사람',scene:'누가 더 많이 애썼는지 말로 따지지 않아도 마음속 장부에는 남겨 두기 쉬운 결입니다. 같은 편인 줄 알았던 순간 경쟁심이 끼어드는 이유를 여기서 읽습니다.'},
+   식신:{name:'작은 반복으로 신뢰를 쌓는 사람',scene:'눈에 띄는 한 번의 성과보다 오늘 맡은 것을 끝내고 내일도 같은 자리를 지키는 일이 익숙합니다. 대신 그 반복을 누가 알아주지 않으면 마음이 늦게 식을 수 있습니다.'},
+   상관:{name:'어긋난 부분을 먼저 알아차리는 사람',scene:'다른 이들이 괜찮다고 넘긴 순서의 비효율이나 말의 모순을 먼저 발견하는 장면입니다. 고치려는 의도가 상대에게는 자신을 평가한다는 느낌으로 전해질 수 있습니다.'},
+   편재:{name:'문이 열리면 먼저 살피는 사람',scene:'새로운 일이나 사람의 제안 앞에서 가능성을 빠르게 계산합니다. 그러나 기회가 동시에 여러 개 놓이면 하나를 끝내기 전에 다음 문을 보는 습관도 함께 살펴야 합니다.'},
+   정재:{name:'작은 약속을 오래 기억하는 사람',scene:'시간과 비용, 역할을 한번 정하면 다음에도 그 기준이 유지되기를 바랍니다. 다른 사람에게는 사소한 일이라도 약속이 바뀌는 순간 그 이유부터 확인하고 싶어집니다.'},
+   편관:{name:'압박 속에서 먼저 움직이는 사람',scene:'문제가 생기면 일단 손을 대고 해결 순서를 세우는 모습으로 읽습니다. 다만 아직 급하지 않은 일까지 스스로 긴급한 책임으로 바꿔 지는 장면을 주의 깊게 살펴야 합니다.'},
+   정관:{name:'맡은 자리를 함부로 놓지 않는 사람',scene:'누가 지켜보지 않아도 약속과 절차를 지키려고 합니다. 그러나 책임을 다했다는 확신과 스스로 충분히 인정받았다는 감정은 서로 다른 문제입니다.'},
+   편인:{name:'말하지 않은 뜻까지 헤아리는 사람',scene:'짧은 표정이나 낯선 말을 그냥 흘려보내기보다 안에 담긴 이유를 생각합니다. 단서가 적을수록 해석은 많아지고, 직접 확인하는 말은 오히려 늦어질 수 있습니다.'},
+   정인:{name:'먼저 이해하고 받쳐 주는 사람',scene:'누군가 어려운 일을 말하면 조언하기 전에 그 사람이 처한 맥락을 헤아리려는 자리입니다. 이해하는 데 쓴 시간이 실제로 한 발 움직이는 일을 늦출 수도 있습니다.'}
+  };
+  const inside={
+   비견:{name:'양보할 수 없는 자기 영역',scene:'가까운 사람이라도 내 일의 마지막 선택만큼은 스스로 내리고 싶은 결입니다. 무엇을 같이 결정하고 무엇은 혼자 결정할지 경계가 흐려지면 서운함이 남습니다.'},
+   겁재:{name:'사랑보다 먼저 눈에 띄는 불균형',scene:'상대와 같은 일을 해도 부담이 한쪽으로 기울었다고 느끼는 순간이 오래 남을 수 있습니다. 계산적이라는 뜻보다 서로의 몫이 흐려질 때 불안해지는 상징입니다.'},
+   식신:{name:'특별한 말보다 익숙한 생활',scene:'밥을 먹는 시각과 자주 주고받는 인사 같은 반복이 관계를 안정시키는 그림입니다. 그 시간이 깨졌을 때 비로소 얼마나 중요한 약속이었는지 깨닫는 장면입니다.'},
+   상관:{name:'가까워질수록 숨기기 어려운 한마디',scene:'남에게는 삼킨 지적을 가까운 사람에게는 더 쉽게 건넬 수 있습니다. 정확한 말이더라도 상대가 그 말을 감당할 순간을 기다리는 일은 별개의 재능입니다.'},
+   편재:{name:'함께 있어도 필요한 새로운 바람',scene:'좋아하는 사람과 안정된 시간을 보내면서도 새로운 경험을 원하게 되는 상징입니다. 그 움직임을 관계의 싫증으로 오해하지 않도록 사전에 설명하는 일이 중요해집니다.'},
+   정재:{name:'생활 속에서 확인하고 싶은 성실함',scene:'큰 약속을 여러 번 말하는 것보다 작게 정한 일을 지켜 주는 모습을 더 오래 기억합니다. 상대에게 같은 기준이 있다는 전제부터 확인해야 하는 자리입니다.'},
+   편관:{name:'침묵을 오래 두기 어려운 마음',scene:'연락이나 계획에 공백이 생기면 먼저 상황을 확인하고 싶어질 수 있습니다. 지키고 싶은 마음이 상대에게 부담으로 들리지 않도록 속도를 조절하는 장면입니다.'},
+   정관:{name:'익숙함 속에서도 지키고 싶은 원칙',scene:'가까운 사이라서 괜찮다는 말보다 가까운 사이일수록 약속을 지켜야 한다는 쪽으로 마음이 움직입니다. 규칙을 만들 때 상대의 목소리도 들어갔는지가 관건입니다.'},
+   편인:{name:'조용해질 때 더 바빠지는 생각',scene:'말수가 줄었다고 마음이 비어 있는 것은 아닙니다. 오히려 그날의 말과 표정을 다시 돌아보는 시간일 수 있지요. 그러나 혼자 만든 해석이 반드시 상대의 뜻은 아닙니다.'},
+   정인:{name:'내 편이라는 한마디에 남는 마음',scene:'길게 설명하지 않아도 이해받았다는 감정이 관계의 바탕이 됩니다. 반대로 그 기대를 말하지 않으면 상대에게는 필요한 돌봄의 방식이 보이지 않을 수 있습니다.'}
+  };
   const first=groups[0],second=groups[1],dominant=lens[first.name],support=lens[second.name];
   const monthName=god(d,p.month.s),monthPicture=NOTES[monthName];
+  const rootStem=H[p.day.b][H[p.day.b].length-1],rootName=god(d,rootStem);
+  const outsideRole=outside[monthName],insideRole=inside[rootName];
   const dayPair=exactPair(PAIRS,p.month.b,p.day.b)?'월지와 일지에 육합의 짝이 있어 서로 닿는 방식을 읽게 합니다.':exactPair(CLASH,p.month.b,p.day.b)?'월지와 일지에 충의 짝이 있어 서로 다른 속도를 조율하는 장면을 떠올리게 합니다.':'월지와 일지 사이에 대표적인 육합·충은 없으며, 두 자리의 상징을 따로 살피는 편이 적절합니다.';
   const paragraphs=(items)=>items.map(x=>'<p>'+e(x)+'</p>').join('');
-  const life=section('fd-9','먼저 읽는 그대의 네 가지 결',
-    '<p class="fd-helper">당신의 일간 '+S[d]+'('+SH[d]+'), 월지 '+B[p.month.b]+'('+BH[p.month.b]+'), 가장 자주 등장한 십성 계열 '+first.name+'을 엮어 현실의 장면으로 풀었습니다. 아래 내용은 전통적 상징 해석이며 실제 삶과 다를 수 있습니다.</p>'+
-    '<details open><summary>첫 번째 결 · 겉모습과 혼자 있을 때</summary>'+paragraphs([
-       '이 명식은 '+first.name+'의 표식이 '+first.qty+'회, '+second.name+'의 표식이 '+second.qty+'회 나타납니다. 가장 먼저 읽히는 것은 '+dominant.habit+'입니다.',
-       '그러나 그 아래에는 '+support.counter+'이 겹칠 수 있습니다. 그래서 밖에서 보이는 모습과 혼자 결정을 내리는 모습이 늘 똑같지는 않을 수 있습니다.',
-       '그대의 실제 행동과 겹치는 장면이 있다면, 두 십성 계열이 같은 날 서로 다른 방향으로 작동한다고 읽어볼 만합니다.'
-    ])+'</details>'+
-    '<details><summary>두 번째 결 · 일과 사회에서 맡는 자리</summary>'+paragraphs([
-       '월간 '+S[p.month.s]+'('+SH[p.month.s]+')는 일간에 대해 '+monthName+'입니다. '+monthPicture+'의 상징을 가진 글자로, 타인과 함께 일할 때 드러나는 기준을 읽는 근거입니다.',
-       '이 자리에서 '+dominant.habit+'과 '+support.habit+'이 서로 겹칠 수 있습니다. 특히 역할이나 규칙이 모호한 상황에서는 어느 쪽을 먼저 택하느냐가 중요해집니다.',
-       '능력이나 성공을 예언하는 것이 아닙니다. 다만 익숙한 상황에서 반복되는 선택의 순서를 살펴볼 실마리입니다.'
-    ])+'</details>'+
-    '<details><summary>세 번째 결 · 돈이 오갈 때 나타나는 태도</summary>'+paragraphs([
-       '이 명식의 재성은 '+groups.find(g=>g.name==='재성').qty+'회로 집계됩니다. 재성은 재물의 액수가 아니라 자원을 다루는 관계를 가리키는 전통적 이름입니다.',
-       '여기에 '+first.name+'의 성향을 겹쳐 읽으면 '+dominant.money+'이 떠오릅니다. 한편 '+second.name+'은 '+support.counter+'을 덧붙입니다.',
-       '비슷한 갈림길에서 반복해서 쓴 기준이 무엇이었는지 확인하는 데 의미가 있습니다. 투자 결과나 수익 시점을 알려주는 값은 아닙니다.'
-    ])+'</details>'+
-    '<details><summary>네 번째 결 · 가까워질수록 드러나는 얼굴</summary>'+paragraphs([
-       '가까운 관계의 일지는 '+B[p.day.b]+'('+BH[p.day.b]+'), 사회적 환경의 월지는 '+B[p.month.b]+'('+BH[p.month.b]+')입니다. '+dayPair,
-       '십성의 가장 강한 표식인 '+first.name+'을 관계에 놓으면 '+dominant.bond+'을 떠올릴 수 있습니다. 그리고 '+second.name+'에서는 '+support.bond+'도 함께 나타납니다.',
-       '이 해석은 상대가 실제로 무슨 생각을 하는지 알아낸 것이 아닙니다. 다만 가까운 사람 앞에서 스스로 보였던 태도를 다른 각도에서 다시 볼 수 있게 합니다.'
-    ])+'</details><p class="fd-life-hint">이 네 갈래의 뒷이야기는 아래 네 통의 밀서에서 더 깊게 이어집니다.</p>');
+  const contrast=monthName===rootName
+   ?'바깥의 월간과 가까운 일지의 정기가 모두 '+monthName+'입니다. 같은 성향을 두 자리에서 다시 보게 되므로, 장점과 부담이 함께 강해지는 순간을 떠올려 볼 수 있습니다.'
+   :'바깥의 월간은 '+monthName+', 가까운 일지의 정기는 '+rootName+'입니다. 하나는 사람들 앞에 놓인 역할이고 다른 하나는 일상의 가까운 자리이니, 서로 다르게 읽히는 까닭이 생깁니다.';
+  const life=section('fd-9','원국에서 먼저 드러나는 네 장면',
+    '<div class="fd-verdict"><span>原局直讀 · 첫 번째 판독</span><h4>밖에서는 '+e(outsideRole.name)+'<br>가까운 자리에는 '+e(insideRole.name)+'</h4><p>'+e(contrast)+'</p><small>근거 · 일간 '+S[d]+'('+SH[d]+') · 월간 '+S[p.month.s]+'('+monthName+') · 일지 '+B[p.day.b]+'의 정기 '+S[rootStem]+'('+rootName+')</small></div>'+
+    '<p class="fd-helper">먼저 실제 명식에서 두 자리의 십성을 비교했습니다. 아래 장면은 명리학의 상징을 현실적인 언어로 옮긴 해석이며, 그대의 실제 경험을 알고 쓴 사실 진술은 아닙니다.</p>'+
+    '<details open><summary>第一 · 남들이 기억하는 모습과 혼자 남는 마음</summary>'+paragraphs([
+       '월간 '+S[p.month.s]+'('+SH[p.month.s]+')의 '+monthName+'을 사람들 앞의 모습으로 펼치면, '+outsideRole.scene,
+       '그런데 가까운 일지 '+B[p.day.b]+'('+BH[p.day.b]+')의 정기는 '+S[rootStem]+'('+SH[rootStem]+'), 십성으로는 '+rootName+'입니다. 이 자리에는 '+insideRole.scene,
+       monthName===rootName?'두 자리가 같은 이름으로 분류된다는 점이 눈에 띕니다. 겉으로도 속으로도 비슷한 기준을 붙들 때, 상대에게는 그것이 일관성으로 보일 수도 고집으로 보일 수도 있습니다.':'이렇게 바깥의 역할과 가까운 자리의 이름이 다릅니다. 남들이 기억하는 모습과 스스로 오래 붙드는 감정이 꼭 한 문장으로 일치하지 않는다는 것이 이 명식의 첫 번째 반전입니다.'
+    ])+'<div class="fd-scene-evidence">월간 십성 '+monthName+' ↔ 일지 정기 십성 '+rootName+' · 서로 다른 자리의 비교</div></details>'+
+    '<details><summary>第二 · 일을 맡으면 생기는 두 가지 속도</summary>'+paragraphs([
+       '겉천간과 각 지지의 본기를 함께 세면 '+first.name+'이 '+first.qty+'회, '+second.name+'이 '+second.qty+'회입니다. '+first.name+'의 바탕에서는 '+dominant.habit+'이 먼저 눈에 띕니다.',
+       '반면 '+second.name+'이 더하는 움직임은 '+support.counter+'입니다. 처음에는 일을 잘 굴러가게 하는 두 힘이지만, 요구가 겹치는 순간에는 어느 하나를 뒤로 미뤄야 하는 장면이 생깁니다.',
+       '월간이 가리키는 '+monthPicture+'의 상징까지 더하면, 남이 보는 역할과 내가 실제로 감당할 수 있는 몫 사이의 거리를 확인하는 데 이 비교가 쓰입니다.'
+    ])+'<div class="fd-scene-evidence">십성 계열 분포 '+first.name+' '+first.qty+'회 · '+second.name+' '+second.qty+'회 · 월간 '+monthName+'</div></details>'+
+    '<details><summary>第三 · 돈 앞에서 달라지는 선택의 기준</summary>'+paragraphs([
+       '이 명식에서 겉천간과 지지 본기로 집계한 재성은 '+groups.find(g=>g.name==='재성').qty+'회입니다. 이 숫자는 부자의 크기나 돈이 들어올 시점을 뜻하지 않습니다.',
+       '오히려 '+first.name+'의 바탕에서 '+dominant.money+'이 움직이는 장면을 읽습니다. 여기에 '+second.name+'의 '+support.counter+'이 겹치면, 기회와 부담을 같은 저울에 올리는 방식이 달라집니다.',
+       '큰돈이 아니라 작은 소비와 시간 약속에서도 무엇을 먼저 계산하는지 떠올려 보십시오. 실제 금전 운세의 좋고 나쁨보다 그 기준의 순서가 이 장의 핵심입니다.'
+    ])+'<div class="fd-scene-evidence">재성 '+groups.find(g=>g.name==='재성').qty+'회 · 비교 기준 '+first.name+' / '+second.name+'</div></details>'+
+    '<details><summary>第四 · 가까운 사람 앞에서 달라지는 말</summary>'+paragraphs([
+       '일지 '+B[p.day.b]+'('+BH[p.day.b]+')와 월지 '+B[p.month.b]+'('+BH[p.month.b]+')를 따로 놓고 봅니다. '+dayPair,
+       '그런 가운데 '+first.name+'의 상징에서는 '+dominant.bond+'이, '+second.name+'의 상징에서는 '+support.bond+'이 읽힙니다. 같은 애정도 기대하는 역할이 다르면 다른 언어로 전달되기 쉽습니다.',
+       '상대의 실제 마음을 예언하는 문장은 아닙니다. 다만 그대가 가까운 사이에서 무엇을 당연하게 여겼는지 다시 보게 하는 전통적 표식입니다.'
+    ])+'<div class="fd-scene-evidence">일지 '+B[p.day.b]+' · 월지 '+B[p.month.b]+' · 주요 십성 '+first.name+' / '+second.name+'</div></details>'+
+    '<div class="fd-free-route"><strong>이 풀이가 어디서 나왔는지 더 보고 싶다면</strong><p>네 기둥·지장간·오행·합충·대운과 3년 세운표까지 아래에서 모두 무료로 대조할 수 있습니다.</p><a href="#free-deep-report">무료 원국 근거 전체 보기 ↘</a></div>'+
+    '<p class="fd-life-hint">여기까지는 무료입니다. 아래 네 통의 밀서는 같은 글자의 해석을 반복하지 않고, 계산된 원국에서 출발하는 별도의 장면과 그 뒤의 이야기를 펼칩니다.</p>');
   lifeRoot.innerHTML=life;
   root.innerHTML=intro+overview+four+balance+godsPart+relations+years+'<p class="fd-bottom">※ 한국 표준시 기록을 기준으로 계산하며, 지역별 태양시·자시 처리·월령·지장간·대운법 등은 유파에 따라 차이가 있을 수 있습니다. 전통 사주해석은 미래의 사건·재물·건강을 보장하지 않습니다.</p>';
 }
