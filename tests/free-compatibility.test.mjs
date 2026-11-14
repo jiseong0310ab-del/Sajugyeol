@@ -60,6 +60,6 @@ test('free compatibility interprets both directional ten-gods, not generic quest
     assert.match(result.chapters[1].text, /생\(生\)|극\(剋\)|같은 오행/);
     assert.match(result.chapters[2].text, /일지/);
     assert.doesNotMatch(result.lead + result.chapters.map(x=>x.text).join('') + result.close,
-      /undefined|NaN|상상해 보세요|적어 보세요/);
+      /undefined|NaN|상상해 보세요|적어 보세요|재으로|화을|토이|수을|계과/);
   }
 });
