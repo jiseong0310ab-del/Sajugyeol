@@ -230,6 +230,49 @@ const PERSONALITY = [
 function json(payload,status=200){return new Response(JSON.stringify(payload),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});}
 function validPillar(p){return p && typeof p==='object' && Number.isInteger(p.s)&&p.s>=0&&p.s<=9&&Number.isInteger(p.b)&&p.b>=0&&p.b<=11;}
 function cleanPillars(v){if(!v||!validPillar(v.year)||!validPillar(v.month)||!validPillar(v.day)||!(v.hour==null||validPillar(v.hour)))return null;return {year:{s:v.year.s,b:v.year.b},month:{s:v.month.s,b:v.month.b},day:{s:v.day.s,b:v.day.b},hour:v.hour?{s:v.hour.s,b:v.hour.b}:null};}
+function cleanBirth(v){
+ if(!v||!Number.isInteger(v.y)||!Number.isInteger(v.m)||!Number.isInteger(v.d)||v.y<1900||v.y>2027)return null;
+ const dt=new Date(Date.UTC(v.y,v.m-1,v.d));
+ return dt.getUTCFullYear()===v.y&&dt.getUTCMonth()===v.m-1&&dt.getUTCDate()===v.d?{y:v.y,m:v.m,d:v.d}:null;
+}
+function cleanCompatibility(v){
+ const a=cleanBirth(v?.a),b=cleanBirth(v?.b);
+ return a&&b?{kind:'compatibility',a,b}:null;
+}
+function dayByBirth(v){
+ const n=Math.round((Date.UTC(v.y,v.m-1,v.d)-Date.UTC(2000,0,1))/86400000);
+ const mod=(x,m)=>((x%m)+m)%m;
+ return {s:mod(4+n,10),b:mod(6+n,12)};
+}
+function compatibilityReport(pair){
+ const a=dayByBirth(pair.a),b=dayByBirth(pair.b);
+ const branches=['자','축','인','묘','진','사','오','미','신','유','술','해'];
+ const images=['큰 나무','바람에 휘는 풀','한낮의 태양','밤을 밝히는 등불','산','기름진 흙','칼날','다듬어진 보석','큰 강','이슬'];
+ const elements=['목','목','화','화','토','토','금','금','수','수'];
+ const order=['목','화','토','금','수'];
+ const e1=elements[a.s],e2=elements[b.s],same=e1===e2;
+ const produces=(from,to)=>(order.indexOf(from)+1)%5===order.indexOf(to);
+ const overcomes=(from,to)=>(order.indexOf(from)+2)%5===order.indexOf(to);
+ const exact=(pairs,x,y)=>pairs.some(([u,v])=>(x===u&&y===v)||(x===v&&y===u));
+ const harmony=exact([[0,1],[2,11],[3,10],[4,9],[5,8],[6,7]],a.b,b.b);
+ const clash=exact([[0,6],[1,7],[2,8],[3,9],[4,10],[5,11]],a.b,b.b);
+ const marker=harmony?'육합':clash?'육충':'대표적인 육합·육충 없음';
+ const dynamic=same?'두 사람의 언어가 닮았기에 서로 이해받는 느낌이 빠르지만, 같은 방식의 고집이 겹칠 수도 있는 짝입니다.':produces(e1,e2)?'첫 사람이 두 번째 사람의 흐름을 북돋는 상생의 방향입니다. 베푸는 쪽과 받는 쪽의 균형이 중요한 이야기로 남습니다.':produces(e2,e1)?'두 번째 사람이 첫 번째 사람의 흐름을 북돋는 상생의 방향입니다. 위로와 기대가 어느 순간 부담으로 바뀌는지 살필 필요가 있습니다.':overcomes(e1,e2)?'첫 사람의 오행이 둘째 사람을 극하는 전통적 관계입니다. 이를 지배나 불화로 단정할 수 없지만 서로의 속도를 강요하지 않는 일이 중요한 상징입니다.':overcomes(e2,e1)?'둘째 사람의 오행이 첫 사람을 극하는 전통적 관계입니다. 한 사람의 원칙이 다른 사람에게 압력처럼 들리는 순간을 돌아볼 수 있습니다.':'두 오행은 각기 다른 방향으로 움직입니다. 차이를 지워서 맞추기보다 서로 다른 선택 기준을 알아가는 장면이 떠오릅니다.';
+ const branchNote=harmony?'일지의 육합은 서로에게 익숙한 언어를 발견하는 상징입니다. 가까워진 만큼 당연하다고 여기는 기대가 커지는 때를 조심하라는 이야기로도 읽힙니다.':clash?'일지의 육충은 서로의 방향이 부딪히는 상징입니다. 실제 이별이나 다툼이 예언된 것이 아니라 갈등을 해결하는 방식이 다를 수 있다는 경고의 언어입니다.':'두 일지에 대표적인 육합·육충 표식이 없다는 것은 무관심하거나 평온한 사이임을 뜻하지 않습니다. 애정은 두 글자의 짝보다 일상의 행동에서 드러납니다.';
+ const first=STEMS[a.s]+branches[a.b],second=STEMS[b.s]+branches[b.b];
+ const basis=`[이 풀이의 실제 근거]\n첫 사람 ${pair.a.y}년 ${pair.a.m}월 ${pair.a.d}일 → ${first}일주 · 일간 ${STEMS[a.s]}(${e1}) · 일지 ${branches[a.b]}\n둘째 사람 ${pair.b.y}년 ${pair.b.m}월 ${pair.b.d}일 → ${second}일주 · 일간 ${STEMS[b.s]}(${e2}) · 일지 ${branches[b.b]}\n일간 관계: ${same?'같은 오행':produces(e1,e2)?'첫 번째→두 번째 상생':produces(e2,e1)?'두 번째→첫 번째 상생':overcomes(e1,e2)?'첫 번째→두 번째 상극':'두 번째→첫 번째 상극'} · 일지 관계: ${marker}. 출생 시각과 월령을 반영한 전체 합혼 풀이가 아닌 양력 생일의 일주 중심 상징 해석입니다.`;
+ const parts=[
+ ['첫 장 · 닮아서 끌리는가, 달라서 끌리는가',`한 사람은 ${images[a.s]}이고, 다른 사람은 ${images[b.s]}입니다. 같은 단어를 듣고도 마음속에 떠올리는 풍경이 같지 않을 수 있지요.\n\n${dynamic}\n\n누가 더 좋아하는지, 누가 먼저 연락할지는 이 글자만으로 알아낼 수 없습니다. 다만 두 사람이 무엇을 자연스럽다고 여기는지 다른 지점을 찾는 첫 단서가 됩니다.\n\n둘이 같은 장소에서 같은 하루를 보내고도 전혀 다른 기억을 남겼던 때가 있다면, 먼저 그 장면을 떠올려 보십시오. 인연을 읽는 첫 실마리는 운명의 예고가 아니라 기억의 차이에 있습니다.`],
+ ['둘째 장 · 처음 가까워질 때 생기는 착각',`${first}일주와 ${second}일주는 서로 다른 날의 글자를 지녔습니다. 마음이 빠르게 가까워질수록 자신이 편한 표현을 상대도 편하게 받아들일 것이라 여기기 쉽습니다.\n\n${same?'상대가 나와 비슷하다는 안도감이 곧 상대를 다 안다는 착각으로 바뀌는지 살펴야 합니다.':'서로 다른 리듬이 매력처럼 느껴지다가도 어느 날 설명이 필요한 차이가 되곤 합니다.'}\n\n처음 좋아 보였던 상대의 장점이 지금은 불편하게 느껴지는 일이 있다면, 그것은 처음의 기대를 다시 살펴야 한다는 신호일 수 있습니다.\n\n특히 ‘당연히 좋아할 거야’라며 계획을 정했던 날에 상대의 표정이 달라졌다면, 표현의 온도보다 서로에게 선택권이 있었는지를 되짚을 대목입니다.`],
+ ['셋째 장 · 싸움의 첫 문장은 어디서 나오는가',`${branchNote}\n\n한 사람은 답을 빨리 내리고 싶고 다른 사람은 상황이 무르익기를 기다릴 수 있습니다. 이 문장은 실제 성격을 판정한 것이 아니라 ${marker}이라는 명리 분류를 일상의 장면으로 바꾼 해석입니다.\n\n감정이 깊어진 순간에는 ‘너는 늘 그렇다’보다 방금 실제로 일어난 일 하나를 짚는 편이 오해를 줄입니다.`],
+ ['넷째 장 · 다정함이 어긋나는 시간',`한쪽은 ${e1}의 방식으로 애정을 표현하고, 다른 쪽은 ${e2}의 방식으로 그 표현을 해석한다고 상상해 볼 수 있습니다.\n\n${dynamic}\n\n정작 상대가 원한 것은 해결책이 아니라 옆에 있어 주는 일이었을 수 있습니다. 두 사람의 일주를 통해 읽는 것은 ‘누가 틀렸는가’가 아니라 같은 호의가 서로 다른 모양으로 도착하는 장면입니다.`],
+ ['다섯째 장 · 서로에게 기대하는 역할',`일지는 친밀한 생활의 자리를 상징합니다. 첫 사람의 일지는 ${branches[a.b]}, 둘째 사람은 ${branches[b.b]}입니다. 이 둘의 표식은 ${marker}입니다.\n\n${harmony?'가까운 사이라는 이유로 도움과 희생을 당연하게 여기지 않도록 역할을 분명하게 나누는 일이 중요합니다.':clash?'방식이 다르다면 누가 바뀌어야 하는지부터 따지는 대신 함께 지킬 최소 규칙을 정해보는 편이 좋습니다.':'대표적인 표식이 없을 때는 오히려 서로의 생활 습관과 약속의 방식을 직접 확인해야 합니다.'}\n\n약속 시간에 늦었을 때 즉시 사과하는 편인지, 먼저 이유를 충분히 설명해야 한다고 생각하는 편인지 두 사람의 답을 나누어 보십시오. 사소해 보이는 이 차이가 갈등의 시작과 끝을 바꿉니다.\n\n첫 사람이 ${images[a.s]}의 방식으로 신뢰를 표현한다면, 둘째 사람은 ${images[b.s]}의 방식으로 그 신뢰를 받아들이는지 살펴볼 수 있습니다. 이는 특정 행동을 맞힌다는 주장이 아니라 서로가 받아들이는 신호를 확인하는 장면입니다.\n\n신뢰는 출생일이 아닌 반복된 행동으로 쌓입니다.`],
+ ['여섯째 장 · 말하지 않은 기대가 쌓일 때',`둘 사이에서 한 사람이 ‘알아서 해주겠지’라고 생각한 일이 다른 사람에게는 한 번도 약속한 적 없는 일이 될 수 있습니다.\n\n${same?'비슷한 가치관이라고 생각할수록 차이를 확인하는 질문을 생략하지 마십시오.':'다른 가치관이 보일수록 상대를 설득하기 전에 서로의 이유를 먼저 들으십시오.'}\n\n특히 지지의 두 자리 ${branches[a.b]}·${branches[b.b]}에 ${marker}이라는 표식이 보입니다. 이 표식이 직접적인 정답을 주지는 않지만, 기대를 말로 꺼내지 않는 태도를 두 사람이 같은 방식으로 이해하지 않을 수 있다는 점을 떠올리게 합니다.\n\n명식에 적힌 글자보다 더 중요한 증거는 두 사람이 실제로 반복해서 했던 말과 행동입니다. 긴 대화 한 번보다 확인할 수 있는 작은 약속 하나가 관계를 바꿉니다.`],
+ ['일곱째 장 · 앞으로 같이 지킬 수 있는 것',`${first}일주와 ${second}일주, 어느 쪽이 더 좋은 운명이라는 판정은 없습니다. 둘 사이에 놓인 중요한 문제는 ‘차이를 없애는가’보다 ‘차이를 다루는 약속이 있는가’입니다.\n\n${branchNote}\n\n올해 안에 한 번은 서로에게 묻는다면 좋을 질문이 있습니다. 다투었을 때 혼자 시간을 보내고 싶은지, 바로 대화를 나누고 싶은지. 그 대답은 사주보다 실제 인연에 가까운 자료입니다.`],
+ ['마지막 장 · 두 사람의 명서',`이 풀이가 그대들에게 남기는 상징은 ${marker}과 ${e1}·${e2}의 관계입니다.\n\n${dynamic}\n\n두 사람의 미래를 맞힌다고 말할 수는 없습니다. 대신 이전에는 이름 붙이지 못했던 차이를 하나 발견했다면, 그걸 어떻게 다룰지는 이제 두 사람의 몫입니다.\n\n${basis}`]
+ ];
+ return {kind:'compatibility',title:`${first} × ${second} · 두 사람의 심층 인연서`,subtitle:`일간 ${e1}·${e2} · 일지 ${marker} · 두 사람의 관계를 다룬 8개 장`,sections:parts.map(([title,text])=>({title,text})),basis};
+}
 // 사주결 v6 · 명리 표준 기초 계산을 바탕으로 한 서사형 보고서.
 // 십성·지장간·합충·대운·세운은 명리학 관례에 따른 '분류'이며 결과를 보장하지 않습니다.
 const STEMS_HANJA = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
@@ -490,8 +533,8 @@ ${guide.action}
  return {title:`${day.symbol}의 사주결 심층 감정서`,subtitle, sections, methodology:{season,dayStem:STEMS[me],hidden:roots.length,tenGods:exposed.length+roots.length,daeun:!!daewoon,years:[thisYear,thisYear+1,thisYear+2]}};
 }
 
-// PayApp + Cloudflare Pages Advanced mode + D1
-// 판매자 심사/법적 안내 확인 전 결제 활성화 금지.
+// PayApp + Cloudflare Pages Advanced mode + D1.
+// ENABLE_PAYMENTS and LEGAL_READY are controlled server-side, never by the browser.
 function plain(str,status=200){return new Response(str,{status,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}})}
 function isReady(env){return Boolean(env.DB&&env.PAYAPP_USERID&&env.PAYAPP_LINKKEY&&env.PAYAPP_LINKVAL&&env.PAYAPP_REQUEST_KEY&&env.ENABLE_PAYMENTS==='true'&&env.LEGAL_READY==='true');}
 function equalSecret(a,b){if(typeof a!=='string'||typeof b!=='string'||a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0;}
@@ -531,17 +574,25 @@ export default {
    if(!isReady(env))return deny('현재 결제 준비 중입니다. 페이앱 인증과 판매자 정보를 확인해 주세요.',503);
    const origin=request.headers.get('origin');if(origin&&origin!==url.origin)return deny('허용되지 않은 요청입니다.',403);
    let data;try{data=await request.json()}catch{return deny('잘못된 요청입니다.')}
-   const p=cleanPillars(data?.pillars);if(!p)return deny('먼저 사주 결과를 생성해 주세요.');
+   const kind=data?.kind==='compatibility'?'compatibility':'personal';
+   const p=kind==='compatibility'?cleanCompatibility(data?.pair):cleanPillars(data?.pillars);
+   if(!p)return deny(kind==='compatibility'?'두 사람의 생년월일을 정확히 입력해 주세요.':'먼저 사주 결과를 생성해 주세요.');
    const phone=String(data?.phone||'').replace(/[^0-9]/g,'');if(!/^01[016789]\d{7,8}$/.test(phone))return deny('한국 휴대전화번호를 확인해 주세요.');
-   const pro=normalizeProfile(data.profile,p);
+   const pro=kind==='compatibility'?{product:'compatibility'}:normalizeProfile(data.profile,p);
    const subjectKey=String(data.subjectKey||'');
    if(!/^[a-f0-9]{64}$/.test(subjectKey))return deny('구매할 명식 정보를 다시 확인해 주세요. 페이지를 새로고침해 주세요.');
+   // Do not issue a second order for a subject that still has a pending or paid order.
+   // A receipt token, not a predictable birth-date hash, is required to recover it.
+   try{
+    const existing=await env.DB.prepare("SELECT status FROM orders WHERE json_extract(profile,'$.subjectKey')=? AND status IN ('paid','pending') LIMIT 1").bind(subjectKey).first();
+    if(existing)return deny('이 입력값으로 진행 중이거나 완료된 결제가 있습니다. 기존 구매 페이지에서 확인하시고, 조회할 수 없으면 판매자에게 문의해 주세요.',409);
+   }catch{return deny('기존 구매 내역을 확인하지 못했습니다. 중복 결제 방지를 위해 새 주문을 중단했습니다.',503)}
    const orderId=crypto.randomUUID();const secret=Array.from(crypto.getRandomValues(new Uint8Array(32))).map(x=>x.toString(16).padStart(2,'0')).join('');
    try{await env.DB.prepare('INSERT INTO orders (order_id, access_token, status, amount, pillars, profile) VALUES (?,?,?,?,?,?)')
-     .bind(orderId,secret,'pending',PRICE_KRW,JSON.stringify(p),JSON.stringify({sex:pro.sex,year:pro.year,startYears:pro.startYears,concern:pro.concern,storyTopic:pro.storyTopic,subjectKey})).run();}
+     .bind(orderId,secret,'pending',PRICE_KRW,JSON.stringify(p),JSON.stringify({...pro,subjectKey,product:kind})).run();}
    catch(e){return deny('주문 정보를 저장하지 못했습니다.',503)}
-   const form=new URLSearchParams({cmd:'payrequest',userid:env.PAYAPP_USERID,goodname:'사주결 프리미엄 밀서와 종합 감정서 17개 장',price:String(PRICE_KRW),recvphone:phone,
-    reqaddr:'0',feedbackurl:url.origin+'/api/payapp-feedback',returnurl:url.origin+'/?access_token='+secret,
+   const form=new URLSearchParams({cmd:'payrequest',userid:env.PAYAPP_USERID,goodname:kind==='compatibility'?'사주결 두 사람의 심층 인연서 8개 장':'사주결 프리미엄 밀서와 종합 감정서 17개 장',price:String(PRICE_KRW),recvphone:phone,
+    reqaddr:'0',feedbackurl:url.origin+'/api/payapp-feedback',returnurl:url.origin+(kind==='compatibility'?'/compatibility.html':'/')+'?access_token='+secret,
     var1:orderId,var2:'SAJUGYEOL_10000',smsuse:'n',checkretry:'y',openpaytype:'card,kakaopay,naverpay,tosspay,applepay,payco,smilepay,rbank'});
    let result;try{
      const r=await fetch('https://api.payapp.kr/oapi/v2',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:form.toString()});
@@ -587,9 +638,16 @@ export default {
    let row;try{row=await env.DB.prepare('SELECT * FROM orders WHERE access_token=?').bind(token).first()}catch{return deny('구매 조회 오류',503)}
    if(!row)return deny('구매 정보를 찾지 못했습니다.',404);
    if(row.status!=='paid')return deny(row.status==='cancelled'?'취소된 주문입니다.':'결제 완료 통보를 기다리고 있습니다.',402);
-   let p,pro;try{p=cleanPillars(JSON.parse(row.pillars));pro=JSON.parse(row.profile)}catch{}
+   let p,pro;try{p=JSON.parse(row.pillars);pro=JSON.parse(row.profile)}catch{}
    if(!p)return deny('보고서 입력 정보 오류',503);
-   return json({...report(p,pro),subjectKey:typeof pro.subjectKey==='string'?pro.subjectKey:null});
+   if(pro?.product==='compatibility'||p.kind==='compatibility'){
+    const pair=cleanCompatibility(p);
+    if(!pair)return deny('궁합 입력 정보 오류',503);
+    return json({...compatibilityReport(pair),pair,subjectKey:typeof pro?.subjectKey==='string'?pro.subjectKey:null});
+   }
+   p=cleanPillars(p);
+   if(!p)return deny('보고서 명식 입력 정보 오류',503);
+   return json({...report(p,pro),subjectKey:typeof pro?.subjectKey==='string'?pro.subjectKey:null});
   }
   if(path.startsWith('/api/'))return deny('지원하지 않는 API입니다.',404);
   return env.ASSETS.fetch(request);
