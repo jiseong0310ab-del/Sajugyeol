@@ -75,7 +75,7 @@ test('unknown birth hour stays supported', () => {
 test('2027 ten-god statement derives from the day stem', () => {
   const p = example(0);
   p.day.s = 2; // 병화 vs 2027 정화 = 겁재
-  assert.match(makeStories(p)[2].lead, /겁재의 관계/);
+  assert.match(makeStories(p)[2].lead, /관계는 겁재/);
 });
 
 test('oracle speaks from the actual monthly and daily branches and directional ten-gods', () => {
