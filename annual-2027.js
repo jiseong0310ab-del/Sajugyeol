@@ -50,6 +50,15 @@
     정인:{name:'기초와 축적',work:'이미 배우고 익힌 것을 남에게 설명하거나 기록할 틀로 만들어 보십시오.',money:'익숙한 방식만 믿지 말고 현재의 숫자와 비교하십시오.',bond:'도움을 주고받는 관계라면 필요한 도움의 형태를 직접 물어보십시오.',ask:'지금까지 쌓아 온 것 가운데 다시 꺼내 쓸 수 있는 지식은 무엇인가?'}
   };
   const N=(x,m)=>((x%m)+m)%m;
+  const josa=(word,kind)=>{
+    const last=String(word).charCodeAt(String(word).length-1)-0xac00;
+    const final=last>=0&&last<11172?last%28:0;
+    if(kind==='subject')return final?'이':'가';
+    if(kind==='topic')return final?'은':'는';
+    if(kind==='join')return final?'과':'와';
+    if(kind==='route')return final&&final!==8?'으로':'로';
+    return '';
+  };
   const exact=(pairs,x,y)=>pairs.some(([a,b])=>(x===a&&y===b)||(x===b&&y===a));
   const CLASH=[[0,6],[1,7],[2,8],[3,9],[4,10],[5,11]];
   const HARMONY=[[0,1],[2,11],[3,10],[4,9],[5,8],[6,7]];
@@ -65,11 +74,11 @@
     const n=Math.round((Date.UTC(y,m-1,d)-Date.UTC(2000,0,1))/86400000);
     return {s:N(4+n,10),b:N(6+n,12)};
   }
-  function relation(a,b){
+  function relation(a,b,period='이번 달'){
     if(a===b)return '같은 지지가 겹칩니다. 익숙한 기준이 한층 크게 느껴질 수 있지만, 한 가지 경험으로 길흉을 정할 수는 없습니다.';
-    if(exact(CLASH,a,b))return '일지 '+B[a]+'와 이번 달 '+B[b]+'는 육충의 짝입니다. 가까운 생활과 바깥 일정의 속도가 어긋나는 상황을 점검하는 상징으로 읽습니다. 이것이 다툼이나 사고의 예고는 아닙니다.';
-    if(exact(HARMONY,a,b))return '일지 '+B[a]+'와 이번 달 '+B[b]+'는 육합의 짝입니다. 가까운 사람과 역할이 맞물리는 장면을 상상할 수 있지만, 실제 화합을 보장하는 표식은 아닙니다.';
-    return '일지 '+B[a]+'와 이번 달 '+B[b]+' 사이에는 대표적인 육합·충이 없습니다. 따라서 억지로 사건을 만들기보다 각각의 십성과 생활 자리를 따로 비교합니다.';
+    if(exact(CLASH,a,b))return '일지 '+B[a]+josa(B[a],'join')+' '+period+' '+B[b]+josa(B[b],'topic')+' 육충의 짝입니다. 가까운 생활과 바깥 일정의 속도가 어긋나는 상황을 점검하는 상징으로 읽습니다. 이것이 다툼이나 사고의 예고는 아닙니다.';
+    if(exact(HARMONY,a,b))return '일지 '+B[a]+josa(B[a],'join')+' '+period+' '+B[b]+josa(B[b],'topic')+' 육합의 짝입니다. 가까운 사람과 역할이 맞물리는 장면을 상상할 수 있지만, 실제 화합을 보장하는 표식은 아닙니다.';
+    return '일지 '+B[a]+josa(B[a],'join')+' '+period+' '+B[b]+' 사이에는 대표적인 육합·충이 없습니다. 따라서 억지로 사건을 만들기보다 각각의 십성과 생활 자리를 따로 비교합니다.';
   }
   let p=null;
   function readMonth(i){
@@ -79,15 +88,15 @@
     const label=S[data.s]+B[data.b]+'('+H[data.s]+BH[data.b]+')';
     $('month-sub').textContent=(i+1)+'월 중순 기준 · '+label+' · '+data.boundary+'에 절입 전환';
     $('month-title').textContent=(i+1)+'월 · '+role.name+'을 읽는 편지';
-    $('month-story').textContent=`${MONTH_SCENES[i]}입니다. 그대의 일간 ${S[p.s]}(${H[p.s]})이 이 달의 천간 ${S[data.s]}을 만나면 ${g}, 지지 ${B[data.b]}의 본기를 만나면 ${root}으로 분류됩니다. 같은 달이라도 다른 일간에는 다른 이름의 해석이 붙습니다.\n\n[일과 돈에서 읽는 갈림길]\n${role.work} ${role.money} 이 달의 ${g}과 지지 본기의 ${root}이 같다면 한 기준을 반복해 확인할 만하고, 다르다면 두 기준 중 무엇을 먼저 적용할지 가려 볼 만합니다.\n\n[관계와 마음의 자리]\n${j} ${role.bond}\n\n[12운성과 이번 달에 남길 질문]\n그대의 일간에서 ${B[data.b]}는 12운성 ${stage}, 곧 ${PHASE_NOTE[stage]}로 읽힙니다. “${role.ask}”에 직접 답을 적어 보십시오. 답을 쓰기 어렵다면 떠오른 실제 장면을 하나만 적어도 좋습니다.\n\n※ 이 달의 간지는 ${data.boundary} 이후를 기준으로 한 중순의 표식입니다. 절입 전에는 앞선 월주가 적용됩니다. ${data.year===2026?'1월은 입춘 전이므로 정미년이 아니라 병오년의 끝자락입니다. ':''}사주결의 편지는 미래 사건의 발생 여부를 예언하지 않습니다.`;
+    $('month-story').textContent=`${MONTH_SCENES[i]}입니다. 그대의 일간 ${S[p.s]}(${H[p.s]})${josa(S[p.s],'subject')} 이 달의 천간 ${S[data.s]}을 만나면 ${g}, 지지 ${B[data.b]}의 본기를 만나면 ${root}${josa(root,'route')} 분류됩니다. 같은 달이라도 다른 일간에는 다른 이름의 해석이 붙습니다.\n\n[일과 돈에서 읽는 갈림길]\n${role.work} ${role.money} ${g===root?'월간과 지지 본기의 십성이 같으니 한 기준이 반복해 나타나는 장면을 살펴보십시오.':'월간의 십성 '+g+josa(g,'join')+' 지지 본기의 '+root+josa(root,'subject')+' 서로 다르므로, 두 기준 중 어떤 것을 먼저 적용해야 할지 구분해 보십시오.'}\n\n[관계와 마음의 자리]\n${j} ${role.bond}\n\n[12운성과 이번 달에 남길 질문]\n그대의 일간에서 ${B[data.b]}${josa(B[data.b],'topic')} 12운성 ${stage}, 곧 ${PHASE_NOTE[stage]}로 읽힙니다. “${role.ask}”에 직접 답을 적어 보십시오. 답을 쓰기 어렵다면 떠오른 실제 장면을 하나만 적어도 좋습니다.\n\n※ 이 달의 간지는 ${data.boundary} 이후를 기준으로 한 중순의 표식입니다. 절입 전에는 앞선 월주가 적용됩니다. ${data.year===2026?'1월은 입춘 전이므로 정미년이 아니라 병오년의 끝자락입니다. ':''}사주결의 편지는 미래 사건의 발생 여부를 예언하지 않습니다.`;
   }
   $('form').addEventListener('submit',e=>{
     e.preventDefault();
     try{p=dayPillar(+$('year').value,+$('month').value,+$('day').value);}catch(err){alert(err.message);return;}
     const yearGod=god(p.s,3),yearBranch=god(p.s,ROOT[7]);
-    const marker=relation(p.b,7);
+    const marker=relation(p.b,7,'2027년 세운');
     $('year-head').textContent=S[p.s]+B[p.b]+'일주와 2027년 정미년';
-    $('year-lead').textContent=`그대의 일간은 ${S[p.s]}(${H[p.s]}), 일지는 ${B[p.b]}(${BH[p.b]})입니다. 2027년의 정(丁)은 ${yearGod}, 미(未)의 본기는 ${yearBranch}으로 그대를 비춥니다.\n\n[올해의 첫 단서] 천간 ${yearGod}은 ${GOD[yearGod].name}, 지지 본기의 ${yearBranch}은 ${GOD[yearBranch].name}이라는 서로 다른 질문을 남깁니다. ${marker}\n\n월별 편지는 그달의 천간 십성·지지 본기·일지 관계·12운성을 함께 대조합니다. 같은 연도에 태어나더라도 일주가 다르면 실제로 다른 해석이 열립니다. 각 편지 아래에는 계산 근거와 절기 경계도 표시했습니다.`;
+    $('year-lead').textContent=`그대의 일간은 ${S[p.s]}(${H[p.s]}), 일지는 ${B[p.b]}(${BH[p.b]})입니다. 2027년의 정(丁)은 ${yearGod}, 미(未)의 본기는 ${yearBranch}${josa(yearBranch,'route')} 그대를 비춥니다.\n\n[올해의 첫 단서] 천간 ${yearGod}${josa(yearGod,'topic')} ${GOD[yearGod].name}, 지지 본기의 ${yearBranch}${josa(yearBranch,'topic')} ${GOD[yearBranch].name}이라는 서로 다른 질문을 남깁니다. ${marker}\n\n월별 편지는 그달의 천간 십성·지지 본기·일지 관계·12운성을 함께 대조합니다. 같은 연도에 태어나더라도 일주가 다르면 실제로 다른 해석이 열립니다. 각 편지 아래에는 계산 근거와 절기 경계도 표시했습니다.`;
     const el=$('months');el.textContent='';
     for(let i=0;i<12;i++){const btn=document.createElement('button');btn.type='button';btn.textContent=(i+1)+'월';btn.addEventListener('click',()=>readMonth(i));el.append(btn);}
     $('result').classList.add('active');readMonth(0);$('result').scrollIntoView({behavior:'smooth'});
