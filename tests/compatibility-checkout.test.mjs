@@ -17,13 +17,52 @@ test('16-section compatibility reading preserves the pair and analyzes all avail
  assert.equal(result.sections.length,16);
  assert.match(result.basis,/2004년 3월 10일/);
  assert.match(result.basis,/2006년 7월 12일/);
- assert.ok(result.sections.every(x=>x.text.length>150));
+ assert.ok(result.sections.every(x=>x.text.length>=350),'Every paid chapter needs a substantive standalone interpretation, even without birth hours');
+ assert.ok(result.sections.every(x=>/第[一二三四五六七八九十]+章|終章/.test(x.title)));
  assert.match(result.sections[6].text,/월주|월지/);
  assert.match(result.sections[7].text,/연주|연지/);
  assert.match(result.sections[13].text,/1월|12월/);
  const changed=service.fullCompatibilityReport(service.cleanCompatibility({...pair,b:{y:2006,m:7,d:13}}));
  assert.notEqual(changed.title,result.title);
  assert.notEqual(changed.basis,result.basis);
+});
+
+test('paid compatibility differentiates scenes, never recycles free one-pillar copy, and explains the calculated monthly relationship',()=>{
+ const pair=service.cleanCompatibility({a:{y:2000,m:5,d:15,h:11,mi:30},b:{y:2001,m:10,d:22,h:7,mi:20}});
+ const paid=service.fullCompatibilityReport(pair);
+ const free=service.compatibilityReport(pair);
+ assert.equal(paid.sections.length,16);
+ assert.ok(paid.sections.every(x=>x.text.length>=350));
+ assert.match(paid.sections[6].text,/월지는 사와 술이고, 두 자리의 관계는 원진/);
+ assert.match(paid.sections[6].text,/원진은 가까이 마음이 쓰이면서도/);
+ const freeParagraphs=new Set(free.sections.flatMap(x=>x.text.split(/\n\n+/).filter(p=>p.length>70)));
+ const paidParagraphs=paid.sections.flatMap(x=>x.text.split(/\n\n+/).filter(p=>p.length>70));
+ assert.equal(paidParagraphs.filter(p=>freeParagraphs.has(p)).length,0,'Paid content must not copy a free paragraph');
+ assert.equal(new Set(paidParagraphs).size,paidParagraphs.length,'Paid chapters must not repeat full paragraphs');
+ for(const x of paid.sections){
+  assert.doesNotMatch(x.text,/undefined|NaN|무을|정재으로|편인와|진와|계과/);
+ }
+ assert.notEqual(paid.sections[3].text,paid.sections[5].text);
+ assert.notEqual(paid.sections[5].text,paid.sections[9].text);
+});
+
+test('120 different paid couples retain chapter density, clean particles, and distinct paragraphs',()=>{
+ let cases=0;
+ for(let i=0;i<12;i++)for(let j=0;j<10;j++){
+  const a={y:1990+i*2,m:i+1,d:10+i,...(i%3?{}:{h:8,mi:15})};
+  const b={y:1995+j*2,m:j+1,d:16+j,...(j%4?{}:{h:20,mi:30})};
+  const pair=service.cleanCompatibility({a,b});
+  assert.ok(pair,'Generated input must be valid');
+  const result=service.fullCompatibilityReport(pair);
+  assert.equal(result.sections.length,16);
+  assert.ok(result.sections.every(s=>s.text.length>=350),'Undersized premium chapter');
+  const content=result.sections.map(s=>s.text).join('\n');
+  assert.doesNotMatch(content,/undefined|NaN|무을|정재으로|편인와|진와|계과|식신가|편인는|육합가|대표 합충 없음가/);
+  const paragraphs=result.sections.flatMap(s=>s.text.split(/\n\n+/).filter(p=>p.length>80));
+  assert.equal(new Set(paragraphs).size,paragraphs.length,'Identical paragraph recycled across chapters');
+  cases++;
+ }
+ assert.equal(cases,120);
 });
 
 test('same branch never masquerades as a 육합 or 충',()=>{
