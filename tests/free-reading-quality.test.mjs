@@ -52,3 +52,11 @@ test('free first impression and calculation preview precede the checkout teaser 
  assert.match(css,/#free-deep-report\{order:8\}/);
  assert.match(css,/\.fd-verdict/);
 });
+
+test('the landing page promises the actual free scope before asking for payment',()=>{
+ const html=readFileSync(resolve(root,'index.html'),'utf8');
+ assert.match(html,/네 기둥과 십성·오행, 삶의 네 장면까지 먼저 무료로 읽으세요/);
+ assert.match(html,/결제하지 않아도 계산 근거를 끝까지 확인할 수 있습니다/);
+ assert.match(html,/무료와 유료 감정 범위 비교/);
+ assert.match(html,/10,000원/);
+});
