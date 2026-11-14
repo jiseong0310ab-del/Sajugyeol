@@ -2,7 +2,8 @@
 (() => {
 'use strict';
 const root=document.getElementById('free-deep-report');
-if(!root)return;
+const lifeRoot=document.getElementById('free-life-first');
+if(!root||!lifeRoot)return;
 const S=['갑','을','병','정','무','기','경','신','임','계'];
 const SH=['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
 const B=['자','축','인','묘','진','사','오','미','신','유','술','해'];
@@ -18,6 +19,9 @@ const SEASON=['겨울','겨울','봄','봄','봄','여름','여름','여름','�
 const PAIRS=[[0,1],[2,11],[3,10],[4,9],[5,8],[6,7]];
 const CLASH=[[0,6],[1,7],[2,8],[3,9],[4,10],[5,11]];
 const STEMPAIR=[[0,5],[1,6],[2,7],[3,8],[4,9]];
+// Membership-only checks misidentify identical branches as a harmony or clash.
+// Both elements must match the two *different* ends of an actual pair.
+const exactPair=(pairs,a,b)=>pairs.some(([x,y])=>(a===x&&b===y)||(a===y&&b===x));
 const TRI=[[[8,0,4],'수국'],[[11,3,7],'목국'],[[2,6,10],'화국'],[[5,9,1],'금국']];
 const DIR=[[[2,3,4],'봄 목방합'],[[5,6,7],'여름 화방합'],[[8,9,10],'가을 금방합'],[[11,0,1],'겨울 수방합']];
 const mod=(x,n)=>((x%n)+n)%n;
@@ -53,9 +57,9 @@ function render(p,profile,birthYear){
  let mark=[];
  for(let i=0;i<known.length;i++)for(let j=i+1;j<known.length;j++){
    const [na,a]=known[i],[nb,b]=known[j];
-   if(PAIRS.some(x=>x.includes(a.b)&&x.includes(b.b)))mark.push('지지 육합 · '+na+' '+B[a.b]+' ↔ '+nb+' '+B[b.b]);
-   if(CLASH.some(x=>x.includes(a.b)&&x.includes(b.b)))mark.push('지지 충 · '+na+' '+B[a.b]+' ↔ '+nb+' '+B[b.b]);
-   if(STEMPAIR.some(x=>x.includes(a.s)&&x.includes(b.s)))mark.push('천간합 · '+na+' '+S[a.s]+' ↔ '+nb+' '+S[b.s]);
+    if(exactPair(PAIRS,a.b,b.b))mark.push('지지 육합 · '+na+' '+B[a.b]+' ↔ '+nb+' '+B[b.b]);
+    if(exactPair(CLASH,a.b,b.b))mark.push('지지 충 · '+na+' '+B[a.b]+' ↔ '+nb+' '+B[b.b]);
+    if(exactPair(STEMPAIR,a.s,b.s))mark.push('천간합 · '+na+' '+S[a.s]+' ↔ '+nb+' '+S[b.s]);
  }
  const bset=new Set(known.map(([,q])=>q.b));
  for(const [branches,name] of TRI)if(branches.every(b=>bset.has(b)))mark.push('삼합 · '+branches.map(b=>B[b]).join('·')+' '+name);
@@ -85,7 +89,7 @@ function render(p,profile,birthYear){
     (mark.length?chips(mark):'<p class="fd-paragraph">이번에 표시하는 주요 천간합·지지 육합·충·삼합·방합은 확인되지 않았습니다. 다른 관계가 전혀 없다는 뜻은 아닙니다.</p>')+
     '<p class="fd-paragraph">합은 글자들이 맞물리는 상징, 충은 상반된 방향이 마주하는 상징입니다. 특히 충을 사고·이별이 예정됐다는 의미로 해석하지 마세요. 명리의 관계 표식을 실제 생활의 관계와 대조할 때는 확인 가능한 사실부터 살펴보는 것이 좋습니다.</p>');
  const now=new Date().getFullYear();
- const annual=Array.from({length:3},(_,i)=>{const y=now+i, s=mod(y-4,10),b=mod(y-4,12);return [y+'년',han({s,b}),god(d,s),known.filter(([,q])=>CLASH.some(x=>x.includes(q.b)&&x.includes(b))).map(x=>x[0]).join('·')||'해당 충 표식 없음'];});
+ const annual=Array.from({length:3},(_,i)=>{const y=now+i, s=mod(y-4,10),b=mod(y-4,12);return [y+'년',han({s,b}),god(d,s),known.filter(([,q])=>exactPair(CLASH,q.b,b)).map(x=>x[0]).join('·')||'해당 충 표식 없음'];});
  let luck='<p class="fd-paragraph">대운의 방향과 시작 나이를 보려면 입력창의 전통 대운 계산 기준을 선택한 후 다시 풀이해 주세요. 출생 시간이 없으면 시작 시각에 오차가 있습니다.</p>';
  const start=Number(profile&&profile.startYears);
  if(profile&&(profile.sex==='male'||profile.sex==='female')&&Number.isFinite(start)&&start>0&&start<50){
@@ -96,13 +100,41 @@ function render(p,profile,birthYear){
  const years=section('fd-8','第五 · 대운 8단계와 앞으로 3년 세운',
    '<p class="fd-helper">세운은 입춘 이후의 연도 간지를 기준으로 표기합니다. 특정 사건이 일어난다는 예언은 아닙니다.</p>'+
    table(['연도','세운 간지','십성','원국 지지 충 표식'],annual)+'<h4>10년 단위 대운표</h4>'+luck);
- const life=section('fd-9','第六 · 무료 생활 해설 네 가지',
-    '<p class="fd-helper">다음은 위에서 계산한 십성과 기둥의 상징을 일상에 연결하는 읽기입니다. 사실로 검증된 성격 판정이 아닙니다.</p>'+
-    '<details open><summary>기질 · 어떤 방식의 선택이 익숙할까</summary><p>일간 '+S[d]+'은 '+el(d)+'의 글자로, 가장 눈에 띄는 십성 계열은 '+groups[0].name+'입니다. '+groups[0].desc+'을 평소 경험에 대조해 볼 수 있습니다.</p></details>'+
-    '<details><summary>일·직업 · 사회에서 맡는 역할</summary><p>월간 '+S[p.month.s]+'은 일간에 대해 '+god(d,p.month.s)+'입니다. 이 이름에는 '+NOTES[god(d,p.month.s)]+'의 상징이 붙습니다. 실제 직업 적성이나 성공 가능성을 확정하지는 않습니다.</p></details>'+
-    '<details><summary>돈 · 자원을 다루는 태도</summary><p>이 명식에서 재성 계열은 '+groups.find(g=>g.name==='재성').qty+'회로 분류됩니다. 재성은 자원·관리·거래를 읽는 전통적 개념이지 수익률이나 대출 가능성을 예언하는 숫자가 아닙니다. 실제 소비·저축 패턴을 함께 살펴보세요.</p></details>'+
-    '<details><summary>관계 · 서로 다른 입장과 거리감</summary><p>일지 '+B[p.day.b]+'은 가까운 관계, 월지 '+B[p.month.b]+'은 사회적 환경을 읽는 전통적 자리입니다. 합·충 표식이 있더라도 타인의 속마음을 알아낼 수는 없습니다. 나와 상대의 실제 말과 행동을 우선해 해석하세요.</p></details>');
- root.innerHTML=intro+overview+four+balance+godsPart+relations+years+life+'<p class="fd-bottom">※ 한국 표준시 기록을 기준으로 계산하며, 지역별 태양시·자시 처리·월령·지장간·대운법 등은 유파에 따라 차이가 있을 수 있습니다. 전통 사주해석은 미래의 사건·재물·건강을 보장하지 않습니다.</p>';
+  const lens={
+   비겁:{habit:'사람들의 말을 들은 뒤에도 최종 선택만큼은 스스로 책임지고 싶어 하는 모습',counter:'혼자 처리할 수 있다는 생각 때문에 도움을 요청할 시점을 늦추는 모습',money:'이익의 크기 못지않게 누가 결정권을 쥐고 있는지를 살피는 판단',bond:'상대와 나의 몫을 분명하게 나누지 않으면 마음에 묵은 빚을 남기는 장면'},
+   식상:{habit:'생각이 충분히 정리되기도 전에 새로운 방법을 먼저 떠올리고 시도하는 모습',counter:'표현할 길이 막히면 일에 대한 흥미까지 빨리 식는 모습',money:'숫자를 기다리기보다 새로운 일이나 가능성에 먼저 손이 가는 판단',bond:'상대가 결론만 듣고 싶을 때는 오히려 설명하고 싶은 말이 더 많아지는 장면'},
+   재성:{habit:'작은 결정에서도 시간과 자원의 쓰임을 재빨리 계산하는 모습',counter:'눈앞에 열린 선택지를 놓치기 싫어 이미 정한 한도를 바꾸는 모습',money:'확실한 관리와 새 기회 사이에서 마음이 자주 저울질하는 판단',bond:'상대를 위해 실제로 무언가 해주었지만 정작 마음은 전해지지 않는 장면'},
+   관성:{habit:'누가 지켜보지 않아도 먼저 기준을 정하고 책임을 맡는 모습',counter:'내 일이 아닌 부담까지 말없이 떠안고 뒤늦게 지치는 모습',money:'좋은 수익보다 그 선택이 감당 가능한지를 먼저 확인하는 판단',bond:'상대가 약속을 가볍게 여기면 내용보다 태도에서 먼저 거리가 생기는 장면'},
+   인성:{habit:'급히 나서기 전에 맥락과 원리를 충분히 파악하려는 모습',counter:'더 알아야 한다는 생각에 시작할 타이밍을 놓치는 모습',money:'정보를 충분히 모을 때까지 결정을 미루거나 반대로 익숙한 방식만 고수하는 판단',bond:'상대의 말을 오래 헤아리다가 직접 확인할 질문을 뒤로 미루는 장면'}
+  };
+  const first=groups[0],second=groups[1],dominant=lens[first.name],support=lens[second.name];
+  const monthName=god(d,p.month.s),monthPicture=NOTES[monthName];
+  const dayPair=exactPair(PAIRS,p.month.b,p.day.b)?'월지와 일지에 육합의 짝이 있어 서로 닿는 방식을 읽게 합니다.':exactPair(CLASH,p.month.b,p.day.b)?'월지와 일지에 충의 짝이 있어 서로 다른 속도를 조율하는 장면을 떠올리게 합니다.':'월지와 일지 사이에 대표적인 육합·충은 없으며, 두 자리의 상징을 따로 살피는 편이 적절합니다.';
+  const paragraphs=(items)=>items.map(x=>'<p>'+e(x)+'</p>').join('');
+  const life=section('fd-9','먼저 읽는 그대의 네 가지 결',
+    '<p class="fd-helper">당신의 일간 '+S[d]+'('+SH[d]+'), 월지 '+B[p.month.b]+'('+BH[p.month.b]+'), 가장 자주 등장한 십성 계열 '+first.name+'을 엮어 현실의 장면으로 풀었습니다. 아래 내용은 전통적 상징 해석이며 실제 삶과 다를 수 있습니다.</p>'+
+    '<details open><summary>첫 번째 결 · 겉모습과 혼자 있을 때</summary>'+paragraphs([
+       '이 명식은 '+first.name+'의 표식이 '+first.qty+'회, '+second.name+'의 표식이 '+second.qty+'회 나타납니다. 가장 먼저 읽히는 것은 '+dominant.habit+'입니다.',
+       '그러나 그 아래에는 '+support.counter+'이 겹칠 수 있습니다. 그래서 밖에서 보이는 모습과 혼자 결정을 내리는 모습이 늘 똑같지는 않을 수 있습니다.',
+       '그대의 실제 행동과 겹치는 장면이 있다면, 두 십성 계열이 같은 날 서로 다른 방향으로 작동한다고 읽어볼 만합니다.'
+    ])+'</details>'+
+    '<details><summary>두 번째 결 · 일과 사회에서 맡는 자리</summary>'+paragraphs([
+       '월간 '+S[p.month.s]+'('+SH[p.month.s]+')는 일간에 대해 '+monthName+'입니다. '+monthPicture+'의 상징을 가진 글자로, 타인과 함께 일할 때 드러나는 기준을 읽는 근거입니다.',
+       '이 자리에서 '+dominant.habit+'과 '+support.habit+'이 서로 겹칠 수 있습니다. 특히 역할이나 규칙이 모호한 상황에서는 어느 쪽을 먼저 택하느냐가 중요해집니다.',
+       '능력이나 성공을 예언하는 것이 아닙니다. 다만 익숙한 상황에서 반복되는 선택의 순서를 살펴볼 실마리입니다.'
+    ])+'</details>'+
+    '<details><summary>세 번째 결 · 돈이 오갈 때 나타나는 태도</summary>'+paragraphs([
+       '이 명식의 재성은 '+groups.find(g=>g.name==='재성').qty+'회로 집계됩니다. 재성은 재물의 액수가 아니라 자원을 다루는 관계를 가리키는 전통적 이름입니다.',
+       '여기에 '+first.name+'의 성향을 겹쳐 읽으면 '+dominant.money+'이 떠오릅니다. 한편 '+second.name+'은 '+support.counter+'을 덧붙입니다.',
+       '비슷한 갈림길에서 반복해서 쓴 기준이 무엇이었는지 확인하는 데 의미가 있습니다. 투자 결과나 수익 시점을 알려주는 값은 아닙니다.'
+    ])+'</details>'+
+    '<details><summary>네 번째 결 · 가까워질수록 드러나는 얼굴</summary>'+paragraphs([
+       '가까운 관계의 일지는 '+B[p.day.b]+'('+BH[p.day.b]+'), 사회적 환경의 월지는 '+B[p.month.b]+'('+BH[p.month.b]+')입니다. '+dayPair,
+       '십성의 가장 강한 표식인 '+first.name+'을 관계에 놓으면 '+dominant.bond+'을 떠올릴 수 있습니다. 그리고 '+second.name+'에서는 '+support.bond+'도 함께 나타납니다.',
+       '이 해석은 상대가 실제로 무슨 생각을 하는지 알아낸 것이 아닙니다. 다만 가까운 사람 앞에서 스스로 보였던 태도를 다른 각도에서 다시 볼 수 있게 합니다.'
+    ])+'</details><p class="fd-life-hint">이 네 갈래의 뒷이야기는 아래 네 통의 밀서에서 더 깊게 이어집니다.</p>');
+  lifeRoot.innerHTML=life;
+  root.innerHTML=intro+overview+four+balance+godsPart+relations+years+'<p class="fd-bottom">※ 한국 표준시 기록을 기준으로 계산하며, 지역별 태양시·자시 처리·월령·지장간·대운법 등은 유파에 따라 차이가 있을 수 있습니다. 전통 사주해석은 미래의 사건·재물·건강을 보장하지 않습니다.</p>';
 }
 window.addEventListener('saju:calculated',evt=>{try{render(evt.detail.pillars,evt.detail.profile,evt.detail.birthYear)}catch(err){console.error('free report',err);root.textContent='무료 상세 풀이를 표시하는 중 오류가 발생했습니다. 다시 계산해 주세요.';}});
 })();
