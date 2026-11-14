@@ -13,7 +13,7 @@ function preview(chart,concern='general',startYears=null){
   return elements.get(id);
  };
  $('focus-topic').value=concern;
- const start=html.indexOf('const PERSONAL_PREVIEW_ROLES=');
+ const start=html.indexOf('const PERSONAL_PREVIEW_PUBLIC=');
  const end=html.indexOf('/* Purchases belong',start);
  assert.ok(start>=0&&end>start);
  const source=html.slice(start,end);
@@ -45,10 +45,22 @@ test('individual preview is a genuine excerpt from paid chapter five, not generi
 test('preview changes with the chart and the selected question',()=>{
  const a=preview(first,'family');const b=preview(second,'family');
  assert.notEqual(a.$('personal-premium-line1').textContent,b.$('personal-premium-line1').textContent);
+ assert.notEqual(a.$('personal-premium-focus-question').textContent,b.$('personal-premium-focus-question').textContent,'focus question must use chart, not just chosen category');
  const previous=a.$('personal-premium-focus-question').textContent;
  a.$('focus-topic').value='career';a.render(first);
  assert.notEqual(previous,a.$('personal-premium-focus-question').textContent);
  assert.match(a.$('personal-premium-focus-name').textContent,/진로/);
+});
+
+test('when both positions have the same ten god, paid and preview still pose distinct public/private questions',()=>{
+ const sameGodChart={year:first.year,month:{s:4,b:4},day:{s:4,b:10},hour:null};
+ const { $ }=preview(sameGodChart,'relationships');
+ const paid=service.report(sameGodChart,{year:2000,sex:'unspecified',concern:'relationships'});
+ const text=$('personal-premium-line2').textContent;
+ assert.match($('personal-premium-line1').textContent,/같은 십성/);
+ assert.match(text,/결정의 책임자를 분명히/);
+ assert.match(text,/선택권까지 내 판단/);
+ assert.ok(paid.sections[4].text.includes(text));
 });
 
 test('the personal preview stays hidden before calculation and warns about missing daeun',()=>{
