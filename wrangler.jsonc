@@ -16,5 +16,11 @@
       "database_id": "a7b20567-c82c-4a83-af56-7760bf97064a"
     }
   ],
+  "previews": {
+    "vars": {
+      "ENABLE_PAYMENTS": "false",
+      "LEGAL_READY": "false"
+    }
+  },
   "keep_vars": true
 }
