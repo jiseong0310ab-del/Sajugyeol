@@ -1,6 +1,9 @@
 [hidden]{display:none!important}
 .pair-offer{background:linear-gradient(145deg,#1a3237,#0a1e28);border-color:#d5ad6a;margin-top:24px}
-.pair-offer h2{line-height:1.45;margin:12px 0}
+.pair-offer h2{line-height:1.5;margin:12px 0;color:#f6d7a0;text-wrap:balance;word-break:keep-all}
+.pair-offer>.overline{display:inline-block;padding:7px 11px;border:1px solid #c4a16e;border-radius:50px;letter-spacing:.08em;background:#e6c48114}
+.pair-offer .pair-chapter-promise{margin-top:5px}
+.pair-offer .pair-purchase{margin-top:7px;padding:20px 16px 8px;border-top:1px solid #ae8b54;background:linear-gradient(130deg,#b08a3d0c,#eecb8112);border-radius:12px}
 .pair-offer p{font-size:14px;color:#d8cbb6;line-height:1.95}
 .pair-purchase{display:flex;align-items:center;gap:18px;justify-content:space-between;padding-top:18px;border-top:1px solid #7e6545}
 .pair-purchase strong{display:block;color:#fbe0a2;font-size:32px;line-height:1.4}
@@ -35,7 +38,7 @@
 .pair-dialog .mainbutton:disabled{opacity:.6;cursor:wait}
 .pair-close{border:none;background:transparent;color:#f8e5c6;position:absolute;right:14px;top:12px;font-size:30px;width:42px;height:42px}
 #pair-checkout-note{color:#e0be83}
-@media(max-width:600px){.pair-purchase{display:block}.pair-purchase .mainbutton{width:100%;margin-top:15px}.pair-toc{grid-template-columns:1fr}.pair-dialog{padding:20px}}
+@media(max-width:600px){.pair-purchase{display:block}.pair-purchase .mainbutton{width:100%;margin-top:15px;white-space:normal;line-height:1.6}.pair-toc{grid-template-columns:1fr}.pair-dialog{padding:20px}.pair-offer .pair-purchase{padding:16px 12px}}
 .birth-time-label{display:block;margin:14px 0 6px;color:#ebdbbc;font-size:12px;font-weight:650;letter-spacing:.01em}
 .birth-time-input{width:100%;max-width:220px;min-height:43px;padding:7px 12px;background:#0c2028;color:#ffeed2;border:1px solid #8b744a;border-radius:9px;font-size:16px;color-scheme:dark}
 .birth-time-input:focus-visible{outline:2px solid #f1d08f;outline-offset:3px}
