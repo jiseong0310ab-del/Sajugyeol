@@ -44,6 +44,15 @@ test('free oracle content varies by chart and missing hours stay explicitly unkn
  assert.equal((second.summary.match(/fd-scene-evidence/g)||[]).length,4);
 });
 
+test('free chapter explanations use natural particles for month and day branches',()=>{
+ const noBatchim=freeResult({y:2000,m:1,d:1,h:null,mi:null},{sex:'unspecified',startYears:null});
+ assert.match(noBatchim.details,/월주 병자\(丙子\)와 일주/);
+ assert.match(noBatchim.details,/월지 자\(子\)는 겨울/);
+ assert.doesNotMatch(noBatchim.details,/자\(子\)은|병자\(丙子\)과/);
+ const batchim=freeResult({y:2000,m:2,d:15,h:null,mi:null},{sex:'unspecified',startYears:null});
+ assert.doesNotMatch(batchim.details,/자\(子\)은|축\(丑\)와|인\(寅\)와/);
+});
+
 test('free first impression and calculation preview precede the checkout teaser on result pages',()=>{
  const css=readFileSync(resolve(root,'experience-v9.css'),'utf8');
  assert.match(css,/#technical-preview\{order:4\}/);
