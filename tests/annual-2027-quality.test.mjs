@@ -83,7 +83,8 @@ test('premium 2027 chapter contains twelve distinct lunar-season pillars and mor
 
 test('buyer sees conspicuous warning if precise traditional daeun will be omitted',()=>{
  assert.match(html,/id="checkout-daeun-notice"/);
- assert.match(html,/결제 후에도 대운 간지·시작 연령표는 제공되지 않습니다/);
+ assert.match(html,/결제해도 대운 시작 나이·간지표는 제공되지 않습니다/);
+ assert.match(html,/대운 기준을 선택한 뒤 무료 풀이를 다시 실행/);
  assert.match(html,/premiumProfile\.sex!=='unspecified'/);
  assert.match(html,/id="buy-btn"/);
  assert.match(html,/10,000원/);
