@@ -1,0 +1,161 @@
+/* Separate paid product: its receipt and server record always identify the SAME two birth dates. */
+(()=>{
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const STORE='sajugyeol_compatibility_purchases_v1';
+ const idFor=['ay','am','ad','by','bm','bd'];
+ const payDomains=new Set(['payapp.kr','www.payapp.kr','m.payapp.kr']);
+ let selectedPair=null,subjectKey=null,pendingLookup=false,resumeUrl=null,processing=false;
+ const note=(message)=>{$('pair-payment-status').textContent=message;};
+ function pairFromForm(){
+  const birth=(prefix)=>({y:Number($(prefix+'y').value),m:Number($(prefix+'m').value),d:Number($(prefix+'d').value)});
+  const valid=({y,m,d})=>{
+   if(!Number.isInteger(y)||y<1900||y>2027||!Number.isInteger(m)||!Number.isInteger(d))return false;
+   const date=new Date(Date.UTC(y,m-1,d));
+   return date.getUTCFullYear()===y&&date.getUTCMonth()+1===m&&date.getUTCDate()===d;
+  };
+  const a=birth('a'),b=birth('b');
+  if(!valid(a)||!valid(b))throw Error('두 사람 모두 양력 생년월일을 정확히 입력해 주세요.');
+  return {a,b};
+ }
+ async function fingerprint(pair){
+  const bytes=new TextEncoder().encode('sajugyeol-compatibility-v1|'+JSON.stringify(pair));
+  const digest=await crypto.subtle.digest('SHA-256',bytes);
+  return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('');
+ }
+ function receipts(){
+  try{const v=JSON.parse(localStorage.getItem(STORE)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch{return {};}
+ }
+ function rec(key=subjectKey){return key?receipts()[key]||null:null;}
+ function write(key,values){
+  if(!key)return;
+  const all=receipts();all[key]={...all[key],...values,updatedAt:Date.now()};
+  try{localStorage.setItem(STORE,JSON.stringify(all));}catch{note('기기 저장소가 차단되어 있습니다. 결제 완료 후 주소를 따로 보관해 주세요.');}
+ }
+ function safePaymentLink(raw){
+  try{const url=new URL(raw);return url.protocol==='https:'&&payDomains.has(url.hostname)?url.href:null;}catch{return null;}
+ }
+ function renderPaid(report){
+  if(report.kind!=='compatibility'||!Array.isArray(report.sections))throw Error('궁합 전용 보고서가 아닙니다.');
+  $('pair-paid-title').textContent=report.title;
+  $('pair-paid-description').textContent=report.subtitle+' · 결제 확인 후 재열람 가능합니다.';
+  const toc=$('pair-paid-toc'),parts=$('pair-paid-chapters');toc.replaceChildren();parts.replaceChildren();
+  report.sections.forEach((chapter,i)=>{
+   const target='pair-chapter-'+(i+1);
+   const link=document.createElement('a');link.href='#'+target;link.textContent=String(i+1).padStart(2,'0')+' · '+chapter.title.replace(/^\S+ 장 · /,'');toc.append(link);
+   const section=document.createElement('section');section.id=target;section.className='pair-paid-chapter';
+   const title=document.createElement('h3');title.textContent=chapter.title;
+   const text=document.createElement('p');text.textContent=chapter.text;
+   section.append(title,text);parts.append(section);
+  });
+  $('pair-paid').hidden=false;$('pair-offer').hidden=true;
+  $('result').classList.add('active');
+  $('pair-paid').scrollIntoView({behavior:'smooth',block:'start'});
+ }
+ async function lookUp(token,key,showPending=true){
+  const response=await fetch('/api/report?token='+encodeURIComponent(token),{cache:'no-store'});
+  let data={};try{data=await response.json()}catch{}
+  if(response.ok){
+   if(data.kind!=='compatibility')throw Error('이 구매내역은 궁합 전용이 아닙니다.');
+   if(key&&data.subjectKey!==key)throw Error('결제한 두 사람과 지금 입력한 두 사람이 다릅니다.');
+   if(!key){key=data.subjectKey;}
+   if(key)write(key,{token,status:'paid',pair:data.pair});
+   selectedPair=data.pair;subjectKey=key;
+   if(selectedPair){
+    for(const [prefix,person] of [['a',selectedPair.a],['b',selectedPair.b]]){
+     $(prefix+'y').value=person.y;$(prefix+'m').value=person.m;$(prefix+'d').value=person.d;
+    }
+   }
+   note('결제 확인이 완료되었습니다. 구매했던 두 사람의 명서를 열었습니다.');
+   renderPaid(data);return true;
+  }
+  if(response.status===402){
+   if(data.error==='취소된 주문입니다.'){if(key)write(key,{status:'cancelled'});note('기존 주문이 취소되었습니다. 다시 구매할 수 있습니다.');}
+   else if(showPending)note('기존 결제 완료 알림을 기다리고 있습니다. 중복 결제하지 마세요.');
+   return false;
+  }
+  throw Error(data.error||'구매 정보 조회에 실패했습니다.');
+ }
+ async function refreshExisting(key){
+  const receipt=rec(key);
+  if(!receipt||receipt.status==='cancelled')return false;
+  try{return await lookUp(receipt.token,key);}catch(e){note('구매내역 조회 실패: '+e.message+' 새 주문 생성은 중단합니다.');return false;}
+ }
+ $('form').addEventListener('submit',async()=>{
+  try{
+   selectedPair=pairFromForm();
+   const next=await fingerprint(selectedPair);
+   subjectKey=next;
+   $('pair-offer').hidden=false;
+   $('pair-paid').hidden=true;
+   note('두 사람의 무료 궁합을 확인했습니다. 심층 인연서는 입력한 두 사람만을 위해 만들어집니다.');
+   await refreshExisting(next);
+  }catch(e){note(e.message);}
+ });
+ const modal=$('pair-checkout-modal'),btn=$('pair-submit');
+ const close=()=>{if(processing)return;modal.hidden=true;document.body.style.overflow='';};
+ $('pair-close').addEventListener('click',close);
+ modal.addEventListener('click',event=>{if(event.target===modal)close();});
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!modal.hidden)close();});
+ $('pair-buy').addEventListener('click',async()=>{
+  if(!selectedPair||!subjectKey){note('먼저 두 사람의 생년월일로 무료 궁합을 생성해 주세요.');return;}
+  const key=subjectKey;
+  const existing=rec(key);
+  if(existing&&existing.status!=='cancelled'){
+   if(await refreshExisting(key))return;
+   if(existing.status==='paid'){note('이미 구매한 궁합의 확인이 필요합니다. 새 주문을 진행하지 않습니다. 판매자에게 문의해 주세요.');return;}
+  }
+  resumeUrl=existing?.status==='pending'?safePaymentLink(existing.url):null;
+  modal.hidden=false;document.body.style.overflow='hidden';btn.disabled=true;btn.textContent='결제 가능 여부 확인 중…';
+  $('pair-phone').hidden=Boolean(resumeUrl);$('pair-phone').required=!resumeUrl;
+  modal.querySelector('label[for="pair-phone"]').hidden=Boolean(resumeUrl);
+  $('pair-checkout-note').textContent=resumeUrl?'기존 주문이 있습니다. 새 결제를 만들지 않고 기존 주소로 이동합니다.':'페이앱 연결 상태를 확인하고 있습니다.';
+  try{
+   if(location.protocol!=='https:')throw Error('HTTPS에서만 결제할 수 있습니다.');
+   const r=await fetch('/api/health',{cache:'no-store'});
+   const health=await r.json();
+   if(!r.ok||!health.paymentReady||!health.storageReady||health.price!==10000)throw Error('결제 시스템이 준비되지 않았습니다.');
+   if(existing?.status==='pending'&&!resumeUrl)throw Error('진행 중인 주문의 결제 주소를 복구할 수 없습니다. 중복 청구 방지를 위해 새 결제를 막았습니다. 판매자에게 문의해 주세요.');
+   btn.textContent=resumeUrl?'기존 결제 계속하기':'10,000원 결제창으로 이동';btn.disabled=false;
+   if(!resumeUrl)$('pair-phone').focus();
+  }catch(e){$('pair-checkout-note').textContent=e.message;btn.textContent='결제 불가 · 확인 필요';btn.disabled=true;}
+ });
+ $('pair-checkout-form').addEventListener('submit',async(event)=>{
+  event.preventDefault();if(btn.disabled||processing)return;
+  if(resumeUrl){location.assign(resumeUrl);return;}
+  const phone=$('pair-phone').value.replace(/\D/g,'');
+  if(!/^01[016789]\d{7,8}$/.test(phone)){$('pair-checkout-note').textContent='한국 휴대전화번호 10~11자리를 입력해 주세요.';return;}
+  const pair=selectedPair,key=subjectKey;
+  processing=true;btn.disabled=true;btn.textContent='결제 페이지 준비 중…';
+  try{
+   const response=await fetch('/api/create-checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'compatibility',pair,subjectKey:key,phone})});
+   const data=await response.json();
+   if(!response.ok)throw Error(data.error||'주문을 생성할 수 없습니다.');
+   const url=safePaymentLink(data.url);
+   if(!url||!/^[a-f0-9]{64}$/.test(data.token||''))throw Error('결제 주소를 확인하지 못했습니다.');
+   write(key,{token:data.token,orderId:data.orderId,url,status:'pending',pair});
+   location.assign(url);
+  }catch(e){$('pair-checkout-note').textContent=e.message;btn.textContent='결제 요청 다시 확인';btn.disabled=false;processing=false;}
+ });
+ $('pair-copy').addEventListener('click',async()=>{
+  const title=$('pair-paid-title').textContent;
+  const content=[title,...[...$('pair-paid-chapters').children].map(x=>x.innerText)].join('\n\n');
+  try{await navigator.clipboard.writeText(content);$('pair-copy').textContent='복사 완료 ✓';}catch{alert('복사 기능을 이용할 수 없습니다.');}
+ });
+ async function restoreReturn(){
+  const params=new URLSearchParams(location.search),token=params.get('access_token');
+  if(!token)return;
+  if(!/^[a-f0-9]{64}$/.test(token)){note('올바르지 않은 구매 확인 주소입니다.');return;}
+  history.replaceState({},'',location.pathname);
+  $('result').classList.add('active');$('pair-offer').hidden=true;
+  const key=Object.entries(receipts()).find(([,item])=>item.token===token)?.[0]||null;
+  note('페이앱의 결제 완료 알림을 확인하고 있습니다. 중복 결제하지 마세요.');
+  for(let attempt=0;attempt<12;attempt++){
+   try{if(await lookUp(token,key,attempt===0))return;}
+   catch(e){note('구매 조회 오류: '+e.message+' · 판매자 010-6396-1303으로 문의해 주세요.');return;}
+   if(attempt<11)await new Promise(resolve=>setTimeout(resolve,2500));
+  }
+  note('아직 완료 통보가 오지 않았습니다. 같은 두 사람으로 다시 조회하거나 판매자에게 문의해 주세요. 새로운 결제는 만들지 마세요.');
+ }
+ void restoreReturn();
+})();
