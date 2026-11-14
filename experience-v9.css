@@ -4,6 +4,11 @@
 #free-life-first .fd-block{border:0;padding:0;margin:0;background:transparent}
 #free-life-first h3{font:700 clamp(24px,4vw,33px)/1.38 Georgia,'Noto Serif KR','Batang',serif;color:#393023;margin:8px 0 13px;word-break:keep-all}
 #free-life-first .fd-helper{color:#675b4c;font-size:13px;line-height:1.9;margin:0 0 18px}
+#free-life-first .fd-verdict{padding:clamp(18px,3.5vw,26px);margin:18px 0 17px;border:1px solid #bd985e;border-radius:13px;background:linear-gradient(145deg,#24343a,#10242c);box-shadow:0 7px 20px #1a27262e;color:#f9e5bc}
+#free-life-first .fd-verdict span{display:block;font-size:11px;letter-spacing:.1em;font-weight:800;color:#dfbb80}
+#free-life-first .fd-verdict h4{font:700 clamp(21px,3.8vw,29px)/1.5 Georgia,'Noto Serif KR','Batang',serif;letter-spacing:-.03em;margin:13px 0 12px;color:#ffe0a3;word-break:keep-all}
+#free-life-first .fd-verdict p{font-size:14px;line-height:1.87;color:#eee0cb;margin:0 0 14px;word-break:keep-all}
+#free-life-first .fd-verdict small{display:block;border-top:1px solid #a18a674d;padding-top:12px;font-size:12px;line-height:1.8;color:#cfc3b0;word-break:keep-all}
 #free-life-first details{border:1px solid #d3b98e;background:#fffaf0;border-radius:12px;padding:0;margin:11px 0;overflow:hidden}
 #free-life-first summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:800;font-size:16px;line-height:1.5;padding:17px 17px;color:#4d3821}
 #free-life-first summary::-webkit-details-marker{display:none}
@@ -11,12 +16,23 @@
 #free-life-first details[open]>summary:after{content:'−'}
 #free-life-first details[open]>summary{border-bottom:1px solid #e1d2ba;background:#fbf3e5}
 #free-life-first details p{font-size:14px;line-height:2.05;color:#4b4338;padding:0 17px;margin:16px 0;word-break:keep-all}
+#free-life-first .fd-scene-evidence{font-size:12px;line-height:1.8;color:#71583b;background:#f3e7d3;border-top:1px solid #dfccab;padding:12px 17px;word-break:keep-all}
+#free-life-first .fd-free-route{margin-top:18px;border:1px solid #cdb48f;background:#f9eedb;border-radius:12px;padding:17px 19px}
+#free-life-first .fd-free-route strong{display:block;font-size:15px;color:#4b3d29;margin-bottom:6px}
+#free-life-first .fd-free-route p{font-size:13px;line-height:1.75;color:#665947;margin:0 0 12px}
+#free-life-first .fd-free-route a{display:inline-flex;min-height:44px;align-items:center;padding:8px 15px;border-radius:8px;background:#25373d;color:#ffe2a9;text-decoration:none;font-size:13px;font-weight:800}
+#free-life-first .fd-free-route a:focus-visible{outline:3px solid #a37838;outline-offset:3px}
 #free-life-first .fd-life-hint{font-size:12px;line-height:1.85;color:#796b57;margin:19px 1px 0}
 .locked-q.locked-cta{width:100%;font:700 13px/1.5 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
 .locked-q.locked-cta:hover,.locked-q.locked-cta:focus-visible{background:#fff0cf;border-color:#ac823f}
 .locked-q.locked-cta .lock-tag{font-weight:700}
 .story-reader p,.report-part p,.fd-paragraph{overflow-wrap:anywhere}
 .results.on>.spoiler-panel{margin-top:22px}
+.results.on>#technical-preview{order:4}
+.results.on>#advanced-free{order:5}
+.results.on>.spoiler-panel{order:6}
+.results.on>.feature-links{order:7}
+.results.on>#free-deep-report{order:8}
 .results.on>#free-deep-report{margin-top:24px}
 .results.on>#technical-preview,.results.on>#advanced-free{margin-top:20px}
 .results.on>.insight{margin-top:20px}
@@ -34,6 +50,11 @@
  #free-life-first{padding:20px 14px;margin-top:18px}
  #free-life-first summary{font-size:14px;padding:14px 13px}
  #free-life-first details p{font-size:13px;padding:0 13px;line-height:2}
+ #free-life-first .fd-verdict{padding:19px 15px}
+ #free-life-first .fd-verdict h4{font-size:22px}
+ #free-life-first .fd-verdict p{font-size:14px}
+ #free-life-first .fd-scene-evidence{padding:12px 13px}
+ #free-life-first .fd-free-route{padding:16px 14px}
  .locked-q.locked-cta{font-size:12px;gap:7px;padding:13px 9px}
  .locked-q.locked-cta .lock-tag{font-size:10px}
 }
