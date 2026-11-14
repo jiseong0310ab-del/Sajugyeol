@@ -286,7 +286,7 @@ const PERSONALITY = [
  {symbol:'큰 강과 바다',core:'여러 길을 이어 흐르는 물의 이미지입니다. 다양한 주제를 연결해 새로운 가능성을 탐색하는 사고를 떠올리게 합니다.',risk:'선택지가 많을수록 오늘 해야 하는 한 가지가 흐려질 수 있습니다. 탐색의 종료 시간을 정해 두세요.',relation:'서로 다른 관점을 이해하려는 태도가 자산이 될 수 있습니다. 다만 감정이 필요한 대화에서 논리만 앞세우지 않도록 해 보세요.',work:'기술, 기획, 리서치, 콘텐츠, 여러 영역을 잇는 프로젝트에서 강점을 활용할 수 있습니다.',money:'기회가 보일 때마다 자금을 움직이는 습관보다 사전에 정한 기준과 지출 상한이 도움이 됩니다.'},
  {symbol:'비와 이슬',core:'조용히 스며드는 물의 이미지입니다. 보이지 않는 변화에 민감하게 반응하고, 생각을 깊게 다듬는 힘을 상징합니다.',risk:'가능성을 오래 검토하는 동안 실행의 순간이 지나갈 수 있습니다. 작고 되돌릴 수 있는 행동부터 시작해 보세요.',relation:'말하지 않은 마음까지 이해하려 하기보다 직접 확인하는 질문이 관계를 선명하게 합니다.',work:'관찰, 기록, 글쓰기, 문제 진단, 세심한 사용자 경험 설계에서 자신의 능력을 시험해 볼 수 있습니다.',money:'불안할 때 정보를 지나치게 탐색하는 습관을 줄이고, 확인할 숫자와 시점을 미리 정해 두세요.'}
 ];
-function json(payload,status=200){return new Response(JSON.stringify(payload),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});}
+function json(payload,status=200){return new Response(JSON.stringify(payload),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY'}});}
 function validPillar(p){return p && typeof p==='object' && Number.isInteger(p.s)&&p.s>=0&&p.s<=9&&Number.isInteger(p.b)&&p.b>=0&&p.b<=11;}
 function cleanPillars(v){if(!v||!validPillar(v.year)||!validPillar(v.month)||!validPillar(v.day)||!(v.hour==null||validPillar(v.hour)))return null;return {year:{s:v.year.s,b:v.year.b},month:{s:v.month.s,b:v.month.b},day:{s:v.day.s,b:v.day.b},hour:v.hour?{s:v.hour.s,b:v.hour.b}:null};}
 function cleanBirth(v){
@@ -1043,12 +1043,11 @@ ${secG}의 관점에서 ${two.trial}. 동시에 ${focusTwo}. 2주차와 방법�
 
 // PayApp + Cloudflare Pages Advanced mode + D1.
 // ENABLE_PAYMENTS and LEGAL_READY are controlled server-side, never by the browser.
-function plain(str,status=200){return new Response(str,{status,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}})}
+function plain(str,status=200){return new Response(str,{status,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY'}})}
 function isReady(env){return Boolean(env.DB&&env.PAYAPP_USERID&&env.PAYAPP_LINKKEY&&env.PAYAPP_LINKVAL&&env.PAYAPP_REQUEST_KEY&&env.ENABLE_PAYMENTS==='true'&&env.LEGAL_READY==='true');}
 function equalSecret(a,b){if(typeof a!=='string'||typeof b!=='string'||a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0;}
 async function sha256(s){const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(bytes)].map(b=>b.toString(16).padStart(2,'0')).join('');}
 function timestampSeoul(iso){if(!/^\d{14}$/.test(iso))return null;const y=+iso.slice(0,4),m=+iso.slice(4,6),d=+iso.slice(6,8),h=+iso.slice(8,10),mi=+iso.slice(10,12),se=+iso.slice(12,14);const t=Date.UTC(y,m-1,d,h-9,mi,se);const check=new Date(t+9*3600000);if(check.getUTCFullYear()!==y||check.getUTCMonth()+1!==m||check.getUTCDate()!==d||check.getUTCHours()!==h||check.getUTCMinutes()!==mi)return null;return t;}
-const CHECK_HEADERS={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'};
 function deny(message,status=400){return json({error:message},status)}
 const ALLOWED_PAYAPP_HOSTS=new Set(['payapp.kr','www.payapp.kr','m.payapp.kr']);
 export default {

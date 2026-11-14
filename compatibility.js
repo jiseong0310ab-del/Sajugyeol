@@ -84,7 +84,7 @@
    renderPaid(data);return true;
   }
   if(response.status===402){
-   if(data.error==='취소된 주문입니다.'){if(key)write(key,{status:'cancelled'});note('기존 주문이 취소되었습니다. 다시 구매할 수 있습니다.');}
+   if(data.error==='취소된 주문입니다.'){if(key)write(key,{status:'cancelled'});note('기존 주문이 취소되었습니다. 다시 구매할 수 있습니다.');return null;}
    else if(showPending)note('기존 결제 완료 알림을 기다리고 있습니다. 중복 결제하지 마세요.');
    return false;
   }
@@ -172,16 +172,37 @@
   const content=[title,...[...$('pair-paid-chapters').children].map(x=>x.innerText)].join('\n\n');
   try{await navigator.clipboard.writeText(content);$('pair-copy').textContent='복사 완료 ✓';}catch{alert('복사 기능을 이용할 수 없습니다.');}
  });
- async function restoreReturn(){
-  const params=new URLSearchParams(location.search),token=params.get('access_token');
-  if(!token)return;
-  if(!/^[a-f0-9]{64}$/.test(token)){note('올바르지 않은 구매 확인 주소입니다.');return;}
+ const RETURN_TOKEN_KEY='sajugyeol_pair_return_token_v1';
+ function clearPaymentReturn(){
+  try{sessionStorage.removeItem(RETURN_TOKEN_KEY);}catch{}
   history.replaceState({},'',location.pathname);
+ }
+ async function restoreReturn(){
+  const params=new URLSearchParams(location.search);
+  let token=params.get('access_token');
+  const returnMarker=params.get('purchase_check')==='1';
+  if(token){
+   if(!/^[a-f0-9]{64}$/.test(token)){clearPaymentReturn();note('올바르지 않은 구매 확인 주소입니다.');return;}
+   try{sessionStorage.setItem(RETURN_TOKEN_KEY,JSON.stringify({token,createdAt:Date.now()}));}catch{}
+   history.replaceState({},'',location.pathname+'?purchase_check=1');
+  }else if(returnMarker){
+   try{
+    const pending=JSON.parse(sessionStorage.getItem(RETURN_TOKEN_KEY)||'null');
+    if(pending&&Date.now()-pending.createdAt<30*60*1000&&/^[a-f0-9]{64}$/.test(pending.token||''))token=pending.token;
+   }catch{}
+  }
+  if(!token){
+   if(returnMarker){clearPaymentReturn();note('이 탭의 구매 확인 정보가 만료되었습니다. 같은 두 사람으로 다시 조회하거나 판매자에게 문의해 주세요.');}
+   return;
+  }
   $('result').classList.add('active');$('pair-offer').hidden=true;
   const key=Object.entries(receipts()).find(([,item])=>item.token===token)?.[0]||null;
   note('페이앱의 결제 완료 알림을 확인하고 있습니다. 중복 결제하지 마세요.');
   for(let attempt=0;attempt<12;attempt++){
-   try{if(await lookUp(token,key,attempt===0))return;}
+   try{
+    const result=await lookUp(token,key,attempt===0);
+    if(result===true||result===null){clearPaymentReturn();return;}
+   }
    catch(e){note('구매 조회 오류: '+e.message+' · 판매자 010-6396-1303으로 문의해 주세요.');return;}
    if(attempt<11)await new Promise(resolve=>setTimeout(resolve,2500));
   }
