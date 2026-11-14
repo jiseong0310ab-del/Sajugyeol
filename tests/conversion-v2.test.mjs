@@ -12,10 +12,10 @@ test('sample is explicitly fictional but matches the actual premium report engin
  assert.equal(paid.sections.length,17);
  assert.match(html,/가상 원국 경진년 · 병자월 · 무술일/);
  assert.match(html,/당신의 구매 결과가 아닙니다/);
- assert.ok(paid.sections[4].text.includes('월간의 편인과 일지 정기의 비견은 서로 다릅니다.'));
+ assert.ok(paid.sections[4].text.includes('월간 병의 편인과 일지 술 정기 무의 비견을 비교합니다.'));
  assert.match(paid.sections[4].text,/일간 무\(戊\)와 월지 자\(子\)를/);
  assert.match(paid.sections[4].text,/일간 무\(戊\)는 산의 상징/);
- assert.ok(html.includes('월간의 편인과 일지 정기의 비견은 서로 다릅니다.'));
+ assert.ok(html.includes('월간 병의 편인과 일지 술 정기 무의 비견을 비교합니다.'));
  assert.ok(paid.sections[11].text.includes('4월 · 갑진(甲辰) · 월간 편관 / 지지 정기 비견'));
  assert.ok(html.includes('4월 · 갑진(甲辰) · 월간 편관 / 지지 정기 비견'));
  assert.match(html,/id="premium-example"/);
