@@ -69,7 +69,7 @@ function render(p,profile,birthYear){
  const bset=new Set(known.map(([,q])=>q.b));
  for(const [branches,name] of TRI)if(branches.every(b=>bset.has(b)))mark.push('삼합 · '+branches.map(b=>B[b]).join('·')+' '+name);
  for(const [branches,name] of DIR)if(branches.every(b=>bset.has(b)))mark.push('방합 · '+branches.map(b=>B[b]).join('·')+' '+name);
- const intro='<div class="fd-eyebrow">원국 감정 · 무료 상세 해석</div><h2>네 기둥의 겉과 속을 읽다</h2><p class="fd-intro">숫자와 표를 많이 보여 주는 것보다, 어떤 글자를 근거로 읽는지 이해하기 쉽게 정리했습니다. 먼저 핵심 요약을 확인하고, 궁금한 항목을 선택해 아래의 실제 명식표와 비교해 보세요.</p><nav class="fd-nav"><a href="#fd-4">명식 전체</a><a href="#fd-5">오행·음양</a><a href="#fd-6">십성</a><a href="#fd-7">합·충</a><a href="#fd-8">대운·세운</a><a href="#fd-9">실생활</a></nav>';
+ const intro='<div class="fd-eyebrow">원국 감정 · 무료 상세 해석</div><h2>네 기둥의 겉과 속을 읽다</h2><p class="fd-intro">먼저 계산한 명식의 핵심 세 가지를 읽고, 그 이유가 궁금할 때 상세 근거를 펼쳐 보세요. 결제 없이 명식·오행·십성·합충·대운·세운을 확인할 수 있습니다.</p>';
  const overview='<section class="fd-overview" aria-label="이번 사주의 핵심 요약">'
   +'<div class="fd-overview-kicker">THE READING AT A GLANCE</div><h3>먼저 읽는 세 가지 단서</h3>'
   +'<div class="fd-overview-grid">'
@@ -177,7 +177,19 @@ function render(p,profile,birthYear){
     '<div class="fd-free-route"><strong>이 풀이가 어디서 나왔는지 더 보고 싶다면</strong><p>네 기둥·지장간·오행·합충·대운과 3년 세운표까지 아래에서 모두 무료로 대조할 수 있습니다.</p><a href="#free-deep-report">무료 원국 근거 전체 보기 ↘</a></div>'+
     '<p class="fd-life-hint">여기까지는 무료입니다. 아래 네 통의 밀서는 같은 글자의 해석을 반복하지 않고, 계산된 원국에서 출발하는 별도의 장면과 그 뒤의 이야기를 펼칩니다.</p>');
   lifeRoot.innerHTML=life;
-  root.innerHTML=intro+overview+four+balance+godsPart+relations+years+'<p class="fd-bottom">※ 한국 표준시 기록을 기준으로 계산하며, 지역별 태양시·자시 처리·월령·지장간·대운법 등은 유파에 따라 차이가 있을 수 있습니다. 전통 사주해석은 미래의 사건·재물·건강을 보장하지 않습니다.</p>';
+  const evidenceNav='<nav class="fd-nav" aria-label="무료 상세 근거 목차"><a href="#fd-4">네 기둥</a><a href="#fd-5">오행·음양</a><a href="#fd-6">십성</a><a href="#fd-7">합·충</a><a href="#fd-8">대운·세운</a></nav>';
+  const sourceNote='<p class="fd-bottom">※ 한국 표준시 기록을 기준으로 계산하며, 지역별 태양시·자시 처리·월령·지장간·대운법 등은 유파에 따라 차이가 있을 수 있습니다. 전통 사주해석은 미래의 사건·재물·건강을 보장하지 않습니다.</p>';
+  root.innerHTML=intro+overview+
+   '<details class="fd-free-evidence" id="fd-free-evidence"><summary><span><strong>명식의 계산 근거 전체 보기</strong><small>네 기둥 · 오행 · 십성 · 합충 · 대운 · 세운까지 무료</small></span><span class="fd-evidence-icon" aria-hidden="true">＋</span></summary><div class="fd-evidence-body">'+evidenceNav+four+balance+godsPart+relations+years+sourceNote+'</div></details>';
 }
+if(typeof root.addEventListener==='function')root.addEventListener('click',evt=>{
+ const link=evt.target.closest('a[href^="#fd-"]');
+ if(!link)return;
+ const target=document.getElementById(link.getAttribute('href').slice(1));
+ if(target&&root.contains(target)){
+  const details=document.getElementById('fd-free-evidence');
+  if(details)details.open=true;
+ }
+});
 window.addEventListener('saju:calculated',evt=>{try{render(evt.detail.pillars,evt.detail.profile,evt.detail.birthYear)}catch(err){console.error('free report',err);root.textContent='무료 상세 풀이를 표시하는 중 오류가 발생했습니다. 다시 계산해 주세요.';}});
 })();
