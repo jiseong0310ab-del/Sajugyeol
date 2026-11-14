@@ -82,3 +82,9 @@ test('the landing page promises the actual free scope before asking for payment'
  assert.match(html,/무료와 유료 감정 범위 비교/);
  assert.match(html,/10,000원/);
 });
+
+test('free elemental introduction chooses Korean particles from the visible day stem',()=>{
+ const html=readFileSync(resolve(root,'index.html'),'utf8');
+ assert.match(html,/\['무','기','계'\]\.includes\(STEMS\[s\]\)\?'는':'은'/);
+ assert.doesNotMatch(html,/\$\{STEMS\[s\]\}\(\$\{STEM_H\[s\]\}\)은 사주에서/);
+});
