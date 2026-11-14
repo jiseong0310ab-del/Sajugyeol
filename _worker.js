@@ -195,7 +195,19 @@ function buildSajuStories(p){
   };
   const monthGod=getGod(p.day.s,p.month.s);
   const dayRoot=hiddenRoots[p.day.b],dayRootGod=getGod(p.day.s,dayRoot);
-  const doubleFace='월지 '+monthName+'의 바깥 얼굴은 '+publicFace[p.month.b]+' 그러나 가까운 자리인 일지 '+dayBranch+'에서는 '+privateFace[p.day.b]+' 바깥에서 보이는 태도와 속에서 남겨 두는 말이 다른 대목입니다.';
+  const choiceCost={
+    비견:'마지막 결정을 직접 내리고 싶다는 마음 때문에 도움을 청할 시점을 지나친다면, 그 선택은 독립이었을까요, 고립이었을까요?',
+    겁재:'같은 일을 나눈 뒤에도 마음속 장부를 덮지 못한다면, 그 선택을 지킨 것인지 비교를 붙든 것인지 돌아볼 차례입니다.',
+    식신:'익숙한 하루를 지키느라 새 제안을 미뤘다면, 편안함을 얻은 대신 무엇을 시도하지 않았는지 묻게 됩니다.',
+    상관:'옳다고 생각한 말을 끝내 꺼낸 뒤 관계가 멀어졌다면, 내용만큼 말할 때와 방식도 선택의 일부였을까요?',
+    편재:'새로운 가능성을 택하며 기존의 약속을 뒤로 미뤘다면, 얻을 기회뿐 아니라 놓아둔 자리도 함께 보아야 합니다.',
+    정재:'손해 보지 않는 길을 골랐는데도 자꾸 아쉬움이 남는다면, 숫자에는 담기지 않은 가치가 있었는지 돌아봅니다.',
+    편관:'긴급한 부탁을 먼저 받아들이고 정작 내 계획을 미뤘다면, 책임의 경계를 누가 정했는지 물을 차례입니다.',
+    정관:'약속을 끝까지 지켜 내고도 마음이 무거웠다면, 처음 동의한 조건을 바꿀 권리까지 포기한 것은 아닌지 살펴봅니다.',
+    편인:'가능성을 충분히 헤아리느라 한 발도 떼지 못했다면, 신중함과 망설임을 가르는 마지막 근거는 무엇일까요?',
+    정인:'다른 사람을 이해하는 일에 많은 시간을 쓴 뒤 내 선택이 사라졌다면, 배려와 자기 유예를 다시 구별해야 합니다.'
+  };
+  const choiceQuestion='일지 '+dayBranch+'의 정기에 놓인 '+dayRootGod+'을 한 가지 선택의 갈림길로 읽으면 이런 질문이 남습니다. '+choiceCost[dayRootGod];
   const workFocus='그대의 월간 '+stems[p.month.s]+particle(stems[p.month.s],'은','는')+' 일간 기준 '+monthGod+'입니다. '+workGodFace[monthGod];
   const heartFocus='일지 '+dayBranch+'의 본기 '+stems[dayRoot]+particle(stems[dayRoot],'은','는')+' '+dayRootGod+'입니다. '+heartGodFace[dayRootGod];
   const hourFocus=p.hour?'시주 '+stems[p.hour.s]+branches[p.hour.b]+'가 '+getGod(p.day.s,p.hour.s)+'으로 나타나므로 시간의 뒤편에서 반복되는 선택에도 별도 상징이 놓입니다.':'태어난 시간이 없으므로 시주를 억지로 채워 읽지 않았습니다.';
@@ -238,9 +250,9 @@ function buildSajuStories(p){
   const bond=main.bond,wealth=main.money;
   return [
     {
-      key:'shadow',order:'密書一',title:'남들이 보지 못한 당신의 두 번째 얼굴',
-      lead:`${shadow[0]}\n\n${doubleFace}\n\n${shadow[1]}\n\n${secondSigns[support]}`,
-      continuation:`${shadow[2]}\n\n${relationReading[relation]}\n\n${shadow[3]}\n\n${hourFocus}\n\n${evidence}`
+      key:'shadow',order:'密書一',title:'끝내 놓지 못한 선택의 대가',
+      lead:`${shadow[0]}\n\n${choiceQuestion}\n\n${shadow[1]}\n\n${secondSigns[support]}`,
+      continuation:`${shadow[2]}\n\n놓지 못한 선택을 다시 떠올릴 때는 그 선택으로 지킨 것 한 가지와 포기한 것 한 가지를 따로 적어 보십시오. 누가 옳았는지보다 내가 치른 대가를 분명히 보는 장면입니다.\n\n${shadow[3]}\n\n${hourFocus}\n\n${evidence} 일지 정기 ${dayRootGod}을 선택의 갈림길에 대입한 문학적 각색이며, 실제 과거를 알아낸 것은 아닙니다.`
     },
     {
       key:'loop',order:'密書二',title:'재물 앞에서 드러나는 진짜 선택',
@@ -803,7 +815,7 @@ ${guide.action}
  // publishes the raw tables, so paid pages must deliver a new synthesis.
  const rootGod=(b)=>god(HIDDEN_STEMS[b].slice(-1)[0]);
  const outsideGod=god(p.month.s),insideGod=rootGod(p.day.b),yearGod=god(p.year.s);
- const roleDifference=`월간 ${STEMS[p.month.s]}의 ${outsideGod}${hangulParticle(outsideGod,'과','와')} 일지 ${ZHI[p.day.b]} 정기 ${STEMS[HIDDEN_STEMS[p.day.b].slice(-1)[0]]}의 ${insideGod}을 비교합니다. ${outsideGod===insideGod?'두 자리 모두 같은 십성으로 분류되지만 바깥에서 설명할 선택과 가까운 사람에게 확인할 선택은 별개입니다.':'두 자리가 다른 십성으로 분류되므로 바깥 역할의 판단 기준을 가까운 관계의 기대에 그대로 적용하고 있지 않은지 살펴볼 수 있습니다.'}`;
+ const roleDifference=`같은 결정을 사람들 앞에서 설명한 뒤, 가까운 사람에게 다시 들려주는 하루를 떠올려 보세요. 월간 ${STEMS[p.month.s]}의 ${outsideGod}${hangulParticle(outsideGod,'과','와')} 일지 ${ZHI[p.day.b]} 정기 ${STEMS[HIDDEN_STEMS[p.day.b].slice(-1)[0]]}의 ${insideGod}은 ${outsideGod===insideGod?'같은 십성입니다. 그래도 두 사람에게 필요한 설명까지 같다는 뜻은 아닙니다.':'서로 다른 십성입니다. 그래서 밖에서 설득력 있었던 이유가 가까운 사람에게도 충분한 설명이었는지 따로 물을 필요가 있습니다.'}`;
  const relationOf=(a,b)=>exactPair(a,b,BRANCH_CLASH)?'육충':exactPair(a,b,BRANCH_HARMONY)?'육합':a===b?'동일한 지지':'대표 육합·충 없음';
  const relationDayMonth=relationOf(p.month.b,p.day.b),relationYearDay=relationOf(p.year.b,p.day.b);
  const deepMoney=exposed.filter(x=>TEN_GOD_GROUPS[x.g]==='재성').map(x=>x.nm+' '+STEMS[x.p.s]).join(' · ');
@@ -833,7 +845,7 @@ ${guide.action}
  };
  const FOCUS_OPENERS={general:'지금 미루고 있는 선택에서',family:'가족과 생활 약속을 정할 때',money:'돈과 시간을 투입하기 전에',career:'일에서 새로운 역할을 맡기 전에',relationships:'가까운 사람과 의견이 어긋날 때',later:'앞으로 오래 지킬 생활을 고를 때'};
  const focusQuestion=`${FOCUS_OPENERS[profile.concern]||FOCUS_OPENERS.general}, 월간 ${STEMS[p.month.s]}(${outsideGod})의 ‘${PUBLIC_SCENES[outsideGod]}’와 일지 ${ZHI[p.day.b]}(${insideGod})의 ‘${PRIVATE_SCENES[insideGod]}’ 중 무엇부터 실제 경험으로 확인할 수 있을까요?`;
- const roleChoice=`바깥의 월간 ${outsideGod}에서는 ‘${PUBLIC_SCENES[outsideGod]}’를, 가까운 일지 정기 ${insideGod}에서는 ‘${PRIVATE_SCENES[insideGod]}’를 각각 물어보세요. 같은 상황이라도 답을 확인해야 할 상대가 다릅니다.`;
+ const roleChoice=`일을 설명해야 하는 자리에서는 ‘${PUBLIC_SCENES[outsideGod]}’를 스스로 묻습니다. 하지만 가까운 이와 약속을 정할 때는 ‘${PRIVATE_SCENES[insideGod]}’가 먼저일 수 있습니다. 같은 선택을 다시 설명하더라도 상대에게 확인할 한 문장이 달라집니다.`;
  const sourceContrast=groups[mainG]===groups[secG]
   ?'두 계열의 단순 집계가 동수이므로 한 가지가 절대적으로 우세하다고 단정하지 않겠습니다.'
   :'두 계열의 단순 출현 차이는 '+(groups[mainG]-groups[secG])+'자리입니다. 이 숫자는 중요도를 확정하는 강약 판정이 아니라 어느 관점을 먼저 점검할지 정하는 순서표입니다.';

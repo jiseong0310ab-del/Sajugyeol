@@ -175,7 +175,7 @@ function render(p,profile,birthYear){
        '상대의 실제 마음을 예언하는 문장은 아닙니다. 다만 그대가 가까운 사이에서 무엇을 당연하게 여겼는지 다시 보게 하는 전통적 표식입니다.'
     ])+'<div class="fd-scene-evidence">일지 '+B[p.day.b]+' · 월지 '+B[p.month.b]+' · 주요 십성 '+first.name+' / '+second.name+'</div></details>'+
     '<div class="fd-free-route"><strong>이 풀이가 어디서 나왔는지 더 보고 싶다면</strong><p>네 기둥·지장간·오행·합충·대운과 3년 세운표까지 아래에서 모두 무료로 대조할 수 있습니다.</p><a href="#free-deep-report">무료 원국 근거 전체 보기 ↘</a></div>'+
-    '<p class="fd-life-hint">여기까지는 무료입니다. 아래 네 통의 밀서는 같은 글자의 해석을 반복하지 않고, 계산된 원국에서 출발하는 별도의 장면과 그 뒤의 이야기를 펼칩니다.</p>');
+    '<p class="fd-life-hint">여기까지 읽은 네 장면은 모두 무료입니다. 아래에서 출생정보의 계산 근거도 끝까지 확인할 수 있습니다. 그 뒤에는 선택의 대가·재물·2027년·인연을 각기 다른 질문으로 펼치는 네 통의 이야기가 기다립니다. 첫 문단을 보고 계속 읽을지 결정하세요.</p>');
   lifeRoot.innerHTML=life;
   const evidenceNav='<nav class="fd-nav" aria-label="무료 상세 근거 목차"><a href="#fd-4">네 기둥</a><a href="#fd-5">오행·음양</a><a href="#fd-6">십성</a><a href="#fd-7">합·충</a><a href="#fd-8">대운·세운</a></nav>';
   const sourceNote='<p class="fd-bottom">※ 한국 표준시 기록을 기준으로 계산하며, 지역별 태양시·자시 처리·월령·지장간·대운법 등은 유파에 따라 차이가 있을 수 있습니다. 전통 사주해석은 미래의 사건·재물·건강을 보장하지 않습니다.</p>';
