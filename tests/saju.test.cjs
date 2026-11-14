@@ -10,7 +10,7 @@ let count=0;for(let s=0;s<10;s++)for(let b=0;b<12;b++){
 const p={year:{s,b},month:{s:(s+3)%10,b:(b+3)%12},day:{s,b},hour:{s:(s+6)%10,b:(b+5)%12}};
 for(const concern of ['general','family','money','career','relationships','later']){
 const r=o.report(p,{sex:'male',year:1970+s,startYears:5.4,concern});
-assert.equal(r.sections.length,17);assert(r.sections.some(x=>x.title.includes('特別章')));
+assert.equal(r.sections.length,17);assert(r.sections.some(x=>x.title.includes('집중 감정')));
 assert(r.sections.some(x=>x.title.includes('12운성')));count++;
 }}
 const absence=o.report({year:{s:0,b:8},month:{s:3,b:3},day:{s:4,b:0},hour:null},{sex:'unspecified'});

@@ -810,14 +810,40 @@ ${guide.action}
  const deepMoney=exposed.filter(x=>TEN_GOD_GROUPS[x.g]==='재성').map(x=>x.nm+' '+STEMS[x.p.s]).join(' · ');
  const buriedMoney=roots.flatMap(x=>x.hidden.map(s=>({nm:x.nm,stem:s,g:god(s)}))).filter(x=>TEN_GOD_GROUPS[x.g]==='재성');
  const hiddenOnly=roots.flatMap(x=>x.hidden.map(s=>god(s))).filter(g=>!exposed.some(x=>x.g===g));
+ const ROLE_SCENES={
+  비견:'최종 결정권을 어디까지 직접 쥐고 있을지',겁재:'공동의 일에서 책임과 몫이 공평한지',
+  식신:'작은 일을 꾸준히 끝내는 생활 리듬이 있는지',상관:'틀렸다고 느낀 것을 언제 어떤 말로 고칠지',
+  편재:'예상 밖의 기회에 시간을 얼마나 내줄지',정재:'약속한 예산과 일정을 얼마나 지킬지',
+  편관:'갑자기 맡은 책임을 어디까지 받아들일지',정관:'서로 합의한 규칙을 언제 다시 점검할지',
+  편인:'적은 단서로 만든 가정을 실제로 확인했는지',정인:'기존의 안전한 방법을 누구와 나눌지'
+ };
+ const roleScene=(name)=>ROLE_SCENES[name]||'서로 다른 기준의 우선순위를 어떻게 둘지';
+ const roleChoice=`월간의 ${outsideGod}에서는 ‘${roleScene(outsideGod)}’가 질문이고, 일지 정기의 ${insideGod}에서는 ‘${roleScene(insideGod)}’가 다른 질문입니다.`;
  const sourceContrast=groups[mainG]===groups[secG]
   ?'두 계열의 단순 집계가 동수이므로 한 가지가 절대적으로 우세하다고 단정하지 않겠습니다.'
   :'두 계열의 단순 출현 차이는 '+(groups[mainG]-groups[secG])+'자리입니다. 이 숫자는 중요도를 확정하는 강약 판정이 아니라 어느 관점을 먼저 점검할지 정하는 순서표입니다.';
+ const monthScenes=[
+  ['지난해에 남겨둔 미완료', '미룬 약속을 정리할 때 누구의 기준부터 확인할까?'],
+  ['새 역할을 시작하기 전의 합의', '새로 맡을 일과 맡지 않을 일의 경계를 적었는가?'],
+  ['관계에서 기대를 확인하는 대화', '상대가 실제로 요청한 도움과 내가 추측한 도움이 같은가?'],
+  ['봄에 늘어나는 일의 우선순위', '동시에 들어온 요구 중 무엇을 먼저 거절할 수 있을까?'],
+  ['돈과 시간의 교환', '새 제안에 필요한 고정비와 시간을 먼저 계산했는가?'],
+  ['진행 중인 일의 중간 점검', '처음의 기대와 지금 확인된 사실은 얼마나 다른가?'],
+  ['가까운 사람과의 생활 약속', '일을 위해 만든 규칙을 사생활에도 그대로 적용하고 있나?'],
+  ['쉬는 시간과 생산성의 구분', '아무것도 증명하지 않는 시간을 충분히 남겨두었는가?'],
+  ['바깥 평가와 나의 판단', '누군가의 피드백 중 확인 가능한 사실은 어느 부분인가?'],
+  ['계약·약속의 문장', '말로만 합의한 조건 중 글로 남겨야 할 것이 있는가?'],
+  ['올해의 선택을 되짚는 기록', '유지할 습관과 중단할 습관을 무엇으로 구분할까?'],
+  ['새해로 넘길 한 가지 기준', '계속 가져갈 약속 하나의 종료 조건은 정해져 있는가?']
+ ];
+ const monthLinkReading=(where,link)=>link==='육충'?`${where}에서는 기존 방식과 다른 속도를 조율할 필요를 점검해 보세요.`:link==='육합'?`${where}에서는 함께할 조건을 명확히 하는 질문이 생깁니다.`:link==='동일한 지지'?`${where}에서는 익숙한 방식을 반복하기 전에 그 방식이 지금도 적절한지 확인합니다.`:`${where}에서는 대표적인 육합·충이 없으므로 지지 하나만으로 유리함을 판단하지 않습니다.`;
  const year27months=Array.from({length:12},(_,i)=>{
   const stem=[7,8,9,0,1,2,3,4,5,6,7,8][i],branch=[1,2,3,4,5,6,7,8,9,10,11,0][i];
   const q={s:stem,b:branch},mg=god(stem),rg=rootGod(branch),phase=fortuneStage(me,branch);
   const dayLink=relationOf(branch,p.day.b),socialLink=relationOf(branch,p.month.b);
-  return `${i+1}월 · ${namePillar(q)} · 월간 ${mg} / 지지 정기 ${rg}\n일지 ${ZHI[p.day.b]}와 ${dayLink}, 월지 ${ZHI[p.month.b]}와 ${socialLink}. 12운성 ${phase}(${FORTUNE_MEANINGS[phase]}). 두 표식이 서로 다르면 일과 가까운 관계에 동일한 결정을 적용하지 않는 편이 좋습니다.`;
+  const [scene,question]=monthScenes[i];
+  const contrast=dayLink!==socialLink?'두 자리에 붙은 표식이 서로 다르므로 일과 가까운 생활의 결정을 분리해 읽으세요.':'같은 분류가 나타나더라도 두 자리가 실제로 같은 일을 뜻하는 것은 아닙니다.';
+  return `${i+1}월 · ${namePillar(q)} · 월간 ${mg} / 지지 정기 ${rg}\n[월의 읽을거리] ${scene}. 월간 ${mg}의 전통 분류: ${TEN_GOD_NOTE[mg]}. 이를 실제로 겪을 수 있는 질문으로 읽습니다.\n[원국과의 교차] 일지 ${ZHI[p.day.b]}${hangulParticle(ZHI[p.day.b],'과','와')} ${dayLink}, 월지 ${ZHI[p.month.b]}${hangulParticle(ZHI[p.month.b],'과','와')} ${socialLink}. 12운성 ${phase}(${FORTUNE_MEANINGS[phase]}). ${monthLinkReading('가까운 생활',dayLink)} ${monthLinkReading('사회적 역할',socialLink)}\n[이번 달의 질문] ${question} ${contrast}`;
  }).join('\n\n');
  const personalConcern={
   general:`월간의 ${outsideGod}과 일지의 ${insideGod}을 별개로 놓고, 지금 미루는 선택의 주체가 나인지 타인의 기대인지 가려 보십시오. ${roleDifference}`,
@@ -828,7 +854,7 @@ ${guide.action}
   later:`월지의 ${monthStage}와 일지의 ${dayStage}를 함께 읽습니다. ${monthStage}의 ${FORTUNE_MEANINGS[monthStage]}과 ${dayStage}의 ${FORTUNE_MEANINGS[dayStage]} 중 어느 쪽이 지금의 일상에 더 부족한지 관찰해 보십시오. 나이와 건강을 이 글자로 예단하지 않습니다.`
  };
  const premiumSpecificity=[
-  `[두 자리가 같은 날 다른 이야기를 쓰는 까닭]\n${roleDifference}\n\n월지 ${ZHI[p.month.b]}와 일지 ${ZHI[p.day.b]} 사이에는 ${relationDayMonth}이라는 분류가 있습니다. 사회적 위치가 바뀌었을 때도 가깝게 지내는 방식이 그대로 남는지, 두 상황에서 실제 행동이 어떻게 달랐는지 사례를 하나씩 떠올려 보십시오.`,
+  `[두 자리가 같은 날 다른 이야기를 쓰는 까닭]\n${roleDifference}\n\n[같은 날의 두 선택]\n어떤 결정을 사람들 앞에서 설명해야 하는 장면과, 집으로 돌아와 같은 결정을 가까운 사람에게 설명해야 하는 장면을 나누어 보십시오. ${roleChoice} 전자는 역할을 설명할 문장, 후자는 상대에게 확인할 질문으로 쓰는 것이 차이를 살리는 방법입니다.\n\n월지 ${ZHI[p.month.b]}와 일지 ${ZHI[p.day.b]} 사이에는 ${relationDayMonth}이라는 분류가 있습니다. 바깥의 역할이 바뀌어도 가까운 관계의 방식까지 자동으로 바뀌지는 않는다는 점을 실제 경험에 비추어 검토하십시오.`,
   `[겉에 드러난 힘과 속에 남은 힘의 순서]\n겉천간에서 확인되는 월간 ${outsideGod}, 연간 ${yearGod}, 일지 정기의 ${insideGod}은 각각 다른 자리에서 읽힙니다. ${sourceContrast}\n\n${mainG}의 질문은 “${one.force}”, ${secG}의 질문은 “${two.force}”입니다. 이 둘을 같은 문장으로 합치지 말고, 언제 첫 번째 기준을 먼저 쓰고 언제 두 번째 기준을 앞세울지를 실제 상황별로 기록해 보십시오.`,
   `[표면의 말과 숨은 선택의 차이]\n원국 겉천간에서 직접 보이지 않는 십성 중 지장간에만 나타나는 이름은 ${[...new Set(hiddenOnly)].join('·')||'확인된 차이 없음'}입니다. 월지 ${ZHI[p.month.b]} 안의 정기 ${STEMS[roots[1].root]}(${rootGod(p.month.b)})와 일지 ${ZHI[p.day.b]} 안의 정기 ${STEMS[roots[2].root]}(${insideGod})를 비교하면 같은 마음이 사회에서는 행동, 가까운 곳에서는 침묵으로 표현되는지를 돌아볼 수 있습니다.\n\n'없다'는 말과 '겉으로 드러나지 않았다'는 말은 전혀 다릅니다. 이 차이를 실제 선택의 빈도와 혼동하지 않도록 표면·지장간·경험을 세 칸으로 나누십시오.`,
   `[관계는 자리마다 달리 움직입니다]\n연지 ${ZHI[p.year.b]}와 일지 ${ZHI[p.day.b]}: ${relationYearDay}. 월지 ${ZHI[p.month.b]}와 일지 ${ZHI[p.day.b]}: ${relationDayMonth}. 두 관계가 다르다면 가족·주변의 기대와 가까운 생활 속의 기대가 같지 않다는 상징적 차이가 드러납니다.\n\n충 표식은 떠나야 한다는 지시가 아니며, 합 표식은 반드시 붙잡아야 한다는 보증이 아닙니다. 다툼이 있었다면 '어떤 말'보다 '어느 생활의 자리에서' 시작됐는지를 먼저 구별해 보십시오.`,
