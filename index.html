@@ -956,6 +956,14 @@ $('report-copy').addEventListener('click',async()=>{
  catch{alert('기기에서 복사가 지원되지 않아요. 브라우저로 사이트를 열어 다시 시도해 주세요.')}
 });
 let retryPurchaseCheck=null;
+// PayApp places a bearer receipt in the return URL. Strip it from browser history
+// immediately, but keep a short-lived same-tab recovery marker for refreshes
+// while the payment notification is still pending.
+const RETURN_TOKEN_KEY='sajugyeol_return_token_v1';
+function clearPaymentReturn(){
+ try{sessionStorage.removeItem(RETURN_TOKEN_KEY);}catch{}
+ history.replaceState({},'',location.pathname+location.hash);
+}
 function purchaseScreen(title,description,state='pending'){
  const overlay=$('purchase-overlay');
  overlay.hidden=false;
@@ -969,12 +977,27 @@ $('purchase-close').addEventListener('click',()=>{$('purchase-overlay').hidden=t
 async function restorePurchase(){
  if(adminPreviewEnabled)return; // QA view must not be blocked by an earlier unfinished checkout.
  const params=new URLSearchParams(location.search);
- const token=params.get('access_token');
+ let token=params.get('access_token');
+ const returnMarker=params.get('purchase_check')==='1';
  // Never auto-open the last purchased person's report on an unrelated visit.
- // Only the explicit payment return URL can restore a report without a selected birth profile.
- if(!token)return;
- if(!/^[a-f0-9]{64}$/.test(token)){purchaseScreen('구매 정보를 확인할 수 없어요','구매 확인값이 올바르지 않습니다.','error');return;}
- history.replaceState({},'',location.pathname+location.hash);
+ // Only an explicit payment return or its short-lived, same-tab refresh marker
+ // can restore a report without a selected birth profile.
+ if(token){
+  if(!/^[a-f0-9]{64}$/.test(token)){
+   clearPaymentReturn();purchaseScreen('구매 정보를 확인할 수 없어요','구매 확인값이 올바르지 않습니다.','error');return;
+  }
+  try{sessionStorage.setItem(RETURN_TOKEN_KEY,JSON.stringify({token,createdAt:Date.now()}));}catch{}
+  history.replaceState({},'',location.pathname+'?purchase_check=1'+location.hash);
+ }else if(returnMarker){
+  try{
+   const pending=JSON.parse(sessionStorage.getItem(RETURN_TOKEN_KEY)||'null');
+   if(pending&&Date.now()-pending.createdAt<30*60*1000&&/^[a-f0-9]{64}$/.test(pending.token||''))token=pending.token;
+  }catch{}
+ }
+ if(!token){
+  if(returnMarker){clearPaymentReturn();purchaseScreen('구매 정보를 복구할 수 없어요','이 탭의 구매 확인 정보가 만료되었습니다. 같은 출생정보를 다시 입력해 기존 구매를 확인하거나 고객센터로 문의해 주세요.','error');}
+  return;
+ }
  setPaymentNote('결제 완료 여부를 확인 중입니다…');
  purchaseScreen('결제 상태를 확인하고 있어요','결제대행사의 승인 결과와 주문 금액을 확인하고 있습니다. 잠시 후 보고서가 자동으로 열립니다.');
  let attempts=0;
@@ -991,6 +1014,7 @@ async function restorePurchase(){
     if(data.subjectKey&&/^[a-f0-9]{64}$/.test(data.subjectKey)){
       updateSubjectPurchase(data.subjectKey,{token,orderId:match?.record?.orderId||'',status:'paid'});
     }
+    clearPaymentReturn();
     $('purchase-overlay').hidden=true;
     if(activeSubjectKey&&data.subjectKey===activeSubjectKey)$('buy-btn').textContent='구매한 17개 장 다시 열기';
     showPremiumReport(data);return;
@@ -1003,7 +1027,9 @@ async function restorePurchase(){
    if(data.error==='취소된 주문입니다.'){
     const match=paidRecordForToken(token);
     if(match)updateSubjectPurchase(match.key,{status:'cancelled'});
+    clearPaymentReturn();
    }
+   if(response.status===404)clearPaymentReturn();
    setPaymentNote(data.error||'결제 상태를 확인할 수 없습니다. 관리자에게 문의해 주세요.');
    purchaseScreen('결제 상태를 다시 확인해 주세요',data.error||'결제 내역을 확인하지 못했습니다. 새 결제를 진행하기 전에 다시 확인을 눌러 주세요.','error');
   }catch{
