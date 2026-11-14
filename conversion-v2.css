@@ -25,6 +25,16 @@
 #free-deep-report .fd-overview-card p{word-break:keep-all}
 #free-deep-report .fd-block{scroll-margin-top:18px}
 
+.paid-benefit-map{margin:20px 0 8px;padding:22px 20px 19px;border:1px solid #c1ae8d;border-radius:15px;background:linear-gradient(155deg,#faf4e8 0%,#f2e9d8 100%);color:#3e372d}
+.paid-benefit-heading>span{font-size:10px;font-weight:800;letter-spacing:.12em;color:#8f6c38}
+.paid-benefit-heading h3{font:700 23px/1.4 Georgia,'Noto Serif KR',serif;margin:7px 0 6px;color:#382e25;word-break:keep-all}
+.paid-benefit-heading p{font-size:13px!important;line-height:1.75!important;color:#736655!important;margin:0 0 17px!important}
+.paid-benefit-map ol{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.paid-benefit-map li{display:grid;grid-template-columns:minmax(0,165px) minmax(0,1fr);gap:12px;align-items:baseline;background:rgba(255,255,255,.78);border:1px solid #e5dac8;border-radius:9px;padding:13px 14px;word-break:keep-all}
+.paid-benefit-map li b{font-size:12px;line-height:1.65;color:#755324}
+.paid-benefit-map li span{font-size:12px;line-height:1.75;color:#514c43}
+.paid-benefit-caveat{font-size:11px!important;line-height:1.8!important;color:#756750!important;margin:13px 0 0!important}
+
 .personal-premium-preview{margin:22px 0 5px;border:1px solid #bca276;border-radius:16px;overflow:hidden;background:#fffaf1;color:#382f28;box-shadow:0 12px 26px rgba(27,34,32,.07)}
 .personal-premium-preview[hidden]{display:none!important}
 .personal-premium-kicker{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 19px;background:#1c3338;color:#ecd4a2;font-size:10px;font-weight:800;letter-spacing:.09em}
@@ -58,6 +68,11 @@
 .premium-example-footer strong{color:#604324}
 
 @media(max-width:680px){
+ .paid-benefit-map{padding:17px 13px 15px}
+ .paid-benefit-heading h3{font-size:19px}
+ .paid-benefit-map li{grid-template-columns:1fr;gap:3px;padding:11px 12px}
+ .paid-benefit-map li b{font-size:12px}
+ .paid-benefit-map li span{font-size:12px}
  .personal-premium-kicker{padding:11px 13px;font-size:9px}
  .personal-premium-preview h3{font-size:19px;padding:17px 14px 0}
  .personal-premium-intro{margin:8px 14px 13px!important}
