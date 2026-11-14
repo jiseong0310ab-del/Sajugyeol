@@ -28,3 +28,7 @@
 #free-deep-report .fd-bottom{color:#7a6d5e;font-size:12px;line-height:1.85;margin:18px 0 0}
 #free-deep-report .fd-muted{color:#776a5d;font-size:12px}
 @media(max-width:650px){#free-deep-report{padding:18px 13px;margin:18px 0 26px}#free-deep-report .fd-block{padding:17px 13px}#free-deep-report .fd-grid{grid-template-columns:1fr}#free-deep-report .fd-nav a{font-size:11px}#free-deep-report h3{font-size:19px}}
+.fd-year-preview{padding:18px 20px;margin:19px 0;background:#faf1df;border:1px solid #d8bb88;border-radius:12px;color:#51422d}
+.fd-year-preview h4{color:#74532c;margin:0 0 12px;font:700 19px/1.5 Georgia,serif}
+.fd-year-preview p{line-height:1.9;font-size:13px;margin:10px 0;word-break:keep-all}
+.fd-year-more{display:inline-block;margin-top:9px;color:#664820;text-decoration:underline;text-underline-offset:3px;font-size:13px;font-weight:700}
