@@ -63,3 +63,32 @@ test('personal and compatibility gateways cannot be confused',async()=>{
  assert.match(readFileSync(resolve(root,'compatibility.html'),'utf8'),/compatibility.js/);
  assert.match(readFileSync(resolve(root,'index.html'),'utf8'),/locked-cta/);
 });
+
+test('compatibility PayApp request has a pair-specific return URL and refuses duplicate orders',async()=>{
+ const subjectKey='c'.repeat(64),orders=[];
+ const db={prepare:(sql)=>({bind:(...args)=>({
+  first:async()=>sql.includes('json_extract')&&orders.length?{status:'pending'}:null,
+  run:async()=>{if(sql.startsWith('INSERT INTO orders'))orders.push(args);return {success:true};}
+ })})};
+ const env={DB:db,PAYAPP_USERID:'seller',PAYAPP_LINKKEY:'key',PAYAPP_LINKVAL:'val',PAYAPP_REQUEST_KEY:'request',ENABLE_PAYMENTS:'true',LEGAL_READY:'true'};
+ const previous=globalThis.fetch;
+ let encodedRequest='';
+ globalThis.fetch=async(_url,options)=>{
+  encodedRequest=String(options.body);
+  return new Response('state=1&mul_no=123&payurl='+encodeURIComponent('https://payapp.kr/pay/123'),{status:200});
+ };
+ try{
+  const request=()=>new Request('https://sajugyeol.test/api/create-checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind:'compatibility',pair:sample,subjectKey,phone:'01012341234'})});
+  const first=await service.handler.fetch(request(),env);
+  assert.equal(first.status,200,await first.clone().text());
+  const data=await first.json();
+  assert.match(data.url,/^https:\/\/payapp.kr/);
+  assert.equal(orders.length,1);
+  assert.equal(JSON.parse(orders[0][4]).kind,'compatibility');
+  assert.equal(new URLSearchParams(encodedRequest).get('returnurl'),'https://sajugyeol.test/compatibility.html?access_token='+data.token);
+  assert.match(new URLSearchParams(encodedRequest).get('goodname'),/궁합|인연서/);
+  const second=await service.handler.fetch(request(),env);
+  assert.equal(second.status,409);
+  assert.equal(orders.length,1);
+ }finally{globalThis.fetch=previous;}
+});
