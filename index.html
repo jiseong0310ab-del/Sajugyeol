@@ -480,7 +480,7 @@ function buildSajuStories(p){
   const dayMoment=BRANCH_MOMENTS[p.day.b];
   const crossScene=`월간 ${stems[p.month.s]}의 ${monthGod}${particle(monthGod,'은','는')} ‘${socialImage}’${particle(socialImage,'을','를')}, 일지 ${dayBranch}의 ${dayRootGod}${particle(dayRootGod,'은','는')} ‘${privateImage}’${particle(privateImage,'을','를')} 떠올리게 합니다. ${dayMoment}에서 두 기준이 부딪힌다면 어느 쪽부터 지킬까요?`;
   const shadowHook=`남들에게는 ‘${socialImage}’ 같은 모습이 먼저 보이지만, 혼자 돌아와서는 ‘${privateImage}’ 쪽으로 마음이 향할 수 있습니다. ${dayMoment}에서 시작된 이 장면은 ${stems[p.month.s]}·${dayBranch} 두 자리를 나란히 놓았을 때 펼쳐지는 이야기입니다.`;
-  const moneyHook=`돈 앞에서 월간 ${monthGod}의 ‘${socialImage}’와 일지 ${dayRootGod}의 ‘${privateImage}’가 서로 다른 답을 요구할 수 있습니다. ${dayMoment}${particle(dayMoment,'을','를')} 돈의 문제로 바꾸어 읽으면, 무엇을 얻느냐만큼 누구와 어떤 약속을 남기느냐가 질문이 됩니다.`;
+  const moneyHook=`돈 앞에서 월간 ${monthGod}의 ‘${socialImage}’${particle(socialImage,'과','와')} 일지 ${dayRootGod}의 ‘${privateImage}’${particle(privateImage,'이','가')} 서로 다른 답을 요구할 수 있습니다. ${dayMoment}${particle(dayMoment,'을','를')} 돈의 문제로 바꾸어 읽으면, 무엇을 얻느냐만큼 누구와 어떤 약속을 남기느냐가 질문이 됩니다.`;
   const bondHook=`가까운 사람이 당신에게서 ‘${socialImage}’ 같은 모습을 기대하는 순간에도, 마음은 ‘${privateImage}’ 쪽에 남아 있을 수 있습니다. 일지 ${dayBranch}${particle(dayBranch,'과','와')} 월지 ${branches[p.month.b]}의 관계를 읽는 첫 장면입니다.`;
   const yearHook=`2027년 정미(丁未)의 기운을 일간 ${dayName}에 비추면 ${getGod(p.day.s,3)}${particle(getGod(p.day.s,3),'이라는','라는')} 이름이 나옵니다. 여기에 원국의 월지 ${branches[p.month.b]}${particle(branches[p.month.b],'과','와')} 일지 ${dayBranch}${particle(dayBranch,'이','가')} 만나면서, 이 해의 질문도 다른 결을 갖습니다.`;
   const choiceCost={
@@ -646,7 +646,10 @@ function renderPersonalPremiumPreview(data){
  const focus=PERSONAL_PREVIEW_FOCUS[$('focus-topic').value]||PERSONAL_PREVIEW_FOCUS.general;
  $('personal-premium-focus-name').textContent=focus[0];
  const lens=PERSONAL_FOCUS_LENS[$('focus-topic').value]||PERSONAL_FOCUS_LENS.general;
- $('personal-premium-focus-question').textContent=`${focus[1]}, 월간 ${STEMS[data.month.s]}(${outsideGod})이 비추는 ‘${lens[PERSONAL_FOCUS_GROUPS[outsideGod]]}’와 일지 ${BRANCHES[data.day.b]}(${insideGod})에 남은 ‘${lens[PERSONAL_FOCUS_GROUPS[insideGod]]}’ 중 무엇이 지금의 선택을 더 잘 설명할까요?`;
+ const publicFocus=lens[PERSONAL_FOCUS_GROUPS[outsideGod]],privateFocus=lens[PERSONAL_FOCUS_GROUPS[insideGod]];
+ const focusEnd=publicFocus.charCodeAt(publicFocus.length-1);
+ const focusParticle=(focusEnd>=0xac00&&focusEnd<=0xd7a3&&(focusEnd-0xac00)%28)?'과':'와';
+ $('personal-premium-focus-question').textContent=`${focus[1]}, 월간 ${STEMS[data.month.s]}(${outsideGod})이 비추는 ‘${publicFocus}’${focusParticle} 일지 ${BRANCHES[data.day.b]}(${insideGod})에 남은 ‘${privateFocus}’ 중 무엇이 지금의 선택을 더 잘 설명할까요?`;
  $('personal-premium-daewoon').textContent=premiumProfile?.startYears===null
   ?'대운 계산 항목 미선택: 유료 제11장은 순행·역행 두 가정의 간지 순서를 비교하지만 시작 나이·연도는 확정해 보여주지 않습니다.'
   :`대운 계산 항목 선택됨: 약 ${premiumProfile.startYears.toFixed(1)}세부터의 대운 간지와 다음 구간을 유료 제11장에서 비교합니다.`;
@@ -1101,6 +1104,3 @@ restorePurchase();
 initOptions();
 const menuBtn=document.getElementById('menu-toggle'),nav=document.getElementById('site-nav');
 if(menuBtn&&nav){menuBtn.addEventListener('click',()=>{const opened=nav.classList.toggle('opened');menuBtn.setAttribute('aria-expanded',String(opened));});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('opened');menuBtn.setAttribute('aria-expanded','false');}));}
-const planStart=document.getElementById('plan-start');if(planStart)planStart.addEventListener('click',()=>document.getElementById('saju-form').scrollIntoView({behavior:'smooth',block:'center'}));
-})();
-</script><script src="/free-report.js" defer></script></body></html>
