@@ -195,6 +195,35 @@ function buildSajuStories(p){
   };
   const monthGod=getGod(p.day.s,p.month.s);
   const dayRoot=hiddenRoots[p.day.b],dayRootGod=getGod(p.day.s,dayRoot);
+  // Each letter starts from an interaction between two natal positions, not
+  // just the five broad ten-god groups. These remain symbolic scenes.
+  const SOCIAL_IMAGES={
+    비견:'내가 결정해야 마음이 놓이는 기준',겁재:'누가 어떤 몫을 맡았는지에 대한 감각',
+    식신:'오늘도 이어 갈 수 있는 작은 성과',상관:'누구도 말하지 않은 문제를 짚는 눈',
+    편재:'새로운 제안에 흔들리는 호기심',정재:'흔들리지 않는 비용과 약속',
+    편관:'갑자기 다가온 책임을 처리하는 속도',정관:'약속을 지키려는 단정한 태도',
+    편인:'다른 가능성을 한 번 더 살피는 시선',정인:'배운 기준을 먼저 확인하는 신중함'
+  };
+  const PRIVATE_IMAGES={
+    비견:'나만의 공간을 남기는 마음',겁재:'나눈 몫이 공평했는지 묻는 마음',
+    식신:'반복되는 소박한 일상의 온기',상관:'오래 참은 말을 꺼내고 싶은 마음',
+    편재:'익숙함을 벗어나고 싶은 마음',정재:'작은 약속이 지켜졌는지 보는 마음',
+    편관:'상대를 잃지 않을까 확인하고 싶은 마음',정관:'사람의 태도가 한결같기를 바라는 마음',
+    편인:'말하지 않은 뜻을 찾으려는 마음',정인:'내 편이라고 말해 주기를 기다리는 마음'
+  };
+  const BRANCH_MOMENTS=[
+    '조용한 밤의 계획', '반복되는 생활의 리듬', '새로운 길 앞의 망설임',
+    '가까운 사이의 작은 신호', '여럿이 기대는 약속', '마음속에 남은 선택',
+    '사람들 앞에서 꺼낸 한마디', '서로 나눈 책임의 무게', '예상 밖의 제안',
+    '하루를 끝내며 남기는 기준', '끝났다고 생각한 대화', '아직 말하지 못한 속마음'
+  ];
+  const socialImage=SOCIAL_IMAGES[monthGod],privateImage=PRIVATE_IMAGES[dayRootGod];
+  const dayMoment=BRANCH_MOMENTS[p.day.b];
+  const crossScene=`월간 ${stems[p.month.s]}의 ${monthGod}${particle(monthGod,'은','는')} ‘${socialImage}’${particle(socialImage,'을','를')}, 일지 ${dayBranch}의 ${dayRootGod}${particle(dayRootGod,'은','는')} ‘${privateImage}’${particle(privateImage,'을','를')} 떠올리게 합니다. ${dayMoment}에서 두 기준이 부딪힌다면 어느 쪽부터 지킬까요?`;
+  const shadowHook=`남들에게는 ‘${socialImage}’ 같은 모습이 먼저 보이지만, 혼자 돌아와서는 ‘${privateImage}’ 쪽으로 마음이 향할 수 있습니다. ${dayMoment}에서 시작된 이 장면은 ${stems[p.month.s]}·${dayBranch} 두 자리를 나란히 놓았을 때 펼쳐지는 이야기입니다.`;
+  const moneyHook=`돈 앞에서 월간 ${monthGod}의 ‘${socialImage}’${particle(socialImage,'과','와')} 일지 ${dayRootGod}의 ‘${privateImage}’${particle(privateImage,'이','가')} 서로 다른 답을 요구할 수 있습니다. ${dayMoment}${particle(dayMoment,'을','를')} 돈의 문제로 바꾸어 읽으면, 무엇을 얻느냐만큼 누구와 어떤 약속을 남기느냐가 질문이 됩니다.`;
+  const bondHook=`가까운 사람이 당신에게서 ‘${socialImage}’ 같은 모습을 기대하는 순간에도, 마음은 ‘${privateImage}’ 쪽에 남아 있을 수 있습니다. 일지 ${dayBranch}${particle(dayBranch,'과','와')} 월지 ${branches[p.month.b]}의 관계를 읽는 첫 장면입니다.`;
+  const yearHook=`2027년 정미(丁未)의 기운을 일간 ${dayName}에 비추면 ${getGod(p.day.s,3)}${particle(getGod(p.day.s,3),'이라는','라는')} 이름이 나옵니다. 여기에 원국의 월지 ${branches[p.month.b]}${particle(branches[p.month.b],'과','와')} 일지 ${dayBranch}${particle(dayBranch,'이','가')} 만나면서, 이 해의 질문도 다른 결을 갖습니다.`;
   const choiceCost={
     비견:'마지막 결정을 직접 내리고 싶다는 마음 때문에 도움을 청할 시점을 지나친다면, 그 선택은 독립이었을까요, 고립이었을까요?',
     겁재:'같은 일을 나눈 뒤에도 마음속 장부를 덮지 못한다면, 그 선택을 지킨 것인지 비교를 붙든 것인지 돌아볼 차례입니다.',
@@ -207,10 +236,10 @@ function buildSajuStories(p){
     편인:'가능성을 충분히 헤아리느라 한 발도 떼지 못했다면, 신중함과 망설임을 가르는 마지막 근거는 무엇일까요?',
     정인:'다른 사람을 이해하는 일에 많은 시간을 쓴 뒤 내 선택이 사라졌다면, 배려와 자기 유예를 다시 구별해야 합니다.'
   };
-  const choiceQuestion='일지 '+dayBranch+'의 정기에 놓인 '+dayRootGod+'을 한 가지 선택의 갈림길로 읽으면 이런 질문이 남습니다. '+choiceCost[dayRootGod];
+  const choiceQuestion='일지 '+dayBranch+'의 정기에 놓인 '+dayRootGod+particle(dayRootGod,'을','를')+' 한 가지 선택의 갈림길로 읽으면 이런 질문이 남습니다. '+choiceCost[dayRootGod];
   const workFocus='그대의 월간 '+stems[p.month.s]+particle(stems[p.month.s],'은','는')+' 일간 기준 '+monthGod+'입니다. '+workGodFace[monthGod];
   const heartFocus='일지 '+dayBranch+'의 본기 '+stems[dayRoot]+particle(stems[dayRoot],'은','는')+' '+dayRootGod+'입니다. '+heartGodFace[dayRootGod];
-  const hourFocus=p.hour?'시주 '+stems[p.hour.s]+branches[p.hour.b]+'가 '+getGod(p.day.s,p.hour.s)+'으로 나타나므로 시간의 뒤편에서 반복되는 선택에도 별도 상징이 놓입니다.':'태어난 시간이 없으므로 시주를 억지로 채워 읽지 않았습니다.';
+  const hourFocus=p.hour?'시주 '+stems[p.hour.s]+branches[p.hour.b]+particle(branches[p.hour.b],'이','가')+' '+getGod(p.day.s,p.hour.s)+particle(getGod(p.day.s,p.hour.s),'으로','로')+' 나타나므로 시간의 뒤편에서 반복되는 선택에도 별도 상징이 놓입니다.':'태어난 시간이 없으므로 시주를 억지로 채워 읽지 않았습니다.';
   const moneyCue={
     비겁:'여럿이 함께 움직이는 자금일수록 누가 결정하고 누가 책임지는지부터 마음에 걸리기 쉽습니다.',
     식상:'새로운 구상을 떠올린 날에는 아직 확인되지 않은 가능성에도 먼저 비용을 쓰고 싶어질 수 있습니다.',
@@ -251,22 +280,22 @@ function buildSajuStories(p){
   return [
     {
       key:'shadow',order:'密書一',title:'끝내 놓지 못한 선택의 대가',
-      lead:`${shadow[0]}\n\n${choiceQuestion}\n\n${shadow[1]}\n\n${secondSigns[support]}`,
-      continuation:`${shadow[2]}\n\n놓지 못한 선택을 다시 떠올릴 때는 그 선택으로 지킨 것 한 가지와 포기한 것 한 가지를 따로 적어 보십시오. 누가 옳았는지보다 내가 치른 대가를 분명히 보는 장면입니다.\n\n${shadow[3]}\n\n${hourFocus}\n\n${evidence} 일지 정기 ${dayRootGod}을 선택의 갈림길에 대입한 문학적 각색이며, 실제 과거를 알아낸 것은 아닙니다.`
+      lead:`${shadowHook}\n\n${shadow[0]}\n\n${choiceQuestion}\n\n${shadow[1]}\n\n${secondSigns[support]}`,
+      continuation:`${shadow[2]}\n\n${crossScene}\n\n${shadow[3]}\n\n${hourFocus}\n\n${evidence} 일지 정기 ${dayRootGod}${particle(dayRootGod,'을','를')} 선택의 갈림길에 대입한 문학적 각색이며, 실제 과거를 알아낸 것은 아닙니다.`
     },
     {
       key:'loop',order:'密書二',title:'재물 앞에서 드러나는 진짜 선택',
-      lead:`${wealth[0]}\n\n${workFocus}\n\n${wealth[1]}\n\n${moneyCue[support]}`,
+      lead:`${moneyHook}\n\n${wealth[0]}\n\n${workFocus}\n\n${wealth[1]}\n\n${moneyCue[support]}`,
       continuation:`${wealth[2]}\n\n${secondary.money[0]}\n\n${wealth[3]}\n\n[명식의 실마리]\n겉천간과 지지 정기에서 ${dominant} ${counts[dominant]}회, 재성 ${counts.재성}회가 나타납니다. 십성의 출현 횟수는 재산 규모나 수익 가능성을 나타내지 않습니다.`
     },
     {
       key:'peak',order:'密書三',title:'2027년 정미년이 남기는 편지',
-      lead:`2027년의 간지는 정미(丁未)입니다. 그 정(丁)과 그대의 일간 ${dayName} 사이에 놓인 관계는 ${yearGod}입니다.\n\n2027년의 편지가 건드리는 것은 ${yearLine[0]}입니다.\n\n${yearNote}\n\n${yearLine[1]}`,
+      lead:`${yearHook} 정(丁)과 일간 ${dayName} 사이의 관계는 ${yearGod}입니다.\n\n2027년의 편지가 건드리는 것은 ${yearLine[0]}입니다.\n\n${yearNote}\n\n${yearLine[1]}`,
       continuation:`2027년의 천간은 ${yearGod}이고, 그대가 자주 선택하는 ${dominant}의 결이 이 시기에는 어떤 모습으로 나타나는지 읽습니다.\n\n이것은 실제로 일어날 사건의 이름이 아니라, 준비와 판단에서 반복하기 쉬운 방향을 뜻합니다.\n\n편지는 다음과 같은 문장으로 끝납니다.\n\n“변화는 먼 곳에서 오는 것이 아닙니다. ${yearLine[2]}에서 시작됩니다.”\n\n[명식의 실마리]\n2027년 정미(丁未) · 일간 ${dayName} 기준 천간 ${yearGod}. 대운·세운은 전통적인 시간 분류이며 실제 사건의 발생을 확정하지 않습니다.`
     },
     {
       key:'turn',order:'密書四',title:'인연이 어긋날 때 드러나는 두 목소리',
-      lead:`${bond[0]}\n\n${heartFocus}\n\n${bond[1]}\n\n${bondCue[support]}${relationCue[relation]}`,
+      lead:`${bondHook}\n\n${bond[0]}\n\n${heartFocus}\n\n${bond[1]}\n\n${bondCue[support]}${relationCue[relation]}`,
       continuation:`${bond[2]}\n\n${relationReading[relation]}\n\n${bond[3]}\n\n[명식의 실마리]\n일지 ${dayBranch} · 월지 ${monthName} · 두 자리의 대표 관계 ${relation==='없음'?'별도 육합·충 없음':relation}. 일지 본기 ${stems[dayRoot]}(${dayRootGod})까지 반영했습니다. ${dominant}의 전통적 이미지를 관계의 서사로 각색한 것이며, 상대의 속마음을 판정하지 않습니다.`
     }
   ];
@@ -380,6 +409,29 @@ function hangulParticle(word,closed,open){
  const final=tail>=0xac00&&tail<=0xd7a3?(tail-0xac00)%28:0;
  if(closed==='으로'&&final===8)return open; // ㄹ 받침: '로'
  return final?closed:open;
+}
+
+// A complete report combines chart labels with prose written in different
+// places. Normalize particles after interpolation, including names followed
+// by Hanja, decade-stage labels and the 60 stem/branch pillar combinations.
+function polishSajuParticles(text){
+ const terms=[
+  ...STEMS,...ZHI,
+  '비견','겁재','식신','상관','편재','정재','편관','정관','편인','정인',
+  '비겁','식상','재성','관성','인성',
+  '장생','목욕','관대','건록','제왕','쇠','병','사','묘','절','태','양'
+ ];
+ for(const stem of STEMS)for(const branch of ZHI)terms.push(stem+branch);
+ const alternatives=[...new Set(terms)].sort((a,b)=>b.length-a.length)
+  .map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
+ const suffixes=['으로','은','는','이','가','을','를','과','와','로'];
+ const pattern=new RegExp('(?<![가-힣])('+alternatives+')(\\([^)]{1,8}\\))?('+suffixes.join('|')+')(?![가-힣])','g');
+ const pairs=[['은','는'],['이','가'],['을','를'],['과','와'],['으로','로']];
+ return String(text).replace(pattern,(whole,base,hanja,suffix)=>{
+  const pair=pairs.find(p=>p.includes(suffix));
+  const corrected=hangulParticle(base,pair[0],pair[1]);
+  return base+(hanja||'')+corrected;
+ });
 }
 
 // Full-chart compatibility: compare the six/eight visible characters and explain each independent relationship.
@@ -801,9 +853,9 @@ ${guide.action}
   '그대의 일간 '+dayName+hangulParticle(STEMS[me],'이','가')+' 월지 '+monthName+hangulParticle(ZHI[p.month.b],'을','를')+' 만나면 12운성 '+monthStage+', 일지 '+dayBranch+'에서는 '+dayStage+'입니다. 같은 일간의 다른 자리라는 사실이 중요합니다.',
   '원국에서 확인한 표식은 '+(allRelations.length?allRelations.slice(0,2).join(' / '):'대표적인 완성 합과 충을 포함한 주요 조합 미발견')+'입니다. 두 글자와 세 글자의 조합은 같은 이름으로 뭉뚱그리지 않겠습니다.',
   daewoon?'그대의 첫 대운은 '+daewoon[0].age+'세 무렵, '+namePillar(daewoon[0].pillar)+'의 글자로 시작합니다. 열 해의 흐름은 단정적인 길흉보다 어떤 책임을 맡는 시기로 읽습니다.':'그대의 명식은 그대로 보존하되, 대운의 방향과 시작 연령을 정할 입력 정보가 없으므로 시기를 함부로 채우지 않겠습니다.',
-  '가까운 '+thisYear+'년부터 세 해의 간지는 각각 다른 천간과 지지를 지닙니다. 그대의 일간 '+dayName+'에 비추어 세운의 이름이 어떻게 바뀌는지 차례로 비교하겠습니다.',
+  '가까운 '+thisYear+'년부터 세 해를 일간 '+dayName+'과 일지 '+dayBranch+', 월지 '+monthName+'의 세 기준으로 비교합니다. 세운의 이름이 바뀌더라도 같은 지지가 맡는 자리에 따라 읽을 질문이 달라집니다.',
   '그대의 일지 '+dayBranch+'의 정기는 '+STEMS[HIDDEN_STEMS[p.day.b].slice(-1)[0]]+'이며 십성으로는 '+god(HIDDEN_STEMS[p.day.b].slice(-1)[0])+'입니다. 가까운 사람에게 기대하는 방식은 바깥의 역할과 같지 않을 수 있습니다.',
-  '그대의 명식에서 겉천간과 지지 정기로 읽힌 재성은 '+groups.재성+'자리입니다. 이것을 부의 크기로 판단하지 않겠습니다. 돈 앞에서 반복하기 쉬운 선택의 방식만을 분리해 읽습니다.',
+  '그대의 명식에서 겉천간과 지지 정기로 읽힌 재성은 '+groups.재성+'자리입니다. 월간 '+STEMS[p.month.s]+'('+monthGod+')의 대외적인 기준과 일지 '+dayBranch+'의 생활 기준을 비교해, 돈 앞에서 어디에 먼저 책임을 두는지 읽습니다. 이 숫자는 부의 크기가 아닙니다.',
   '월지 '+monthName+'의 계절과 일지 '+dayBranch+'의 생활 자리는 서로 다른 층위입니다. 인생 후반기를 병과 수명의 예언이 아니라 지키고 싶은 일상의 순서로 살피겠습니다.',
   '그대가 고른 관심사는 '+guide.title+'입니다. 지금까지 확인한 '+mainG+'·'+secG+'의 조합을 이 주제에만 모아, 앞의 일반론과 다른 하나의 장면으로 읽겠습니다.',
   '그대의 명식은 일간 '+dayName+', 월지 '+monthName+', '+mainG+hangulParticle(mainG,'과','와')+' '+secG+'의 배치로 정리됩니다. 그러나 끝맺음은 계산표가 아니라 그대가 앞으로 남길 선택에 있습니다.'
@@ -844,7 +896,26 @@ ${guide.action}
   편인:'상대가 말하지 않은 뜻을 혼자 추측하고 있지는 않은지',정인:'위로나 도움이 필요하다고 직접 요청했는지'
  };
  const FOCUS_OPENERS={general:'지금 미루고 있는 선택에서',family:'가족과 생활 약속을 정할 때',money:'돈과 시간을 투입하기 전에',career:'일에서 새로운 역할을 맡기 전에',relationships:'가까운 사람과 의견이 어긋날 때',later:'앞으로 오래 지킬 생활을 고를 때'};
- const focusQuestion=`${FOCUS_OPENERS[profile.concern]||FOCUS_OPENERS.general}, 월간 ${STEMS[p.month.s]}(${outsideGod})의 ‘${PUBLIC_SCENES[outsideGod]}’와 일지 ${ZHI[p.day.b]}(${insideGod})의 ‘${PRIVATE_SCENES[insideGod]}’ 중 무엇부터 실제 경험으로 확인할 수 있을까요?`;
+ const FOCUS_GROUP_LENS={
+  general:{비겁:'어떤 선택을 혼자 책임질지',식상:'생각을 실제 결과로 옮길 시점',재성:'새 기회와 기존 자원의 우선순위',관성:'약속을 지키는 일과 거절하는 일의 경계',인성:'자료를 모으는 시간과 첫 실행의 간격'},
+  family:{비겁:'가까운 사람의 선택권을 어디까지 존중할지',식상:'조언보다 먼저 들어 주어야 할 말',재성:'돌봄에 쓰는 시간과 돈의 공평한 분담',관성:'가족에게도 요구하고 있는 바깥의 규칙',인성:'걱정에서 시작한 보호와 실제로 요청받은 도움의 차이'},
+  money:{비겁:'공동 지출의 결정권과 정산 기준',식상:'아이디어를 실매출이나 검증된 수요로 바꾸는 비용',재성:'반복 지출과 기대 수입의 현금 흐름',관성:'계약의 의무와 해지 조건을 먼저 살피는 습관',인성:'정보를 더 모으는 비용과 이미 확인한 숫자의 차이'},
+  career:{비겁:'내가 맡을 권한과 동료에게 남길 권한',식상:'아이디어를 제출 가능한 결과물로 바꾸는 단계',재성:'노력과 보상의 교환이 분명한지',관성:'직무의 책임 범위와 거절 가능한 업무',인성:'배움과 경력의 실제 증거를 만들어 내는 방법'},
+  relationships:{비겁:'둘의 선택권을 나누는 방식',식상:'조언으로 들릴 수 있는 말의 순서',재성:'시간과 애정을 어떤 행동으로 전하는지',관성:'약속과 신뢰를 확인하는 기준',인성:'상대가 하지 않은 말을 혼자 해석하는 순간'},
+  later:{비겁:'오래 지킬 자율성과 부탁할 도움의 균형',식상:'지속 가능한 활동의 속도',재성:'생활비와 나를 위해 남길 시간',관성:'이제 그만 맡아도 되는 책임',인성:'오래 배운 것을 생활 속에 남기는 방법'}
+ };
+ const focusLens=FOCUS_GROUP_LENS[profile.concern]||FOCUS_GROUP_LENS.general;
+ const publicFocus=focusLens[TEN_GOD_GROUPS[outsideGod]],privateFocus=focusLens[TEN_GOD_GROUPS[insideGod]];
+ const focusQuestion=`${FOCUS_OPENERS[profile.concern]||FOCUS_OPENERS.general}, 월간 ${STEMS[p.month.s]}(${outsideGod})이 비추는 ‘${publicFocus}’${hangulParticle(publicFocus,'과','와')} 일지 ${ZHI[p.day.b]}(${insideGod})에 남은 ‘${privateFocus}’ 중 무엇이 지금의 선택을 더 잘 설명할까요?`;
+ const FOCUS_EXPERIMENTS={
+  general:['미루고 있는 선택 하나를 실제 실행·중단 조건으로 나눠 적습니다.','가까운 생활에서 같은 선택이 어떤 비용을 남기는지 따로 확인합니다.'],
+  family:['내가 먼저 정한 가족의 규칙 하나를 적고 당사자가 동의했는지 확인합니다.','조언하려던 순간에 상대가 실제로 원한 도움을 다시 물어봅니다.'],
+  money:['월간의 기준에 따라 실제 거래 또는 지출 하나의 금액·기한·책임을 계산합니다.','일지의 기준으로 그 지출이 생활비와 가까운 사람의 약속에 남길 영향을 확인합니다.'],
+  career:['최근 맡은 업무 하나의 실제 책임자와 결과물 기준을 적습니다.','그 일을 내 생활에 가져왔을 때 생긴 시간 비용과 회복 시간을 분리합니다.'],
+  relationships:['내가 실제로 했던 말과 상대에게 확인하지 않은 추측을 구분합니다.','일지의 기준에 따라 상대에게 묻고 싶은 질문을 비난 없이 한 문장으로 바꿉니다.'],
+  later:['지금까지 떠맡은 책임 중 오래 유지하고 싶은 것 하나를 고릅니다.','일상의 회복을 위해 덜어낼 활동과 남길 관계를 각각 한 가지 정합니다.']
+ };
+ const [focusStepPublic,focusStepPrivate]=FOCUS_EXPERIMENTS[profile.concern]||FOCUS_EXPERIMENTS.general;
  const roleChoice=`일을 설명해야 하는 자리에서는 ‘${PUBLIC_SCENES[outsideGod]}’를 스스로 묻습니다. 하지만 가까운 이와 약속을 정할 때는 ‘${PRIVATE_SCENES[insideGod]}’가 먼저일 수 있습니다. 같은 선택을 다시 설명하더라도 상대에게 확인할 한 문장이 달라집니다.`;
  const sourceContrast=groups[mainG]===groups[secG]
   ?'두 계열의 단순 집계가 동수이므로 한 가지가 절대적으로 우세하다고 단정하지 않겠습니다.'
@@ -871,12 +942,12 @@ ${guide.action}
   const [scene,question]=monthScenes[i];
   const caseNote=dayLink!==socialLink?'사회적 자리와 가까운 자리의 표식이 달라, 한쪽의 결정을 다른 쪽에 그대로 적용하지 않는지 살펴볼 달입니다.':dayLink==='대표 육합·충 없음'?'큰 합충 표식보다 월간 십성과 실제 생활의 기록을 먼저 비교할 달입니다.':'두 자리에 같은 분류가 있더라도 현실에서 같은 사건이 일어나는 것은 아닙니다.';
   const links=[monthLinkReading('가까운 생활',dayLink),monthLinkReading('사회적 역할',socialLink)].filter(Boolean).join(' ');
-  return `${i+1}월 · ${namePillar(q)} · 월간 ${mg} / 지지 정기 ${rg}\n[이달의 장면] ${scene}. 월간 ${mg}${hangulParticle(mg,'은','는')} ‘${TEN_GOD_NOTE[mg]}’라는 주제를 떠올리게 합니다. 지지 정기 ${rg}${hangulParticle(rg,'과는','와는')} 별도로 비교합니다.\n[원국 교차] 일지 ${ZHI[p.day.b]}: ${dayLink} / 월지 ${ZHI[p.month.b]}: ${socialLink} / 12운성 ${phase}(${FORTUNE_MEANINGS[phase]}).\n[이번 달의 질문] ${question} ${links||caseNote}`;
+  return `${i+1}월 · ${namePillar(q)} · 월간 ${mg} / 지지 정기 ${rg}\n[이달의 장면] ${scene}. ${mg}의 관점에서는 ‘${roleScene(mg)}’가 이번 달에 검토할 장면입니다. 지지 정기 ${rg}${hangulParticle(rg,'과는','와는')} 별도로 비교합니다.\n[원국 교차] 일지 ${ZHI[p.day.b]}: ${dayLink} / 월지 ${ZHI[p.month.b]}: ${socialLink} / 12운성 ${phase}(${FORTUNE_MEANINGS[phase]}).\n[이번 달의 질문] ${question} ${links||caseNote}`;
  }).join('\n\n');
  const personalConcern={
   general:`월간의 ${outsideGod}과 일지의 ${insideGod}을 별개로 놓고, 지금 미루는 선택의 주체가 나인지 타인의 기대인지 가려 보십시오. ${roleDifference}`,
   family:`가족을 뜻하는 단일 글자는 없습니다. 다만 연주의 ${yearGod}, 일지의 ${insideGod}과 연지·일지 ${relationYearDay} 표식을 나란히 보면, 집안에서 내려온 기준과 내가 직접 만든 생활의 기준을 분리해 볼 근거가 생깁니다.`,
-  money:`겉천간의 재성은 ${deepMoney||'별도 표식 없음'}, 지장간의 재성은 ${buriedMoney.length}자리입니다. 겉에서 다루는 돈의 역할과 마음속에만 남아 있는 위험 계산이 같은지 실제 거래 사례로 비교해 보십시오.`,
+  money:`겉천간의 재성은 ${deepMoney||'별도 표식 없음'}, 지장간의 재성은 ${buriedMoney.length}자리입니다. 월간 ${outsideGod}은 ‘${focusLens[TEN_GOD_GROUPS[outsideGod]]}’의 문제를, 일지 ${insideGod}은 ‘${focusLens[TEN_GOD_GROUPS[insideGod]]}’의 문제를 떠올리게 합니다. 예상 이익보다 실제 비용과 남길 돈을 따로 계산할 때 어느 기준이 먼저 필요한지 살펴봅니다.`,
   career:`사회적 환경을 상징하는 월간 ${STEMS[p.month.s]}의 ${outsideGod}과 일지의 ${insideGod}을 비교합니다. ${roleDifference} 내 직업 자체를 예언하기보다 업무 속에서 나에게 맞는 역할 경계를 찾는 자료입니다.`,
   relationships:`월지와 일지가 ${relationDayMonth}, 연지와 일지가 ${relationYearDay}입니다. 타인에게 보이는 태도 ${outsideGod}과 가까운 자리 ${insideGod}을 비교해, 관계의 속도 문제와 실제 약속의 문제를 한꺼번에 다투지 않는 법을 생각해 보십시오.`,
   later:`월지의 ${monthStage}와 일지의 ${dayStage}를 함께 읽습니다. ${monthStage}의 ${FORTUNE_MEANINGS[monthStage]}과 ${dayStage}의 ${FORTUNE_MEANINGS[dayStage]} 중 어느 쪽이 지금의 일상에 더 부족한지 관찰해 보십시오. 나이와 건강을 이 글자로 예단하지 않습니다.`
@@ -893,7 +964,7 @@ ${guide.action}
   `[가족 안에서 맡은 역할은 한 가지가 아닙니다]\n연간 ${STEMS[p.year.s]}의 ${yearGod}, 월간 ${STEMS[p.month.s]}의 ${outsideGod}, 일지 ${ZHI[p.day.b]} 정기의 ${insideGod}은 세 단계가 각기 다른 역할을 가리킵니다. 연지·일지 관계는 ${relationYearDay}, 월지·일지 관계는 ${relationDayMonth}입니다.\n\n먼저 가족에게 기대하는 역할이 어린 시절의 기준인지, 현재 사회에서 맡은 기준인지, 지금의 가까운 생활에서 만든 기준인지 따로 적어 보십시오. 세 자리를 섞어 단 하나의 성격으로 읽을 수는 없습니다.`,
   `[드러난 재성과 숨은 재성을 구별해 읽기]\n천간에서 직접 확인되는 재성 표식: ${deepMoney||'없음'}. 지장간 안의 재성: ${buriedMoney.length}자리(${buriedMoney.slice(0,5).map(x=>x.nm+'의 '+STEMS[x.stem]+' '+x.g).join(' · ')||'해당 없음'}). 겉으로 보이는 돈의 역할과 마음속에서 계산하는 비용을 구분하는 표입니다.\n\n재성 표식이 없어도 실제 소득이 없다는 뜻이 아니며, 많아도 수익이 보장되지 않습니다. 이 명식에서 두드러지는 ${mainG}·${secG}을 현실의 수입·지출·계약 과정 중 어느 단계에 적용할지 결정하면 표에 없는 자신의 습관까지 점검할 수 있습니다.`,
   `[앞으로도 지키고 싶은 두 가지 리듬]\n월지 ${ZHI[p.month.b]}의 ${monthStage}는 ${FORTUNE_MEANINGS[monthStage]}, 일지 ${ZHI[p.day.b]}의 ${dayStage}는 ${FORTUNE_MEANINGS[dayStage]}의 표식입니다. 사회적 일정을 유지하는 힘과 내 생활의 회복을 위해 필요한 조건을 구별해 보십시오.\n\n${mainG}의 과제는 ${one.risk}, ${secG}의 과제는 ${two.risk}입니다. 몸이 아플 때를 예언하는 대신 지금 줄여야 하는 의무와 오래 유지하고 싶은 활동을 한 가지씩 분리하십시오.`,
-  `[선택한 질문을 원국의 세 자리로 검증하기]\n${focusQuestion}\n\n${personalConcern[profile.concern]||personalConcern.general}\n\n첫째, 월간의 ${outsideGod}을 떠올리게 했던 실제 일을 하나 적습니다. 둘째, 일지의 ${insideGod}에 해당한다고 느낀 가까운 장면을 하나 적습니다. 셋째, 두 장면이 다르면 어느 쪽이 더 지금의 내 선택을 설명하는지 판단하십시오. 이 비교는 무료 계산표에 없는, 자신이 고른 주제에 대한 독립된 읽기 과정입니다.`,
+  `[선택한 질문을 원국의 세 자리로 검증하기]\n${focusQuestion}\n\n${personalConcern[profile.concern]||personalConcern.general}\n\n[이번 주에 확인할 두 장면]\n① ${focusStepPublic}\n② ${focusStepPrivate}\n\n두 장면을 같은 감정으로 묶지 않고 명식의 월간 ${outsideGod}과 일지 ${insideGod}에 각각 연결해 보십시오. 결과가 다르다면 두 기준 중 어느 쪽이 실제 선택에 더 도움이 되었는지 스스로 판단할 수 있습니다.`,
   `[이 보고서만의 한 달짜리 확인법]\n첫째 주에는 ${outsideGod}과 ${insideGod}이 서로 다른 순간을 기록합니다. 둘째 주에는 ${one.trial}. 셋째 주에는 ${two.trial}. 넷째 주에는 기록을 읽고 남길 습관 하나, 멈출 습관 하나를 정합니다.\n\n30일 후 명식은 달라지지 않아도 자신의 답은 달라질 수 있습니다. 전통 간지는 좋은 질문을 만드는 재료이고, 그 질문에 대한 증거는 실제 경험에서만 얻을 수 있습니다.`
  ];
  if(premiumSpecificity.length!==13)throw Error('프리미엄 장별 내용 수 불일치');
@@ -1010,6 +1081,35 @@ ${mainG}: ${familyExamples[mainG]}. ${secG}: ${familyExamples[secG]}.
 [이 해석의 경계]
 ${deepMoney?'재성이 겉에 보인다는 이유로 실제 수입이나 사업 성공을 예측할 수는 없습니다.':'재성의 겉표식이 없더라도 돈을 벌지 못한다는 뜻은 아닙니다.'} 십성 분류는 재무 상태, 투자 적기, 신용도나 부채 상환 가능성을 판정하지 않습니다. 금전 결정은 실제 숫자와 계약 조건을 기준으로 하세요.`;
 
+ // A child born recently should not receive adult-only prescriptions about
+ // running a business, retirement assets or personal financial contracts.
+ // Preserve the calculated pillars while choosing age-appropriate examples.
+ const age=thisYear-(Number(profile.year)||thisYear);
+ if(age>=0&&age<19){
+  sections[13].text=sections[13].text.replace(
+   '[돈을 움직일 때 부딪힐 수 있는 두 선택 기준]',
+   '[용돈과 공동 자원에서 배우는 두 선택 기준]'
+  ).replace(
+   '이 두 원칙을 동시에 충족하지 못했던 최근의 소비·거래·사업 판단 하나를 떠올려 보세요.',
+   '이 두 원칙을 함께 지키기 어려웠던 용돈·선물·공동 준비물의 경험 하나를 떠올려 보세요.'
+  ).replace(
+   '[실제 돈으로 검증하는 세 칸]\n① 들어올 것으로 기대한 돈: 확인된 계약·입금 내역이 있는가?\n② 반드시 나갈 돈: 월별 반복 비용·세금·수수료까지 적었는가?\n③ 실패했을 때 남는 돈: 손실 한도와 중단 조건을 미리 정했는가?',
+   '[용돈과 공동 준비물로 확인하는 세 칸]\n① 쓸 수 있는 돈: 실제로 받은 용돈과 기대만 하는 돈을 구별했는가?\n② 필요한 돈: 함께 준비할 물건과 혼자 사고 싶은 물건을 분리했는가?\n③ 남길 돈: 지금 쓰지 않고 남겨둘 금액을 먼저 정했는가?'
+  );
+  sections[14].text=`[성장하는 동안 지킬 생활의 토대]
+일간 ${dayName}과 월지 ${monthName}의 상징은 앞으로의 운명을 확정하는 근거가 아닙니다. 성장기에는 먼 미래를 미리 정해 놓기보다 지금 실제로 지킬 수 있는 생활을 살피는 편이 좋습니다.
+
+[원국의 두 리듬을 생활에 적용한다면]
+월지 ${monthName}의 12운성 ${monthStage}와 일지 ${dayBranch}의 ${dayStage}는 서로 다른 이름입니다. 학교나 공동 활동에서 요구받는 속도와 나 혼자 쉬거나 배우는 속도가 다른지 돌아보십시오. ${mainG}의 ‘${one.force}’와 ${secG}의 ‘${two.force}’를 억지로 하나의 성격으로 묶을 필요는 없습니다.
+
+[이번 주에 확인할 작은 선택]
+① 공부와 놀이, 쉬는 시간의 순서를 스스로 정해 봅니다.
+② 가족·친구에게 필요한 도움을 추측하지 않고 직접 묻습니다.
+③ 몸이 불편할 때는 참거나 운세로 해석하지 않고 보호자·의료진에게 이야기합니다.
+
+사주는 성장 속도, 질병이나 미래 직업을 판정하지 못합니다. 지금의 경험과 실제 주변의 도움을 우선하세요.`;
+ }
+
  const concernMonth={
   general:['한 달 안에 결정해야 할 일 하나를 정하고 지금 유지할 것·바꿀 것·멈출 것을 구별하기','가장 부담이 큰 선택의 반대 근거를 찾아보기'],
   family:['가까운 사람과 합의가 필요한 생활 규칙 한 가지를 고르기','상대가 직접 요청한 도움과 내가 추측한 도움을 구별하기'],
@@ -1047,7 +1147,8 @@ ${secG}의 관점에서 ${two.trial}. 동시에 ${focusTwo}. 2주차와 방법�
   '가족과 가까운 관계의 경계','재물과 사업 · 선택의 기준','건강 대신 지켜야 할 후반기의 토대',
   guide.title+' · 집중 감정','내 인생의 다음 30일 · 마지막 장'
  ];
- sections.forEach((s,i)=>{s.title='第'+String(i+1).padStart(2,'0')+'章 · '+paidTitles[i]});
+ if(age>=0&&age<19)paidTitles[14]='성장기의 리듬과 회복 · 지금의 토대';
+ sections.forEach((s,i)=>{s.title='第'+String(i+1).padStart(2,'0')+'章 · '+paidTitles[i];if(i>=4)s.text=polishSajuParticles(s.text);});
 
  const subtitle=`일간 ${STEMS[me]}(${STEMS_HANJA[me]}) · 십성·지장간·합충·${daewoon?'대운·':''}3년 세운 · ${sections.length}개 장`;
  return {title:`${day.symbol}의 사주결 심층 감정서`,subtitle, sections, methodology:{season,dayStem:STEMS[me],hidden:roots.length,tenGods:exposed.length+roots.length,daeun:!!daewoon,years:[thisYear,thisYear+1,thisYear+2]}};
