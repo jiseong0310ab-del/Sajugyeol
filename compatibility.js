@@ -84,7 +84,10 @@
    renderPaid(data);return true;
   }
   if(response.status===402){
-   if(data.error==='취소된 주문입니다.'){if(key)write(key,{status:'cancelled'});note('기존 주문이 취소되었습니다. 다시 구매할 수 있습니다.');return null;}
+   if(data.error==='취소된 주문입니다.'){
+    if(key){write(key,{status:'cancelled'});try{sessionStorage.removeItem('sajugyeol_pair_intent_'+key);}catch{}}
+    note('기존 주문이 취소되었습니다. 다시 구매할 수 있습니다.');return null;
+   }
    else if(showPending)note('기존 결제 완료 알림을 기다리고 있습니다. 중복 결제하지 마세요.');
    return false;
   }
@@ -129,10 +132,14 @@
  $('pair-buy').addEventListener('click',async()=>{
   if(!selectedPair||!subjectKey){note('먼저 두 사람의 생년월일로 무료 궁합을 생성해 주세요.');return;}
   const key=subjectKey;
-  const existing=rec(key);
+  let existing=rec(key);
   if(existing&&existing.status!=='cancelled'){
    if(await refreshExisting(key))return;
+   existing=rec(key); // The lookup can change pending -> cancelled; do not reuse its old checkout URL.
    if(existing.status==='paid'){note('이미 구매한 궁합의 확인이 필요합니다. 새 주문을 진행하지 않습니다. 판매자에게 문의해 주세요.');return;}
+  }
+  if(existing?.status==='cancelled'){
+   try{sessionStorage.removeItem('sajugyeol_pair_intent_'+key);}catch{}
   }
   resumeUrl=existing?.status==='pending'?safePaymentLink(existing.url):null;
   modal.hidden=false;document.body.style.overflow='hidden';btn.disabled=true;btn.textContent='결제 가능 여부 확인 중…';
