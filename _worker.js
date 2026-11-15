@@ -1124,8 +1124,11 @@ export default {
   const requestedId=String(data.requestId||'');
   const requestId=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestedId)?requestedId:crypto.randomUUID();
    try{
-   const existing=await env.DB.prepare("SELECT status FROM orders WHERE json_extract(profile,'$.requestId')=? AND status IN ('paid','pending') LIMIT 1").bind(requestId).first();
-   if(existing)return deny('이 결제 요청은 이미 진행 중입니다. 기존 구매 화면에서 확인하고, 복구할 수 없다면 판매자에게 문의해 주세요.',409);
+   const existing=await env.DB.prepare("SELECT status FROM orders WHERE json_extract(profile,'$.requestId')=? LIMIT 1").bind(requestId).first();
+   if(existing){
+    if(existing.status==='cancelled')return json({error:'이전 결제 요청이 취소되었습니다. 새 주문으로 다시 시도해 주세요.',retryAllowed:true},409);
+    return deny('이 결제 요청은 이미 진행 중입니다. 기존 구매 화면에서 확인하고, 복구할 수 없다면 판매자에게 문의해 주세요.',409);
+   }
    }catch{return deny('기존 구매 내역을 확인하지 못했습니다. 중복 결제 방지를 위해 새 주문을 중단했습니다.',503)}
    // The unique primary key also closes the simultaneous-checkout race for one purchase intent.
    const orderId=requestId;const secret=Array.from(crypto.getRandomValues(new Uint8Array(32))).map(x=>x.toString(16).padStart(2,'0')).join('');
