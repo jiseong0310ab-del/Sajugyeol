@@ -221,7 +221,7 @@ function buildSajuStories(p){
   const dayMoment=BRANCH_MOMENTS[p.day.b];
   const crossScene=`월간 ${stems[p.month.s]}의 ${monthGod}${particle(monthGod,'은','는')} ‘${socialImage}’${particle(socialImage,'을','를')}, 일지 ${dayBranch}의 ${dayRootGod}${particle(dayRootGod,'은','는')} ‘${privateImage}’${particle(privateImage,'을','를')} 떠올리게 합니다. ${dayMoment}에서 두 기준이 부딪힌다면 어느 쪽부터 지킬까요?`;
   const shadowHook=`남들에게는 ‘${socialImage}’ 같은 모습이 먼저 보이지만, 혼자 돌아와서는 ‘${privateImage}’ 쪽으로 마음이 향할 수 있습니다. ${dayMoment}에서 시작된 이 장면은 ${stems[p.month.s]}·${dayBranch} 두 자리를 나란히 놓았을 때 펼쳐지는 이야기입니다.`;
-  const moneyHook=`돈 앞에서 월간 ${monthGod}의 ‘${socialImage}’와 일지 ${dayRootGod}의 ‘${privateImage}’가 서로 다른 답을 요구할 수 있습니다. ${dayMoment}${particle(dayMoment,'을','를')} 돈의 문제로 바꾸어 읽으면, 무엇을 얻느냐만큼 누구와 어떤 약속을 남기느냐가 질문이 됩니다.`;
+  const moneyHook=`돈 앞에서 월간 ${monthGod}의 ‘${socialImage}’${particle(socialImage,'과','와')} 일지 ${dayRootGod}의 ‘${privateImage}’${particle(privateImage,'이','가')} 서로 다른 답을 요구할 수 있습니다. ${dayMoment}${particle(dayMoment,'을','를')} 돈의 문제로 바꾸어 읽으면, 무엇을 얻느냐만큼 누구와 어떤 약속을 남기느냐가 질문이 됩니다.`;
   const bondHook=`가까운 사람이 당신에게서 ‘${socialImage}’ 같은 모습을 기대하는 순간에도, 마음은 ‘${privateImage}’ 쪽에 남아 있을 수 있습니다. 일지 ${dayBranch}${particle(dayBranch,'과','와')} 월지 ${branches[p.month.b]}의 관계를 읽는 첫 장면입니다.`;
   const yearHook=`2027년 정미(丁未)의 기운을 일간 ${dayName}에 비추면 ${getGod(p.day.s,3)}${particle(getGod(p.day.s,3),'이라는','라는')} 이름이 나옵니다. 여기에 원국의 월지 ${branches[p.month.b]}${particle(branches[p.month.b],'과','와')} 일지 ${dayBranch}${particle(dayBranch,'이','가')} 만나면서, 이 해의 질문도 다른 결을 갖습니다.`;
   const choiceCost={
@@ -905,7 +905,8 @@ ${guide.action}
   later:{비겁:'오래 지킬 자율성과 부탁할 도움의 균형',식상:'지속 가능한 활동의 속도',재성:'생활비와 나를 위해 남길 시간',관성:'이제 그만 맡아도 되는 책임',인성:'오래 배운 것을 생활 속에 남기는 방법'}
  };
  const focusLens=FOCUS_GROUP_LENS[profile.concern]||FOCUS_GROUP_LENS.general;
- const focusQuestion=`${FOCUS_OPENERS[profile.concern]||FOCUS_OPENERS.general}, 월간 ${STEMS[p.month.s]}(${outsideGod})이 비추는 ‘${focusLens[TEN_GOD_GROUPS[outsideGod]]}’와 일지 ${ZHI[p.day.b]}(${insideGod})에 남은 ‘${focusLens[TEN_GOD_GROUPS[insideGod]]}’ 중 무엇이 지금의 선택을 더 잘 설명할까요?`;
+ const publicFocus=focusLens[TEN_GOD_GROUPS[outsideGod]],privateFocus=focusLens[TEN_GOD_GROUPS[insideGod]];
+ const focusQuestion=`${FOCUS_OPENERS[profile.concern]||FOCUS_OPENERS.general}, 월간 ${STEMS[p.month.s]}(${outsideGod})이 비추는 ‘${publicFocus}’${hangulParticle(publicFocus,'과','와')} 일지 ${ZHI[p.day.b]}(${insideGod})에 남은 ‘${privateFocus}’ 중 무엇이 지금의 선택을 더 잘 설명할까요?`;
  const FOCUS_EXPERIMENTS={
   general:['미루고 있는 선택 하나를 실제 실행·중단 조건으로 나눠 적습니다.','가까운 생활에서 같은 선택이 어떤 비용을 남기는지 따로 확인합니다.'],
   family:['내가 먼저 정한 가족의 규칙 하나를 적고 당사자가 동의했는지 확인합니다.','조언하려던 순간에 상대가 실제로 원한 도움을 다시 물어봅니다.'],
