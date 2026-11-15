@@ -669,6 +669,7 @@ async function restoreSubjectPurchase(){
   if(resp.status===402){
    if(data.error==='취소된 주문입니다.'){
     updateSubjectPurchase(subject,{status:'cancelled'});
+    try{sessionStorage.removeItem('sajugyeol_intent_'+subject);}catch{}
     setPaymentNote('이 출생정보의 구매는 취소되어 무료 풀이만 표시합니다.');
    }else{
     setPaymentNote('이 출생정보의 기존 결제 요청이 아직 완료되지 않았습니다. 중복 결제에 주의해 주세요.');
@@ -787,6 +788,9 @@ async function openCheckout(){
  if(!premiumInput){setPaymentNote('먼저 무료 사주를 계산해 주세요.');$('saju-form').scrollIntoView({behavior:'smooth'});return;}
  // A paid reading must not cause another charge when the same subject is selected.
  let rec=activeSubjectKey?getSubjectPurchase(activeSubjectKey):null;
+ if(rec?.status==='cancelled'){
+  try{sessionStorage.removeItem('sajugyeol_intent_'+activeSubjectKey);}catch{}
+ }
  if(rec&&rec.status!=='cancelled'){
   if(await restoreSubjectPurchase())return;
   rec=getSubjectPurchase(activeSubjectKey);
