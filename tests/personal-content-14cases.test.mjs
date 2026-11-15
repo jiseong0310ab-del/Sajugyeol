@@ -48,6 +48,13 @@ function badParticleExamples(text){
    if(pattern.test(text))errors.push(word+suffix);
   }
  }
+ for(const [,quoted,suffix] of text.matchAll(/‘([^’]+)’(은|는|이|가|을|를|과|와)/g)){
+  const last=quoted.at(-1),code=last.charCodeAt(0);
+  if(code<0xac00||code>0xd7a3)continue;
+  const hasJong=(code-0xac00)%28!==0;
+  const forbidden=hasJong?['는','가','를','와']:['은','이','을','과'];
+  if(forbidden.includes(suffix))errors.push('‘'+quoted+'’'+suffix);
+ }
  return errors;
 }
 
