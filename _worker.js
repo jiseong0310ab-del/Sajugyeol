@@ -338,9 +338,11 @@ function cleanBirth(v){
  if(h!==null&&(!Number.isInteger(h)||h<0||h>23||!Number.isInteger(mi)||mi<0||mi>59))return null;
  return {y:v.y,m:v.m,d:v.d,h,mi};
 }
+const COMPAT_RELATION_TYPES=new Set(['couple','married','friend','family','colleague']);
 function cleanCompatibility(v){
- const a=cleanBirth(v?.a),b=cleanBirth(v?.b);
- return a&&b?{kind:'compatibility',a,b}:null;
+ const a=cleanBirth(v?.a),b=cleanBirth(v?.b),relationshipType=v?.relationshipType;
+ if(relationshipType!=null&&!COMPAT_RELATION_TYPES.has(relationshipType))return null;
+ return a&&b?{kind:'compatibility',a,b,...(relationshipType?{relationshipType}:{})}:null;
 }
 function dayByBirth(v){
  const n=Math.round((Date.UTC(v.y,v.m-1,v.d)-Date.UTC(2000,0,1))/86400000);
@@ -587,9 +589,25 @@ function fullCompatibilityReport(pair,analysisYear=2027){
  sections[13].text+='\n\n이 달력은 두 사람에게 같은 사건이 생긴다는 예언이 아닙니다. 예를 들어 1월의 월간은 첫째에게 '+tenGod(a.day.s,compatChart({y:year,m:1,d:15,h:null,mi:null}).month.s)+', 둘째에게 '+asRole(tenGod(b.day.s,compatChart({y:year,m:1,d:15,h:null,mi:null}).month.s))+' 비칩니다. '+(a.day.s===b.day.s?'같은 일간을 지닌 두 사람에게는 같은 십성 이름이 붙습니다. 그러나 각자의 다른 기둥까지 일치하는 것은 아닙니다.':'한 달을 함께 살더라도 두 일간에서 읽는 관계의 이름이 달라진다는 것을 확인하는 표입니다.')+' 일정이나 결정의 주제를 정리하는 데 쓰되, 화해하거나 헤어질 날짜를 표시하지는 마십시오.';
  sections[14].text+='\n\n두 사람에게 남기는 약속은 막연히 “서로 이해하자”가 아닙니다. 첫째의 일지 '+together(ZHI[a.day.b])+' 둘째의 일지 '+ZHI[b.day.b]+'에서 '+subject(dayRel)+' 나타나므로, 감정이 격해진 날에는 대화를 다시 시작할 시각부터 정하는 약속을 생각해 볼 수 있습니다. 월지의 관계 '+object(monthRel)+' 생각하면 돈·시간·집안일 가운데 어느 문제를 함께 정해야 하는지도 달라집니다. 연지 '+topic(yearRel)+' 가까운 가족이나 바깥 기대와 둘만의 약속 사이에 경계가 필요한지를 묻습니다. 각 약속은 서로 다른 명식의 자리에서 출발했습니다.';
  sections[15].text+='\n\n처음에는 두 사람의 일간 '+together(STEMS[a.day.s])+' '+STEMS[b.day.s]+'만 보였을 것입니다. 이제는 월간 '+together(STEMS[a.month.s])+' '+STEMS[b.month.s]+', 일지 '+together(ZHI[a.day.b])+' '+ZHI[b.day.b]+', 연지 '+together(ZHI[a.year.b])+' '+subject(ZHI[b.year.b])+' 서로 다른 층위를 지닌다는 것을 알 수 있습니다. 첫째에게 '+asRole(tenAB)+' 비치는 행동이 둘째의 눈에는 '+tenBA+'의 언어로 되돌아옵니다. 서로의 미래를 아는 것과, 서로가 다르게 해석할 수 있는 이유를 이해하는 것은 다른 일입니다. 이 명서는 두 번째 일을 위해 쓰였습니다.';
+ const contexts={
+  couple:{label:'연인·썸',title:'처음 끌렸을 때 보이지 않던 기대',focus:'연락과 애정 표현',scene:'한 사람은 자주 연락하는 일이 안정감이고, 다른 사람은 각자의 시간을 존중하는 일이 배려일 수 있습니다.',question:'서로 편안하게 느끼는 연락의 방식과 빈도를 직접 확인해 보세요.'},
+  married:{label:'부부',title:'함께 살며 드러나는 서로 다른 기준',focus:'살림과 역할 분담',scene:'같은 공간에 살아도 집안일과 공동 지출을 끝냈다고 여기는 기준이 다를 수 있습니다.',question:'함께 지키는 생활 약속 한 가지의 담당자와 변경 조건을 적어 보세요.'},
+  friend:{label:'친구',title:'친구 사이에 생기는 기대의 차이',focus:'거리감과 신뢰',scene:'연락이 뜸해지거나 함께 보내는 시간이 달라져도 우정이 사라진 뜻은 아닐 수 있습니다.',question:'서운했던 한 장면을 사실과 추측으로 나누고 서로에게 물어보세요.'},
+  family:{label:'가족',title:'보호와 독립성 사이의 다른 기준',focus:'걱정과 선택권',scene:'가족을 위한 조언이 다른 사람에게는 선택권을 빼앗기는 느낌으로 들릴 수 있습니다.',question:'서로에게 필요한 도움과 각자가 직접 결정할 영역을 확인해 보세요.'},
+  colleague:{label:'직장·동료',title:'함께 일할 때 드러나는 업무의 속도',focus:'결정권과 협업의 방식',scene:'같은 목표 앞에서도 한쪽은 빠른 실행을, 다른 쪽은 절차 확인을 먼저 원할 수 있습니다.',question:'최종 결정권, 공유할 정보, 완료 조건을 명확히 적어 보세요.'}
+ };
+ const selectedContext=contexts[pair.relationshipType];
+ if(selectedContext){
+  sections[2].title='第三章 · '+selectedContext.title;
+  sections[0].text+='\n\n[선택한 관계 · '+selectedContext.label+']\n이 인연서는 '+selectedContext.focus+'을(를) 하나의 실생활 질문으로 함께 읽습니다. 관계 유형은 사용자가 선택한 읽기 관점이지 실제 마음을 알아낸 결과가 아닙니다.';
+  sections[3].text+='\n\n['+selectedContext.label+' 관계의 구체적인 장면]\n'+selectedContext.scene+' 이 상징이 실제 모습과 얼마나 맞는지는 두 사람만이 확인할 수 있습니다.';
+  sections[6].text+='\n\n[생활에서 살펴볼 기대의 차이]\n일지의 친밀한 감정과 월지의 생활 환경을 구분해 '+selectedContext.focus+'을(를) 돌아봅니다. '+selectedContext.scene;
+  sections[14].text+='\n\n['+selectedContext.label+'에게 제안하는 실천 질문]\n'+selectedContext.question;
+ }
+
  const dates='[입력된 두 사람의 생일]\n첫 사람 '+pair.a.y+'년 '+pair.a.m+'월 '+pair.a.d+'일'+(pair.a.h===null?' (태어난 시간 미상)':' '+String(pair.a.h).padStart(2,'0')+':'+String(pair.a.mi).padStart(2,'0'))+'\n둘째 사람 '+pair.b.y+'년 '+pair.b.m+'월 '+pair.b.d+'일'+(pair.b.h===null?' (태어난 시간 미상)':' '+String(pair.b.h).padStart(2,'0')+':'+String(pair.b.mi).padStart(2,'0'));
  sections.at(-1).text=dates+'\n\n'+sections.at(-1).text;
- return {kind:'compatibility',title:n(a.day)+' × '+n(b.day)+' · 두 사람의 심층 합혼서',subtitle:'연·월·일'+(a.hour&&b.hour?'·시':'')+' 명식 교차 분석 · '+sections.length+'개 장 · '+year+'년 월별 지도',sections,basis:sections.at(-1).text,pair};
+ return {kind:'compatibility',title:n(a.day)+' × '+n(b.day)+' · 두 사람의 심층 합혼서',subtitle:'연·월·일'+(a.hour&&b.hour?'·시':'')+' 명식 교차 분석 · '+sections.length+'개 장 · '+year+'년 월별 지도'+(selectedContext?' · '+selectedContext.label+' 맞춤 해석':''),sections,basis:sections.at(-1).text,pair};
 }
 
 // 사주결 v6 · 명리 표준 기초 계산을 바탕으로 한 서사형 보고서.
