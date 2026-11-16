@@ -21,13 +21,15 @@
   const a=birth('a'),b=birth('b');
   if(!valid(a)||!valid(b))throw Error('두 사람 모두 양력 생년월일을 정확히 입력해 주세요.');
   for(const x of [a,b])if(x.h!==null&&(!Number.isInteger(x.h)||x.h<0||x.h>23||!Number.isInteger(x.mi)||x.mi<0||x.mi>59))throw Error('태어난 시각은 00:00~23:59 사이로 입력해 주세요.');
-  return {a,b};
+  const relationshipType=$('relationship-type')?.value||'';
+  return {a,b,...(relationshipType?{relationshipType}:{})};
  }
  async function fingerprint(pair){
   // Preserve receipts of existing purchases made before optional birth times were added.
-  const legacy=pair.a.h===null&&pair.b.h===null;
+  const typed=Boolean(pair.relationshipType);
+  const legacy=!typed&&pair.a.h===null&&pair.b.h===null;
   const payload=legacy?{a:{y:pair.a.y,m:pair.a.m,d:pair.a.d},b:{y:pair.b.y,m:pair.b.m,d:pair.b.d}}:pair;
-  const bytes=new TextEncoder().encode((legacy?'sajugyeol-compatibility-v1|':'sajugyeol-compatibility-v2|')+JSON.stringify(payload));
+  const bytes=new TextEncoder().encode((typed?'sajugyeol-compatibility-v3|':legacy?'sajugyeol-compatibility-v1|':'sajugyeol-compatibility-v2|')+JSON.stringify(payload));
   const digest=await crypto.subtle.digest('SHA-256',bytes);
   return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('');
  }
@@ -74,6 +76,7 @@
    if(!key){key=data.subjectKey;}
    if(key)write(key,{token,status:'paid',pair:data.pair});
    selectedPair=data.pair;subjectKey=key;
+   $('relationship-type').value=selectedPair.relationshipType||'';
    if(selectedPair){
     for(const [prefix,person] of [['a',selectedPair.a],['b',selectedPair.b]]){
      $(prefix+'y').value=person.y;$(prefix+'m').value=person.m;$(prefix+'d').value=person.d;
@@ -174,6 +177,7 @@
    location.assign(url);
   }catch(e){$('pair-checkout-note').textContent=e.message;btn.textContent='결제 요청 다시 확인';btn.disabled=false;processing=false;}
  });
+ $('relationship-type').addEventListener('change',()=>{selectedPair=null;subjectKey=null;$('pair-offer').hidden=true;note('관계 유형이 바뀌었어요. 무료 궁합을 다시 생성하면 새 유형이 적용됩니다.');});
  $('pair-copy').addEventListener('click',async()=>{
   const title=$('pair-paid-title').textContent;
   const content=[title,...[...$('pair-paid-chapters').children].map(x=>x.innerText)].join('\n\n');
