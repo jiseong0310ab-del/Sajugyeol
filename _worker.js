@@ -1245,7 +1245,20 @@ ${secG}의 관점에서 ${two.trial}. 동시에 ${focusTwo}. 2주차와 방법�
   guide.title+' · 집중 감정','내 인생의 다음 30일 · 마지막 장'
  ];
  if(age>=0&&age<19)paidTitles[14]='성장기의 리듬과 회복 · 지금의 토대';
- sections.forEach((s,i)=>{s.title='第'+String(i+1).padStart(2,'0')+'章 · '+paidTitles[i];if(i>=4)s.text=polishSajuParticles(s.text);});
+ // Keep month-by-month calculations, but avoid repeating the same raw null-relation label.
+ sections.forEach((chapter,i)=>{
+  chapter.title='第'+String(i+1).padStart(2,'0')+'章 · '+paidTitles[i];
+  chapter.text=chapter.text
+   .replace(/사이에는 대표 육합·충 없음이라는 분류가 있습니다\./g,'사이에는 대표적인 육합·충 관계가 확인되지 않습니다.')
+   .replace(/사이의 전통 분류는 대표 육합·충 없음입니다\./g,'사이에는 대표적인 육합·충이 확인되지 않습니다.')
+   .replace(/대표 육합·충 없음/g,'별도 합·충 표식 없음')
+   .replace(/주요 육합·충 표식 없음/g,'뚜렷한 합·충 표식 없음');
+  if(i===11){
+   chapter.text=chapter.text.replace(/(일지 [가-힣]+|월지 [가-힣]+): 별도 합·충 표식 없음/g,'$1: —');
+   chapter.text='[월별 표기 안내] — 는 대표적인 육합·충 관계가 확인되지 않은 자리입니다. 아래 월별 계산 근거는 모두 그대로 제공합니다.\n\n'+chapter.text;
+  }
+  if(i>=4)chapter.text=polishSajuParticles(chapter.text);
+ });
 
  const subtitle=`일간 ${STEMS[me]}(${STEMS_HANJA[me]}) · 십성·지장간·합충·${daewoon?'대운·':''}3년 세운 · ${sections.length}개 장`;
  return {title:`${day.symbol}의 사주결 심층 감정서`,subtitle, sections, quickAnswers, methodology:{season,dayStem:STEMS[me],hidden:roots.length,tenGods:exposed.length+roots.length,daeun:!!daewoon,years:[thisYear,thisYear+1,thisYear+2]}};
