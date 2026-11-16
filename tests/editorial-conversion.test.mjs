@@ -46,3 +46,19 @@ test('both offers disclose exact scope, fee and uncertainty',()=>{
   assert.match(page,/미래 사건|관계의 미래/);
  }
 });
+
+test('production HTML is complete and executable, including the final inline script',()=>{
+ assert.equal((home.match(/<script\b/g)||[]).length,(home.match(/<\/script>/g)||[]).length,'each script tag must close; a truncated deploy breaks all free readings');
+ assert.ok(home.trimEnd().endsWith('</html>'),'HTML must include the end of the document');
+ assert.match(home,/initOptions\(\);[\s\S]*?\}\)\(\);\s*<\/script>/,'main reading code must close its IIFE before the script tag');
+ assert.match(home,/<script src="\/free-report\.js" defer><\/script><\/body><\/html>/,'free-report script must remain part of the document');
+});
+
+test('free reading shows a chart-specific teaser before inviting payment',()=>{
+ assert.match(home,/id="invitation-personal-snippet"/);
+ assert.match(home,/story\.lead\.split\('\\n\\n'\)\[0\]/);
+ assert.match(home,/무료 정밀 풀이도 아래에서 계속됩니다/);
+ assert.match(home,/id="personal-premium-line1"/);
+ assert.match(home,/id="personal-premium-line2"/);
+ assert.match(home,/돈과 인연, 2027년의 흐름까지/);
+});
