@@ -599,6 +599,16 @@ function fullCompatibilityReport(pair,analysisYear=2027){
  const selectedContext=contexts[pair.relationshipType];
  if(selectedContext){
   sections[2].title='第三章 · '+selectedContext.title;
+  if(pair.relationshipType!=='couple'){
+   sections[3].text=sections[3].text.replace(/^끌림은 상대의 한 장면만 보고 시작될 수 있습니다\./,'상대를 이해하는 일은 첫인상 한 장면만으로 끝나지 않습니다.');
+   const lifeHeadings={married:'같은 집에서 드러나는 생활의 계절',friend:'친구 사이에 다른 만남과 연락의 리듬',family:'가족의 생활에서 서로 다른 속도',colleague:'함께 일할 때 다른 일정과 실행의 리듬'};
+   sections[6].title='第七章 · '+lifeHeadings[pair.relationshipType];
+   if(pair.relationshipType==='friend')sections[6].text=sections[6].text.replace('집안일이나 생활의 리듬에서','만나는 약속과 연락의 리듬에서');
+   if(pair.relationshipType==='colleague'){
+    sections[6].text=sections[6].text.replace('집안일이나 생활의 리듬에서','업무 일정과 협업의 순서에서');
+    sections[7].title='第八章 · 서로 다른 배경에서 가져온 기준';
+   }
+  }
   sections[0].text+='\n\n[선택한 관계 · '+selectedContext.label+']\n이 인연서는 '+selectedContext.focus+'을(를) 하나의 실생활 질문으로 함께 읽습니다. 관계 유형은 사용자가 선택한 읽기 관점이지 실제 마음을 알아낸 결과가 아닙니다.';
   sections[3].text+='\n\n['+selectedContext.label+' 관계의 구체적인 장면]\n'+selectedContext.scene+' 이 상징이 실제 모습과 얼마나 맞는지는 두 사람만이 확인할 수 있습니다.';
   sections[6].text+='\n\n[생활에서 살펴볼 기대의 차이]\n일지의 친밀한 감정과 월지의 생활 환경을 구분해 '+selectedContext.focus+'을(를) 돌아봅니다. '+selectedContext.scene;
@@ -1158,6 +1168,21 @@ ${secG}의 관점에서 ${two.trial}. 동시에 ${focusTwo}. 2주차와 방법�
 
 [30일 후 다시 열어볼 기록]
 ‘월간 ${outsideGod}에서 받은 기대 / 일지 ${insideGod}에서 실제 필요했던 것 / ${mainG}·${secG} 중 더 도움이 된 실험’을 나란히 읽습니다. 운세가 맞았는지보다 어떤 행동을 바꾸었는지가 더 검증 가능한 결과입니다.`;
+
+ // Calendar highlights are selected from actual natal branch relationships, not
+ // lucky/unlucky predictions. Every year month still appears in the full table.
+ const monthlyBranch2027=[1,2,3,4,5,6,7,8,9,10,11,0];
+ const focusMonths=monthlyBranch2027.flatMap((branch,i)=>{
+  const dayMark=relationOf(branch,p.day.b),socialMark=relationOf(branch,p.month.b);
+  const marks=[dayMark==='육합'?'가까운 생활에서 맞물리는 합':dayMark==='육충'?'가까운 생활에서 조율할 충':'',
+   socialMark==='육합'?'사회적 역할에서 맞물리는 합':socialMark==='육충'?'사회적 역할에서 조율할 충':''].filter(Boolean);
+  return marks.length?[{index:i+1,marks,topic:monthScenes[i][0]}]:[];
+ }).slice(0,3);
+ if(focusMonths.length){
+  sections[11].text='[2027년, 내 명식과 만나는 주요 달 세 가지]\n'+
+   focusMonths.map(x=>x.index+'월 · '+x.topic+' — '+x.marks.join(' / ')+'. 이때 실제 일정과 약속을 점검할 질문으로 읽으세요.').join('\n')+
+   '\n\n명식의 일지·월지와 2027년 월지 사이의 육합·육충 표식만을 골랐습니다. 좋은 일·나쁜 일이 발생한다는 예측이 아니며, 각 월의 절기 전후에는 간지가 달라질 수 있습니다.\n\n'+sections[11].text;
+ }
 
  // Paid answers are computed on the server, never included in the public teaser.
  const currentDaeun=daewoon?[...daewoon].reverse().find(c=>c.year<=thisYear):null;
