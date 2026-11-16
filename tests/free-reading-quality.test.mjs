@@ -77,7 +77,7 @@ test('free overview is visible and complete technical tables remain openable wit
 
 test('the landing page promises the actual free scope before asking for payment',()=>{
  const html=readFileSync(resolve(root,'index.html'),'utf8');
- assert.match(html,/네 기둥과 십성·오행, 삶의 네 장면까지 먼저 무료로 읽으세요/);
+ assert.match(html,/태어난 여덟 글자에서 나의 기질과 인연, 돈 앞의 선택을 먼저 무료로 읽어보세요/);
  assert.match(html,/결제하지 않아도 계산 근거를 끝까지 확인할 수 있습니다/);
  assert.match(html,/무료와 유료 감정 범위 비교/);
  assert.match(html,/10,000원/);
