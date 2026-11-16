@@ -143,10 +143,22 @@
   }catch(e){calculatedPairSnapshot=null;selectedPair=null;subjectKey=null;$('pair-offer').hidden=true;note(e.message);}
  });
  const modal=$('pair-checkout-modal'),btn=$('pair-submit');
- const close=()=>{if(processing)return;modal.hidden=true;document.body.style.overflow='';};
+ const close=()=>{
+  if(processing)return;modal.hidden=true;document.body.style.overflow='';
+  if(pairFocusReturn?.isConnected)pairFocusReturn.focus();
+ };
  $('pair-close').addEventListener('click',close);
  modal.addEventListener('click',event=>{if(event.target===modal)close();});
- document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!modal.hidden)close();});
+ document.addEventListener('keydown',event=>{
+  if(modal.hidden)return;
+  if(event.key==='Escape'){event.preventDefault();close();return;}
+  if(event.key!=='Tab')return;
+  const focusable=[...modal.querySelectorAll('button:not([disabled]),input:not([disabled]),a[href]')].filter(el=>el.offsetParent!==null&&!el.hidden);
+  if(!focusable.length)return;
+  const first=focusable[0],last=focusable[focusable.length-1];
+  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+ });
  $('pair-buy').addEventListener('click',async()=>{
   if(!currentPair()){note('출생정보를 다시 계산한 뒤 구매해 주세요.');return;}
   const key=subjectKey;
@@ -170,6 +182,7 @@
    if(location.protocol!=='https:')throw Error('HTTPS에서만 결제할 수 있습니다.');
    const r=await fetch('/api/health',{cache:'no-store'});
    const health=await r.json();
+   if(!currentPair())throw Error('출생정보가 변경됐습니다. 다시 계산해 주세요.');
    if(!r.ok||!health.paymentReady||health.price!==10000)throw Error('결제 시스템이 준비되지 않았습니다.');
    if(existing?.status==='pending'&&!resumeUrl)throw Error('진행 중인 주문의 결제 주소를 복구할 수 없습니다. 중복 청구 방지를 위해 새 결제를 막았습니다. 판매자에게 문의해 주세요.');
    btn.textContent=resumeUrl?'기존 결제 계속하기':'10,000원 결제창으로 이동';btn.disabled=false;
@@ -178,6 +191,7 @@
  });
  $('pair-checkout-form').addEventListener('submit',async(event)=>{
   event.preventDefault();if(btn.disabled||processing)return;
+  if(!currentPair()){$('pair-checkout-note').textContent='출생정보를 다시 계산한 뒤 결제해 주세요.';return;}
   if(resumeUrl){location.assign(resumeUrl);return;}
   const phone=$('pair-phone').value.replace(/\D/g,'');
   if(!/^01[016789]\d{7,8}$/.test(phone)){$('pair-checkout-note').textContent='한국 휴대전화번호 10~11자리를 입력해 주세요.';return;}
