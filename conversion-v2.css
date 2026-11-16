@@ -111,6 +111,7 @@
 .sealed-invitation-copy{min-width:0}.sealed-invitation-copy span{display:block;margin-bottom:7px;font-size:10px;font-weight:800;letter-spacing:.11em;color:#dbbd84}
 .sealed-invitation-copy h3{margin:0;color:#fbe4b1;font:700 clamp(18px,2.2vw,23px)/1.5 var(--serif);word-break:keep-all}
 .sealed-invitation-copy p{margin:6px 0 0;font-size:12px;line-height:1.75;color:#c5cac0;word-break:keep-all}
+.sealed-invitation-copy .sealed-invitation-personal:not(:empty){margin-top:13px;padding:11px 13px;border-left:2px solid #d9b56e;background:#edca7f0b;border-radius:0 9px 9px 0;color:#f3ddb4;font-size:12px;line-height:1.9}
 .sealed-invitation-link{position:relative;z-index:1;display:inline-flex;justify-content:center;align-items:center;gap:10px;min-height:46px;padding:10px 16px;border:1px solid #e1bd72;border-radius:999px;color:#251b12;background:linear-gradient(130deg,#fff0bd,#d5ae68);font-size:12px;font-weight:800;text-decoration:none;white-space:nowrap;box-shadow:0 8px 22px #0005}
 .sealed-invitation-link:hover{background:#fff0bd;transform:translateY(-1px)}
 
