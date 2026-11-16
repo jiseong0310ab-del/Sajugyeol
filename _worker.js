@@ -613,6 +613,19 @@ function fullCompatibilityReport(pair,analysisYear=2027){
   sections[3].text+='\n\n['+selectedContext.label+' 관계의 구체적인 장면]\n'+selectedContext.scene+' 이 상징이 실제 모습과 얼마나 맞는지는 두 사람만이 확인할 수 있습니다.';
   sections[6].text+='\n\n[생활에서 살펴볼 기대의 차이]\n일지의 친밀한 감정과 월지의 생활 환경을 구분해 '+selectedContext.focus+'을(를) 돌아봅니다. '+selectedContext.scene;
   sections[14].text+='\n\n['+selectedContext.label+'에게 제안하는 실천 질문]\n'+selectedContext.question;
+  // The base chapters were initially written for romantic partners. Adapt
+  // their language where the user selects a non-romantic relationship.
+  if(pair.relationshipType!=='couple'&&pair.relationshipType!=='married'){
+   sections[2].text=sections[2].text.replace(/배우자 자리/g,'서로 가까운 자리').replace(/끌림/g,'첫인상의 호감');
+   sections[3].text=sections[3].text.replace(/끌림은 상대의 한 장면만 보고 시작될 수 있습니다\./,'관계의 첫인상은 상대의 한 장면만 보고 생길 수 있습니다.').replace(/다정함/g,'배려');
+   sections[12].text=sections[12].text.replace(/사랑의 유무/g,'관계를 소중히 여기는 마음');
+   sections[13].text=sections[13].text.replace(/화해·이별·결혼/g,'관계의 변화를 결정하는 일');
+   sections[15].title='終章 · 서로 다른 기준을 이해하며 관계를 이어가기';
+   sections[6].title='第七章 · '+(pair.relationshipType==='colleague'?'함께 일할 때의 일정과 책임':pair.relationshipType==='friend'?'각자의 일상과 만남의 리듬':'서로 다른 생활의 계절');
+   if(pair.relationshipType==='colleague')sections[6].text=sections[6].text.replace(/집안일/g,'업무 분담').replace(/생활의 리듬/g,'업무 진행의 리듬');
+  }
+  sections[5].text+='\n\n['+selectedContext.label+'의 의사소통을 위한 점검]\n'+selectedContext.question;
+  sections[12].text+='\n\n[관계의 우선순위를 점검하기]\n일지 '+dayRel+'과 월지 '+monthRel+'을 비교하고, '+selectedContext.focus+'이라는 실제 대화 주제를 선택해 두 사람의 서로 다른 기준을 물어보세요.';
  }
 
  const dates='[입력된 두 사람의 생일]\n첫 사람 '+pair.a.y+'년 '+pair.a.m+'월 '+pair.a.d+'일'+(pair.a.h===null?' (태어난 시간 미상)':' '+String(pair.a.h).padStart(2,'0')+':'+String(pair.a.mi).padStart(2,'0'))+'\n둘째 사람 '+pair.b.y+'년 '+pair.b.m+'월 '+pair.b.d+'일'+(pair.b.h===null?' (태어난 시간 미상)':' '+String(pair.b.h).padStart(2,'0')+':'+String(pair.b.mi).padStart(2,'0'));
