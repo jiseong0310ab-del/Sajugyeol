@@ -31,8 +31,24 @@ const example = (i) => ({
   hour: i % 3 === 0 ? null : pillar(i + 37)
 });
 
-test('free teaser and paid report use an identical story engine', () => {
-  assert.equal(freeStoryCode, paidStoryCode);
+const makeFreeStories = new Function(freeStoryCode + '\nreturn buildSajuStories;')();
+
+test('public teaser matches each paid chapter lead but contains no paid continuation', () => {
+  assert.doesNotMatch(freeStoryCode, /continuation\\s*:/);
+  assert.doesNotMatch(freeStoryCode, /relationReading|crossScene|hourFocus|\\[명식의 실마리\\]/);
+  for (let i = 0; i < 120; i++) {
+    const p = example(i);
+    const visible = makeFreeStories(p);
+    const paid = makeStories(p);
+    assert.equal(visible.length, 4);
+    for (let j = 0; j < 4; j++) {
+      assert.equal(visible[j].lead, paid[j].lead);
+      assert.equal(visible[j].title, paid[j].title);
+      assert.equal(visible[j].continuation, undefined);
+      assert.ok(paid[j].continuation.length > 150);
+      assert.ok(!freeStoryCode.includes(paid[j].continuation));
+    }
+  }
 });
 
 test('120 chart/profile combinations preserve four stories and seventeen chapters', () => {
