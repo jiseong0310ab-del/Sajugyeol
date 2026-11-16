@@ -6,6 +6,18 @@
  const idFor=['ay','am','ad','by','bm','bd','atime','btime'];
  const payDomains=new Set(['payapp.kr','www.payapp.kr','m.payapp.kr']);
  let selectedPair=null,subjectKey=null,resumeUrl=null,processing=false,previewSequence=0;
+ let calculatedPairSnapshot=null,calcVersion=0,pairFocusReturn=null;
+ const pairFormSignature=()=>JSON.stringify([...idFor.map(id=>$(id)?.value||''),$('relationship-type')?.value||'']);
+ const currentPair=()=>Boolean(selectedPair&&subjectKey&&calculatedPairSnapshot&&calculatedPairSnapshot===pairFormSignature());
+ function invalidateChangedPair(){
+  if(!calculatedPairSnapshot||calculatedPairSnapshot===pairFormSignature())return;
+  ++calcVersion;++previewSequence;calculatedPairSnapshot=null;selectedPair=null;subjectKey=null;resumeUrl=null;
+  $('pair-offer').hidden=true;$('pair-paid').hidden=true;$('pair-evidence-preview').hidden=true;
+  $('result').classList.remove('active');
+  note('출생정보 또는 관계 유형이 변경됐습니다. 무료 궁합을 다시 계산한 뒤 구매해 주세요.');
+ }
+ $('form').addEventListener('input',invalidateChangedPair);
+ $('form').addEventListener('change',invalidateChangedPair);
  const note=(message)=>{$('pair-payment-status').textContent=message;};
  function pairFromForm(){
   const birth=(prefix)=>{
@@ -83,6 +95,7 @@
      $(prefix+'time').value=person.h==null?'':String(person.h).padStart(2,'0')+':'+String(person.mi??0).padStart(2,'0');
     }
    }
+   calculatedPairSnapshot=pairFormSignature();
    note('결제 확인이 완료되었습니다. 구매했던 두 사람의 명서를 열었습니다.');
    renderPaid(data);return true;
   }
@@ -117,23 +130,37 @@
  }
  $('form').addEventListener('submit',async()=>{
   try{
-   selectedPair=pairFromForm();
+   const snapshot=pairFormSignature(),version=++calcVersion;
+   selectedPair=pairFromForm();calculatedPairSnapshot=snapshot;subjectKey=null;
    const next=await fingerprint(selectedPair);
+   if(version!==calcVersion||snapshot!==pairFormSignature()||!selectedPair)return;
    subjectKey=next;
    $('pair-offer').hidden=false;
    $('pair-paid').hidden=true;
    note('두 사람의 무료 궁합을 확인했습니다. 심층 인연서는 입력한 두 사람만을 위해 만들어집니다.');
    void showFreeEvidence(selectedPair);
    await refreshExisting(next);
-  }catch(e){note(e.message);}
+  }catch(e){calculatedPairSnapshot=null;selectedPair=null;subjectKey=null;$('pair-offer').hidden=true;note(e.message);}
  });
  const modal=$('pair-checkout-modal'),btn=$('pair-submit');
- const close=()=>{if(processing)return;modal.hidden=true;document.body.style.overflow='';};
+ const close=()=>{
+  if(processing)return;modal.hidden=true;document.body.style.overflow='';
+  if(pairFocusReturn?.isConnected)pairFocusReturn.focus();
+ };
  $('pair-close').addEventListener('click',close);
  modal.addEventListener('click',event=>{if(event.target===modal)close();});
- document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!modal.hidden)close();});
+ document.addEventListener('keydown',event=>{
+  if(modal.hidden)return;
+  if(event.key==='Escape'){event.preventDefault();close();return;}
+  if(event.key!=='Tab')return;
+  const focusable=[...modal.querySelectorAll('button:not([disabled]),input:not([disabled]),a[href]')].filter(el=>el.offsetParent!==null&&!el.hidden);
+  if(!focusable.length)return;
+  const first=focusable[0],last=focusable[focusable.length-1];
+  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+ });
  $('pair-buy').addEventListener('click',async()=>{
-  if(!selectedPair||!subjectKey){note('먼저 두 사람의 생년월일로 무료 궁합을 생성해 주세요.');return;}
+  if(!currentPair()){note('출생정보를 다시 계산한 뒤 구매해 주세요.');return;}
   const key=subjectKey;
   let existing=rec(key);
   if(existing&&existing.status!=='cancelled'){
@@ -145,7 +172,9 @@
    try{sessionStorage.removeItem('sajugyeol_pair_intent_'+key);}catch{}
   }
   resumeUrl=existing?.status==='pending'?safePaymentLink(existing.url):null;
-  modal.hidden=false;document.body.style.overflow='hidden';btn.disabled=true;btn.textContent='결제 가능 여부 확인 중…';
+  if(!currentPair())return;
+  pairFocusReturn=document.activeElement;
+  modal.hidden=false;document.body.style.overflow='hidden';$('pair-close').focus();btn.disabled=true;btn.textContent='결제 가능 여부 확인 중…';
   $('pair-phone').hidden=Boolean(resumeUrl);$('pair-phone').required=!resumeUrl;
   modal.querySelector('label[for="pair-phone"]').hidden=Boolean(resumeUrl);
   $('pair-checkout-note').textContent=resumeUrl?'기존 주문이 있습니다. 새 결제를 만들지 않고 기존 주소로 이동합니다.':'페이앱 연결 상태를 확인하고 있습니다.';
@@ -153,6 +182,7 @@
    if(location.protocol!=='https:')throw Error('HTTPS에서만 결제할 수 있습니다.');
    const r=await fetch('/api/health',{cache:'no-store'});
    const health=await r.json();
+   if(!currentPair())throw Error('출생정보가 변경됐습니다. 다시 계산해 주세요.');
    if(!r.ok||!health.paymentReady||health.price!==10000)throw Error('결제 시스템이 준비되지 않았습니다.');
    if(existing?.status==='pending'&&!resumeUrl)throw Error('진행 중인 주문의 결제 주소를 복구할 수 없습니다. 중복 청구 방지를 위해 새 결제를 막았습니다. 판매자에게 문의해 주세요.');
    btn.textContent=resumeUrl?'기존 결제 계속하기':'10,000원 결제창으로 이동';btn.disabled=false;
@@ -161,6 +191,7 @@
  });
  $('pair-checkout-form').addEventListener('submit',async(event)=>{
   event.preventDefault();if(btn.disabled||processing)return;
+  if(!currentPair()){$('pair-checkout-note').textContent='출생정보를 다시 계산한 뒤 결제해 주세요.';return;}
   if(resumeUrl){location.assign(resumeUrl);return;}
   const phone=$('pair-phone').value.replace(/\D/g,'');
   if(!/^01[016789]\d{7,8}$/.test(phone)){$('pair-checkout-note').textContent='한국 휴대전화번호 10~11자리를 입력해 주세요.';return;}
@@ -177,7 +208,7 @@
    location.assign(url);
   }catch(e){$('pair-checkout-note').textContent=e.message;btn.textContent='결제 요청 다시 확인';btn.disabled=false;processing=false;}
  });
- $('relationship-type').addEventListener('change',()=>{selectedPair=null;subjectKey=null;$('pair-offer').hidden=true;note('관계 유형이 바뀌었어요. 무료 궁합을 다시 생성하면 새 유형이 적용됩니다.');});
+ $('relationship-type').addEventListener('change',invalidateChangedPair);
  $('pair-copy').addEventListener('click',async()=>{
   const title=$('pair-paid-title').textContent;
   const content=[title,...[...$('pair-paid-chapters').children].map(x=>x.innerText)].join('\n\n');
