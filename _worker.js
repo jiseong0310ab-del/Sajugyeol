@@ -626,6 +626,24 @@ function fullCompatibilityReport(pair,analysisYear=2027){
   }
   sections[5].text+='\n\n['+selectedContext.label+'의 의사소통을 위한 점검]\n'+selectedContext.question;
   sections[12].text+='\n\n[관계의 우선순위를 점검하기]\n일지 '+dayRel+'과 월지 '+monthRel+'을 비교하고, '+selectedContext.focus+'이라는 실제 대화 주제를 선택해 두 사람의 서로 다른 기준을 물어보세요.';
+  if(['friend','family','colleague'].includes(pair.relationshipType)){
+   const contexts={
+    friend:{chapter:'서로 다른 배경에서 가져온 우정의 기준',scene:'오래된 친구라도 연락 빈도와 모임의 우선순위가 다를 수 있습니다. 서로의 가족 이야기를 추측하기보다 실제로 원하는 거리감과 시간을 물어보세요.',schedule:'모임 일정을 정하는 자리'},
+    family:{chapter:'가족 안에서도 서로 다른 경험의 기준',scene:'같은 가족이라도 각자의 성장 시기와 책임이 달랐을 수 있습니다. 보호하려는 말과 상대의 선택권을 존중하는 말을 구분해서 확인해 보세요.',schedule:'가족 모임 일정을 정하는 자리'},
+    colleague:{chapter:'함께 일할 때 서로 다른 업무 배경의 기준',scene:'같은 프로젝트라도 조직과 역할의 경험이 다르면 보고 방식과 의사결정의 기준이 달라질 수 있습니다. 최종 결정권과 업무 완료 조건을 먼저 합의해 보세요.',schedule:'협업 일정을 정하는 자리'}
+   };
+   const ctx=contexts[pair.relationshipType];
+   sections[7].title='第八章 · '+ctx.chapter;
+   sections[7].text=sections[7].text.replace(/가족을 만나는 약속이나 명절의 일정처럼[\s\S]*$/,ctx.scene);
+   sections[2].text=sections[2].text.replace(/일간의 첫인상의 호감이 앞서더라도/g,'서로의 장점이 먼저 눈에 들어오더라도')
+     .replace(/상대의 다정함이 사라진 것이 아니라/g,'상대의 배려가 사라진 것이 아니라');
+   sections[3].text=sections[3].text.replace(/친밀함이 깊어질수록/g,'함께하는 시간이 늘어날수록')
+     .replace(/주말 계획을 고르는 자리/g,ctx.schedule)
+     .replace(/배려을/g,'배려를').replace(/배려이/g,'배려가');
+   sections[6].text=sections[6].text.replace(/실제 동거 여부나 생활 습관을 사주로 확인했다는 뜻은 아닙니다\./g,
+    pair.relationshipType==='colleague'?'실제 업무 방식이나 협업 환경을 사주로 확인했다는 뜻은 아닙니다.':'실제 관계의 형태나 생활 습관을 사주로 확인했다는 뜻은 아닙니다.');
+   sections[6].text=sections[6].text.replace(/일지의 친밀한 감정과 월지의 생활 환경/g,'일지의 가까운 관계와 월지의 생활 환경');
+  }
  }
 
  const dates='[입력된 두 사람의 생일]\n첫 사람 '+pair.a.y+'년 '+pair.a.m+'월 '+pair.a.d+'일'+(pair.a.h===null?' (태어난 시간 미상)':' '+String(pair.a.h).padStart(2,'0')+':'+String(pair.a.mi).padStart(2,'0'))+'\n둘째 사람 '+pair.b.y+'년 '+pair.b.m+'월 '+pair.b.d+'일'+(pair.b.h===null?' (태어난 시간 미상)':' '+String(pair.b.h).padStart(2,'0')+':'+String(pair.b.mi).padStart(2,'0'));
