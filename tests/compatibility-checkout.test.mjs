@@ -197,3 +197,18 @@ test('failed PayApp initiation cancels an unissued order and explicitly allows a
   assert.equal(rows.length,2);
  }finally{globalThis.fetch=oldFetch;}
 });
+
+test('compatibility grammar and missing-relation labels stay readable',()=>{
+ let checked=0;
+ for(let i=0;i<120;i++){
+  const a={y:1980+i%38,m:i%12+1,d:i%25+1,h:9,mi:0};
+  const b={y:1982+(i*7)%37,m:(i*5)%12+1,d:(i*13)%25+1,h:17,mi:30};
+  const pair=service.cleanCompatibility({a,b});
+  const paid=service.fullCompatibilityReport(pair);
+  const text=paid.sections.map(x=>x.text).join('\n');
+  assert.doesNotMatch(text,/무은|기은|계은|대표 합충 없음/);
+  assert.match(text,/육합·충 관계 없음|육합|육충|원진|형|해|동일 지지/);
+  checked++;
+ }
+ assert.equal(checked,120);
+});

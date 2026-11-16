@@ -446,7 +446,7 @@ function fullCompatibilityReport(pair,analysisYear=2027){
   if(exactly([[0,7],[1,6],[2,9],[3,8],[4,11],[5,10]]))return '원진';
   if(exactly([[0,3],[2,5],[2,8],[5,8],[1,7],[1,10],[7,10]])||(x===y&&[4,6,9,11].includes(x)))return '형';
   if(exactly([[0,7],[1,6],[2,11],[3,4],[8,11],[9,10]]))return '해';
-  return x===y?'동일 지지':'대표 합충 없음';
+  return x===y?'동일 지지':'육합·충 관계 없음';
  };
  const dayRel=r(a.day.b,b.day.b),monthRel=r(a.month.b,b.month.b),yearRel=r(a.year.b,b.year.b);
  const tenAB=tenGod(a.day.s,b.day.s),tenBA=tenGod(b.day.s,a.day.s);
@@ -506,14 +506,14 @@ function fullCompatibilityReport(pair,analysisYear=2027){
   형:'형은 같은 문제가 다른 모습으로 반복될 수 있다는 전통적 표식입니다. 상대의 잘못을 확정하는 이름이 아니라, 두 사람이 이미 합의한 규칙을 각자 다르게 실행하는 장면으로 읽습니다.',
   해:'해는 직접적인 충돌보다 신뢰가 조금씩 어긋나는 모양을 비유합니다. 사실보다 추측이 앞서거나 미루어 둔 대화가 쌓이는 순간을 살피는 렌즈입니다.',
   '동일 지지':'두 자리가 같다는 것은 익숙한 순서와 리듬이 겹친다는 뜻입니다. 비슷한 습관이 편안할 수 있지만, 동시에 둘 다 바꾸기 어려운 부분을 가진 상징으로도 읽습니다.',
-  '대표 합충 없음':'대표적인 합·충·형·해 표식이 없다는 것은 특별히 좋은 인연 또는 나쁜 인연이라는 뜻이 아닙니다. 이 둘은 오히려 각자의 십성과 생활 자리를 함께 봐야 차이가 드러납니다.'
+  '육합·충 관계 없음':'두 자리 사이에 특별한 육합·충 관계가 없더라도 좋은 인연이나 나쁜 인연으로 단정할 수 없습니다. 관계의 실제 모습은 각자의 생활 방식과 대화에서 확인해야 합니다.'
  };
  const subject=w=>w+hangulParticle(w,'이','가');
  const object=w=>w+hangulParticle(w,'을','를');
  const together=w=>w+hangulParticle(w,'과','와');
  const topic=w=>w+hangulParticle(w,'은','는');
  const asRole=w=>w+hangulParticle(w,'으로','로');
- const relationMeaning=kind=>relationScene[kind]||relationScene['대표 합충 없음'];
+ const relationMeaning=kind=>relationScene[kind]||relationScene['육합·충 관계 없음'];
  const flat=x=>[x.year,x.month,x.day,...(x.hour?[x.hour]:[])];
  const count=x=>{const z={목:0,화:0,토:0,금:0,수:0};for(const p of flat(x)){z[el(p.s)]++;z[BE[p.b]]++;}return z;};
  const ca=count(a),cb=count(b);
@@ -530,7 +530,7 @@ function fullCompatibilityReport(pair,analysisYear=2027){
   const transit=compatChart({y:year,m:i+1,d:15,h:null,mi:null}).month;
   const x=tenGod(a.day.s,transit.s),yGod=tenGod(b.day.s,transit.s);
   const markA=r(transit.b,a.day.b),markB=r(transit.b,b.day.b);
-  const marks=[markA!=='대표 합충 없음'&&markA!=='동일 지지'?'첫째 일지 '+markA:'',markB!=='대표 합충 없음'&&markB!=='동일 지지'?'둘째 일지 '+markB:''].filter(Boolean);
+  const marks=[markA!=='육합·충 관계 없음'&&markA!=='동일 지지'?'첫째 일지 '+markA:'',markB!=='육합·충 관계 없음'&&markB!=='동일 지지'?'둘째 일지 '+markB:''].filter(Boolean);
   return (i+1)+'월 · '+n(transit)+' · 첫 사람 '+x+' / 둘째 사람 '+yGod+'\n'+
    '첫째에게는 '+TEN_GOD_NOTE[x]+', 둘째에게는 '+TEN_GOD_NOTE[yGod]+'라는 서로 다른 주제로 읽습니다.'+
    (marks.length?' 이 달의 지지 관계: '+marks.join(' · ')+'.':' 이 달에 두 일지와 뚜렷한 대표 합충 표식은 확인되지 않습니다.');
@@ -581,11 +581,11 @@ function fullCompatibilityReport(pair,analysisYear=2027){
  sections[8].text+='\n\n서로 보완한다는 말에 지나친 기대를 싣지 마십시오. 두 명식에서 함께 나타나는 오행은 '+(Object.keys(ca).filter(k=>ca[k]>0&&cb[k]>0).join('·')||'겉글자 기준으로 확인되지 않음')+'입니다. 한쪽에 없는 글자가 다른 쪽에 있다고 해서 그 사람이 부족한 부분을 대신 책임져야 한다는 뜻은 아닙니다. 오히려 서로에게 이미 있는 자원과 상대를 통해 새롭게 바라볼 기회를 구분하는 편이 이 오행표를 더 정확히 읽는 방식입니다.';
  sections[10].text+='\n\n자신의 월간을 보면 첫째에게 '+topic(secretA)+' '+godWords[secretA]+'라는 역할의 이미지에 가깝고, 둘째에게 '+topic(secretB)+' '+godWords[secretB]+'의 이미지와 닿습니다. 두 사람이 함께 무언가를 끝내야 하는 날, 한쪽이 기한과 규칙부터 확인하고 다른 쪽이 방법과 가능성부터 묻는 장면을 떠올려 볼 수 있습니다. '+(secretA===secretB?'두 사람이 같은 십성으로 분류되더라도 각 월지의 생활 배경은 다릅니다.':'각자 월간의 십성이 다르므로 “우리 둘 다 일을 중요하게 여긴다”라는 한마디만으로 방식까지 같다고 볼 수는 없습니다.')+'\n\n[명식의 단서] 첫째 월간 '+STEMS[a.month.s]+'('+secretA+') / 둘째 월간 '+STEMS[b.month.s]+'('+secretB+').';
  sections[11].text+='\n\n'+(a.hour&&b.hour?
-  '첫째의 시간 '+STEMS[a.hour.s]+'은 본인 일간에서 '+tenGod(a.day.s,a.hour.s)+'이고, 둘째의 시간 '+STEMS[b.hour.s]+'은 본인 일간에서 '+tenGod(b.day.s,b.hour.s)+'입니다. 이 기호는 하루의 실제 행동을 확인한 것이 아니라, 친밀한 생활의 뒤편에 다른 시간 감각이 놓인다는 문학적 해석의 단서입니다. 둘이 함께 있는 시간과 혼자 쉬어야 하는 시간을 같은 약속으로 묶지 않아도 됩니다.':
+  '첫째의 시간 '+topic(STEMS[a.hour.s])+' 본인 일간에서 '+tenGod(a.day.s,a.hour.s)+'이고, 둘째의 시간 '+topic(STEMS[b.hour.s])+' 본인 일간에서 '+tenGod(b.day.s,b.hour.s)+'입니다. 이 기호는 하루의 실제 행동을 확인한 것이 아니라, 친밀한 생활의 뒤편에 다른 시간 감각이 놓인다는 문학적 해석의 단서입니다. 둘이 함께 있는 시간과 혼자 쉬어야 하는 시간을 같은 약속으로 묶지 않아도 됩니다.':
   '확인되지 않은 시주를 지레 넣으면 겉으로는 풍부해 보여도 다른 사람의 이야기를 팔게 됩니다. 이 명서에는 모르는 부분을 그대로 비워 두었습니다. 두 사람이 나중에 정확한 출생 시각을 확인했을 때에만 시간의 자리를 더해 읽을 수 있습니다.\n\n그 대신 확인 가능한 일간 '+together(STEMS[a.day.s])+' '+STEMS[b.day.s]+'의 십성 '+tenAB+'·'+tenBA+', 월지 '+monthRel+', 일지 '+dayRel+'이라는 세 가지 층위는 그대로 읽을 수 있습니다. 모르는 한 자리를 대신해 정확히 아는 다른 자리의 의미를 과장하지 않는 것이 이번 궁합서의 기준입니다.');
  sections[12].text+='\n\n일지는 '+dayRel+', 월지는 '+monthRel+', 연지는 '+yearRel+'입니다. '+(dayRel===monthRel&&monthRel===yearRel?'세 자리에서 같은 이름이 반복되더라도 실제 관계의 원인이 하나뿐이라는 뜻은 아닙니다.':'같은 인연에 서로 다른 표식이 나타난다는 사실이 오히려 중요합니다. 친밀한 감정과 생활의 규칙, 바깥 관계의 기대는 각각 다른 자리에서 읽힙니다.')+'\n\n'+relationMeaning(dayRel)+' 이 표식과 '+relationMeaning(monthRel)+'라는 월지의 이야기를 한 장면으로 섞지 않으면, 다툼이 일어났을 때 마음의 문제와 생활의 문제를 분리해 다룰 수 있습니다.';
  sections[13].text+='\n\n이 달력은 두 사람에게 같은 사건이 생긴다는 예언이 아닙니다. 예를 들어 1월의 월간은 첫째에게 '+tenGod(a.day.s,compatChart({y:year,m:1,d:15,h:null,mi:null}).month.s)+', 둘째에게 '+asRole(tenGod(b.day.s,compatChart({y:year,m:1,d:15,h:null,mi:null}).month.s))+' 비칩니다. '+(a.day.s===b.day.s?'같은 일간을 지닌 두 사람에게는 같은 십성 이름이 붙습니다. 그러나 각자의 다른 기둥까지 일치하는 것은 아닙니다.':'한 달을 함께 살더라도 두 일간에서 읽는 관계의 이름이 달라진다는 것을 확인하는 표입니다.')+' 일정이나 결정의 주제를 정리하는 데 쓰되, 화해하거나 헤어질 날짜를 표시하지는 마십시오.';
- sections[14].text+='\n\n그대들에게 남겨진 약속은 막연히 “서로 이해하자”가 아닙니다. 첫째의 일지 '+together(ZHI[a.day.b])+' 둘째의 일지 '+ZHI[b.day.b]+'에서 '+subject(dayRel)+' 나타나므로, 감정이 격해진 날에는 대화를 다시 시작할 시각부터 정하는 약속을 생각해 볼 수 있습니다. 월지의 관계 '+object(monthRel)+' 생각하면 돈·시간·집안일 가운데 어느 문제를 함께 정해야 하는지도 달라집니다. 연지 '+topic(yearRel)+' 가까운 가족이나 바깥 기대와 둘만의 약속 사이에 경계가 필요한지를 묻습니다. 각 약속은 서로 다른 명식의 자리에서 출발했습니다.';
+ sections[14].text+='\n\n두 사람에게 남기는 약속은 막연히 “서로 이해하자”가 아닙니다. 첫째의 일지 '+together(ZHI[a.day.b])+' 둘째의 일지 '+ZHI[b.day.b]+'에서 '+subject(dayRel)+' 나타나므로, 감정이 격해진 날에는 대화를 다시 시작할 시각부터 정하는 약속을 생각해 볼 수 있습니다. 월지의 관계 '+object(monthRel)+' 생각하면 돈·시간·집안일 가운데 어느 문제를 함께 정해야 하는지도 달라집니다. 연지 '+topic(yearRel)+' 가까운 가족이나 바깥 기대와 둘만의 약속 사이에 경계가 필요한지를 묻습니다. 각 약속은 서로 다른 명식의 자리에서 출발했습니다.';
  sections[15].text+='\n\n처음에는 두 사람의 일간 '+together(STEMS[a.day.s])+' '+STEMS[b.day.s]+'만 보였을 것입니다. 이제는 월간 '+together(STEMS[a.month.s])+' '+STEMS[b.month.s]+', 일지 '+together(ZHI[a.day.b])+' '+ZHI[b.day.b]+', 연지 '+together(ZHI[a.year.b])+' '+subject(ZHI[b.year.b])+' 서로 다른 층위를 지닌다는 것을 알 수 있습니다. 첫째에게 '+asRole(tenAB)+' 비치는 행동이 둘째의 눈에는 '+tenBA+'의 언어로 되돌아옵니다. 서로의 미래를 아는 것과, 서로가 다르게 해석할 수 있는 이유를 이해하는 것은 다른 일입니다. 이 명서는 두 번째 일을 위해 쓰였습니다.';
  const dates='[입력된 두 사람의 생일]\n첫 사람 '+pair.a.y+'년 '+pair.a.m+'월 '+pair.a.d+'일'+(pair.a.h===null?' (태어난 시간 미상)':' '+String(pair.a.h).padStart(2,'0')+':'+String(pair.a.mi).padStart(2,'0'))+'\n둘째 사람 '+pair.b.y+'년 '+pair.b.m+'월 '+pair.b.d+'일'+(pair.b.h===null?' (태어난 시간 미상)':' '+String(pair.b.h).padStart(2,'0')+':'+String(pair.b.mi).padStart(2,'0'));
  sections.at(-1).text=dates+'\n\n'+sections.at(-1).text;
@@ -1158,6 +1158,25 @@ ${secG}의 관점에서 ${two.trial}. 동시에 ${focusTwo}. 2주차와 방법�
 
 // PayApp + Cloudflare Pages Advanced mode + D1.
 // ENABLE_PAYMENTS and LEGAL_READY are controlled server-side, never by the browser.
+// Bound incoming request bodies before JSON and PayApp parsing, including streamed bodies.
+async function readBoundedBody(request,maxBytes){
+ const hint=request.headers.get('content-length');
+ if(hint!==null&&Number.isFinite(Number(hint))&&Number(hint)>maxBytes)return {tooLarge:true};
+ if(!request.body)return {text:''};
+ const reader=request.body.getReader(),decoder=new TextDecoder();
+ let bytes=0,body='';
+ try{
+  while(true){
+   const chunk=await reader.read();
+   if(chunk.done)break;
+   bytes+=chunk.value.byteLength;
+   if(bytes>maxBytes){await reader.cancel();return {tooLarge:true};}
+   body+=decoder.decode(chunk.value,{stream:true});
+  }
+  return {text:body+decoder.decode()};
+ }catch{return {error:true};}
+ finally{try{reader.releaseLock();}catch{}}
+}
 function plain(str,status=200){return new Response(str,{status,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY'}})}
 function isReady(env){return Boolean(env.DB&&env.PAYAPP_USERID&&env.PAYAPP_LINKKEY&&env.PAYAPP_LINKVAL&&env.PAYAPP_REQUEST_KEY&&env.ENABLE_PAYMENTS==='true'&&env.LEGAL_READY==='true');}
 function equalSecret(a,b){if(typeof a!=='string'||typeof b!=='string'||a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0;}
@@ -1203,7 +1222,8 @@ export default {
   }
   if(path==='/api/compatibility-preview'&&request.method==='POST'){
    const origin=request.headers.get('origin');if(origin&&origin!==url.origin)return deny('허용되지 않은 요청입니다.',403);
-   let data;try{data=await request.json();}catch{return deny('잘못된 입력입니다.');}
+   const input=await readBoundedBody(request,8192);if(input.tooLarge)return deny('요청 크기 제한을 초과했습니다.',413);
+   let data;try{data=JSON.parse(input.text)}catch{return deny('잘못된 입력입니다.');}
    const pair=cleanCompatibility(data?.pair);if(!pair)return deny('양력 생년월일을 확인해 주세요.');
    try{
     const a=compatChart(pair.a),b=compatChart(pair.b);
@@ -1223,7 +1243,8 @@ export default {
   if(path==='/api/create-checkout' && request.method==='POST'){
    if(!isReady(env))return deny('현재 결제 준비 중입니다. 페이앱 인증과 판매자 정보를 확인해 주세요.',503);
    const origin=request.headers.get('origin');if(origin&&origin!==url.origin)return deny('허용되지 않은 요청입니다.',403);
-   let data;try{data=await request.json()}catch{return deny('잘못된 요청입니다.')}
+   const input=await readBoundedBody(request,8192);if(input.tooLarge)return deny('요청 크기 제한을 초과했습니다.',413);
+   let data;try{data=JSON.parse(input.text)}catch{return deny('잘못된 요청입니다.')}
    const kind=data?.kind==='compatibility'?'compatibility':'personal';
    const p=kind==='compatibility'?cleanCompatibility(data?.pair):cleanPillars(data?.pillars);
    if(!p)return deny(kind==='compatibility'?'두 사람의 생년월일을 정확히 입력해 주세요.':'먼저 사주 결과를 생성해 주세요.');
@@ -1245,7 +1266,7 @@ export default {
    // The unique primary key also closes the simultaneous-checkout race for one purchase intent.
    const orderId=requestId;const secret=Array.from(crypto.getRandomValues(new Uint8Array(32))).map(x=>x.toString(16).padStart(2,'0')).join('');
    try{await env.DB.prepare('INSERT INTO orders (order_id, access_token, status, amount, pillars, profile) VALUES (?,?,?,?,?,?)')
-     .bind(orderId,secret,'pending',PRICE_KRW,JSON.stringify(p),JSON.stringify({...pro,subjectKey,requestId,analysisYear:new Date().getUTCFullYear()+1,product:kind})).run();}
+     .bind(orderId,secret,'pending',PRICE_KRW,JSON.stringify(p),JSON.stringify({...pro,subjectKey,requestId,analysisYear:2027,product:kind})).run();}
    catch(e){return deny('주문 정보를 저장하지 못했습니다.',503)}
   const cancelUnissuedOrder=async()=>{
    try{const result=await env.DB.prepare("UPDATE orders SET status='cancelled',updated_at=datetime('now') WHERE order_id=? AND status='pending' AND mul_no IS NULL").bind(orderId).run();return result.success!==false;}catch{return false;}
@@ -1268,7 +1289,8 @@ export default {
   }
   if(path==='/api/payapp-feedback' && request.method==='POST'){
    if(!env.DB||!env.PAYAPP_USERID||!env.PAYAPP_LINKKEY||!env.PAYAPP_LINKVAL||!env.PAYAPP_REQUEST_KEY)return plain('FAIL',503);
-   let p;try{p=new URLSearchParams(await request.text())}catch{return plain('FAIL',400)}
+   const input=await readBoundedBody(request,16384);if(input.tooLarge)return plain('FAIL',413);
+   let p;try{p=new URLSearchParams(input.text)}catch{return plain('FAIL',400)}
    const uid=p.get('userid')||'',key=p.get('linkkey')||'',val=p.get('linkval')||'',stamp=p.get('responsedate')||'',sig=p.get('hash')||'';
    const at=timestampSeoul(stamp);
    // 결제 요청 자체와 결제 완료 통보는 별개. 한국 표준시로 ±20분 허용.
