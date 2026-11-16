@@ -904,8 +904,10 @@ ${guide.action}
   relationships:{비겁:'둘의 선택권을 나누는 방식',식상:'조언으로 들릴 수 있는 말의 순서',재성:'시간과 애정을 어떤 행동으로 전하는지',관성:'약속과 신뢰를 확인하는 기준',인성:'상대가 하지 않은 말을 혼자 해석하는 순간'},
   later:{비겁:'오래 지킬 자율성과 부탁할 도움의 균형',식상:'지속 가능한 활동의 속도',재성:'생활비와 나를 위해 남길 시간',관성:'이제 그만 맡아도 되는 책임',인성:'오래 배운 것을 생활 속에 남기는 방법'}
  };
+ const FOCUS_GROUP_PRIVATE_LENS={비겁:'가까운 사람의 선택권을 남겨 둘 범위',식상:'말을 넘어 작은 결과로 확인할 약속',재성:'일상에서 실제로 쓰는 시간과 자원',관성:'가까운 사이에서 합의한 책임의 경계',인성:'혼자 이해한 생각을 경험으로 확인할 순간'};
  const focusLens=FOCUS_GROUP_LENS[profile.concern]||FOCUS_GROUP_LENS.general;
- const publicFocus=focusLens[TEN_GOD_GROUPS[outsideGod]],privateFocus=focusLens[TEN_GOD_GROUPS[insideGod]];
+ const publicFocus=focusLens[TEN_GOD_GROUPS[outsideGod]],privateFocusBase=focusLens[TEN_GOD_GROUPS[insideGod]];
+ const privateFocus=publicFocus===privateFocusBase?FOCUS_GROUP_PRIVATE_LENS[TEN_GOD_GROUPS[insideGod]]:privateFocusBase;
  const focusQuestion=`${FOCUS_OPENERS[profile.concern]||FOCUS_OPENERS.general}, 월간 ${STEMS[p.month.s]}(${outsideGod})이 비추는 ‘${publicFocus}’${hangulParticle(publicFocus,'과','와')} 일지 ${ZHI[p.day.b]}(${insideGod})에 남은 ‘${privateFocus}’ 중 무엇이 지금의 선택을 더 잘 설명할까요?`;
  const FOCUS_EXPERIMENTS={
   general:['미루고 있는 선택 하나를 실제 실행·중단 조건으로 나눠 적습니다.','가까운 생활에서 같은 선택이 어떤 비용을 남기는지 따로 확인합니다.'],
