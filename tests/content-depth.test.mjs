@@ -64,7 +64,7 @@ test('five relationship choices produce distinct 16-chapter readings without cha
 
 test('compatibility free output provides a situational question before payment',()=>{
  assert.match(pairHTML,/freeContexts\[contextKind\]/);
- assert.match(pairHTML,/선택한 관계의 맥락/);
+ assert.match(pairHTML,/관계에 맞춘 해석/);
  assert.match(pairHTML,/가족/);
  assert.match(pairHTML,/직장·동료/);
 });
