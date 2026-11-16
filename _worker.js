@@ -609,9 +609,9 @@ function fullCompatibilityReport(pair,analysisYear=2027){
     sections[7].title='第八章 · 서로 다른 배경에서 가져온 기준';
    }
   }
-  sections[0].text+='\n\n[선택한 관계 · '+selectedContext.label+']\n이 인연서는 '+selectedContext.focus+'을(를) 하나의 실생활 질문으로 함께 읽습니다. 관계 유형은 사용자가 선택한 읽기 관점이지 실제 마음을 알아낸 결과가 아닙니다.';
+  sections[0].text+='\n\n[선택한 관계 · '+selectedContext.label+']\n이 인연서는 '+selectedContext.focus+hangulParticle(selectedContext.focus,'을','를')+' 하나의 실생활 질문으로 함께 읽습니다. 관계 유형은 사용자가 선택한 읽기 관점이지 실제 마음을 알아낸 결과가 아닙니다.';
   sections[3].text+='\n\n['+selectedContext.label+' 관계의 구체적인 장면]\n'+selectedContext.scene+' 이 상징이 실제 모습과 얼마나 맞는지는 두 사람만이 확인할 수 있습니다.';
-  sections[6].text+='\n\n[생활에서 살펴볼 기대의 차이]\n일지의 친밀한 감정과 월지의 생활 환경을 구분해 '+selectedContext.focus+'을(를) 돌아봅니다. '+selectedContext.scene;
+  sections[6].text+='\n\n[생활에서 살펴볼 기대의 차이]\n일지의 친밀한 감정과 월지의 생활 환경을 구분해 '+selectedContext.focus+hangulParticle(selectedContext.focus,'을','를')+' 돌아봅니다. '+selectedContext.scene;
   sections[14].text+='\n\n['+selectedContext.label+'에게 제안하는 실천 질문]\n'+selectedContext.question;
   // The base chapters were initially written for romantic partners. Adapt
   // their language where the user selects a non-romantic relationship.
