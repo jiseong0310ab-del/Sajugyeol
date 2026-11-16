@@ -102,3 +102,16 @@ html{scroll-padding-top:76px}
  #free-deep-report .fd-overview-card strong{font-size:17px}
  #free-deep-report .fd-overview-card p{font-size:14px}
 }
+
+
+/* The three free takeaways are rendered inside #free-life-first, not #free-deep-report. */
+#free-life-first .fd-overview{margin:20px 0 24px;padding:clamp(16px,3vw,23px);border:1px solid #d5bd93;border-radius:14px;background:#f8efe1;color:#3f352b;box-shadow:0 8px 24px #090f101a}
+#free-life-first .fd-overview-kicker{font-weight:800;font-size:11px;letter-spacing:.10em;color:#8b693c;margin-bottom:5px}
+#free-life-first .fd-overview h3{margin:5px 0 15px;font:700 clamp(19px,3.4vw,23px)/1.5 var(--serif,'Batang',serif);color:#3f3021;word-break:keep-all}
+#free-life-first .fd-overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#free-life-first .fd-overview-card{min-width:0;background:#fffaf1;border:1px solid #e2d1b8;border-radius:11px;padding:14px 12px}
+#free-life-first .fd-overview-card span{display:block;font-size:11px;font-weight:800;color:#85603a;line-height:1.65;margin-bottom:7px}
+#free-life-first .fd-overview-card strong{display:block;color:#4b3623;font-size:17px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+#free-life-first .fd-overview-card p{margin:7px 0 0;color:#635849;font-size:14px;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}
+#free-life-first .fd-overview .fd-helper{font-size:12px;color:#736454;line-height:1.8;margin:14px 0 0}
+@media(max-width:850px){#free-life-first .fd-overview-grid{grid-template-columns:1fr}#free-life-first .fd-overview-card{padding:13px 14px}}
