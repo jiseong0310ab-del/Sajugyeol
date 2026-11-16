@@ -1211,7 +1211,7 @@ ${secG}의 관점에서 ${two.trial}. 동시에 ${focusTwo}. 2주차와 방법�
  const quickAnswers=[
   {question:'나의 핵심 강점은?',answer:mainG+' '+groupList[0][1]+'회, '+secG+' '+groupList[1][1]+'회가 확인됩니다. 두 계열을 함께 읽으면 먼저 살필 기준은 '+one.strength+'입니다. 또 다른 기준은 '+two.strength+'입니다. 실제 사례에서 두 관점의 차이를 확인해 보세요.'},
   {question:'반복되는 선택에서 조심할 점은?',answer:one.risk+'과 '+two.risk+'을 최근 실제 경험과 비교해 보세요. 같은 글자가 모두에게 같은 경험을 뜻하지는 않습니다.'},
-  {question:'일과 진로에서 중요한 기준은?',answer:'월간 '+STEMS[p.month.s]+'은 일간 기준 '+outsideGod+'으로 분류됩니다. 이를 참고해 이번 주에는 다음 행동을 시도해 보세요: '+one.trial+'.'},
+  {question:'일과 진로에서 중요한 기준은?',answer:'월간 '+STEMS[p.month.s]+hangulParticle(STEMS[p.month.s],'은','는')+' 일간 기준 '+outsideGod+'으로 분류됩니다. 이를 참고해 이번 주에는 다음 행동을 시도해 보세요: '+one.trial+'.'},
   {question:'재물과 사업에서 확인할 것은?',answer:'겉천간과 지지 정기에서 재성 '+groups.재성+'회가 분류됩니다. 수익 예언이 아니라 실제 지출·계약·손실 한도를 확인할 질문으로 사용하세요.'},
   {question:'가까운 관계에서는?',answer:'일지 '+ZHI[p.day.b]+'의 정기 십성 '+insideGod+hangulParticle(insideGod,'과','와')+' 월간 '+outsideGod+'의 차이를 비교하며, 서로 기대하는 책임과 마음을 직접 확인하세요.'},
   {question:'현재와 다음 10년의 흐름은?',answer:daewoon?(currentDaeun?'현재 '+namePillar(currentDaeun.pillar)+' / ':'첫 대운 시작 이전 / ')+(nextDaeun?'다음 '+nextDaeun.year+'년 전후 '+namePillar(nextDaeun.pillar):'다음 구간 미확인')+'. 대운 경계는 출생연도와 시작 나이로 계산한 근삿값이며 미래 사건을 약속하지 않습니다.':'전통 계산용 기준을 선택하지 않았으므로 현재와 다음 구간을 확정하지 않습니다. 방향을 임의로 선택하거나 그 빈자리를 예언으로 채우지 않습니다.'},
