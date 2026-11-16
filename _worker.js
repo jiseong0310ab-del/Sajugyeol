@@ -1209,13 +1209,13 @@ ${secG}의 관점에서 ${two.trial}. 동시에 ${focusTwo}. 2주차와 방법�
  sections[12].text+='\n\n[인연에서 실제로 확인할 두 가지 태도]\n월간 '+STEMS[p.month.s]+'의 '+outsideGod+'과 일지 정기 '+STEMS[HIDDEN_STEMS[p.day.b].slice(-1)[0]]+'의 '+insideGod+'을 비교해 보세요. 밖에서 요구받는 책임을 설명할 때와 가까운 사람에게 마음을 전할 때 같은 단어를 사용하더라도 기대하는 것은 다를 수 있습니다. 최근의 작은 의견 차이 하나를 골라 실제로 들은 말·혼자 해석한 말·다시 물어볼 질문을 따로 적어 보면 명식의 상징을 현실에서 검토할 수 있습니다.';
  sections[13].text+='\n\n[재물과 일의 결정을 비교할 세 가지 실제 기준]\n'+mainG+'에서 살필 주제는 '+one.strength+', '+secG+'에서 살필 주제는 '+two.strength+'입니다. 계약이나 새 제안을 받았다고 가정하고 ① 실제로 확인한 수입과 고정 지출 ② 아직 검증되지 않은 기대 ③ 거절하거나 중단할 수 있는 조건을 나누어 적어 보세요. 월간의 '+outsideGod+'과 가까운 일지의 '+insideGod+'에서 서로 다른 우선순위가 떠오르는지도 확인할 수 있습니다. 미래의 재산 규모나 투자 성과를 예언하는 해석은 아닙니다.';
  const quickAnswers=[
-  {question:'나의 핵심 강점은?',answer:mainG+' '+groupList[0][1]+'회, '+secG+' '+groupList[1][1]+'회가 확인됩니다. 두 계열을 함께 읽으면 '+'‘'+one.strength+'’와 ‘'+two.strength+'’를 함께 살필 수 있습니다.'},
+  {question:'나의 핵심 강점은?',answer:mainG+' '+groupList[0][1]+'회, '+secG+' '+groupList[1][1]+'회가 확인됩니다. 두 계열을 함께 읽으면 먼저 살필 기준은 '+one.strength+'입니다. 또 다른 기준은 '+two.strength+'입니다. 실제 사례에서 두 관점의 차이를 확인해 보세요.'},
   {question:'반복되는 선택에서 조심할 점은?',answer:one.risk+'과 '+two.risk+'을 최근 실제 경험과 비교해 보세요. 같은 글자가 모두에게 같은 경험을 뜻하지는 않습니다.'},
-  {question:'일과 진로에서 중요한 기준은?',answer:'월간 '+STEMS[p.month.s]+'의 '+outsideGod+'이라는 대외적 역할을 참고하되, ‘'+one.trial+'’를 이번 주에 한 번 실험해 보세요.'},
+  {question:'일과 진로에서 중요한 기준은?',answer:'월간 '+STEMS[p.month.s]+'은 일간 기준 '+outsideGod+'으로 분류됩니다. 이를 참고해 이번 주에는 다음 행동을 시도해 보세요: '+one.trial+'.'},
   {question:'재물과 사업에서 확인할 것은?',answer:'겉천간과 지지 정기에서 재성 '+groups.재성+'회가 분류됩니다. 수익 예언이 아니라 실제 지출·계약·손실 한도를 확인할 질문으로 사용하세요.'},
   {question:'가까운 관계에서는?',answer:'일지 '+ZHI[p.day.b]+'의 정기 십성 '+insideGod+hangulParticle(insideGod,'과','와')+' 월간 '+outsideGod+'의 차이를 비교하며, 서로 기대하는 책임과 마음을 직접 확인하세요.'},
   {question:'현재와 다음 10년의 흐름은?',answer:daewoon?(currentDaeun?'현재 '+namePillar(currentDaeun.pillar)+' / ':'첫 대운 시작 이전 / ')+(nextDaeun?'다음 '+nextDaeun.year+'년 전후 '+namePillar(nextDaeun.pillar):'다음 구간 미확인')+'. 대운 경계는 출생연도와 시작 나이로 계산한 근삿값이며 미래 사건을 약속하지 않습니다.':'전통 계산용 기준을 선택하지 않았으므로 현재와 다음 구간을 확정하지 않습니다. 방향을 임의로 선택하거나 그 빈자리를 예언으로 채우지 않습니다.'},
-  {question:'이번 주 가장 먼저 할 일은?',answer:'‘'+one.trial+'’를 먼저 실행해 보고, 다음에는 ‘'+two.trial+'’를 따로 적용해 어느 기준이 도움이 되었는지 기록하세요.'}
+  {question:'이번 주 가장 먼저 할 일은?',answer:'실험을 두 번 나눠 진행하세요. 먼저 '+one.trial+'. 그다음 '+two.trial+'. 어느 기준이 실제 생활에 도움이 되는지 기록하세요.'}
  ];
 
  const paidTitles=[
