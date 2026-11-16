@@ -5,10 +5,12 @@ wrangler.toml
 wrangler.json
 schema.sql
 README.md
+LAUNCH_READINESS.md
 .gitignore
 .assetsignore
 .git/**
 .github/**
+tests/**
 .dev.vars
 .dev.vars.*
 .env
