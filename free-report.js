@@ -176,7 +176,15 @@ function render(p,profile,birthYear){
     ])+'<div class="fd-scene-evidence">일지 '+B[p.day.b]+' · 월지 '+B[p.month.b]+' · 주요 십성 '+first.name+' / '+second.name+'</div></details>'+
     '<div class="fd-free-route"><strong>이 풀이가 어디서 나왔는지 더 보고 싶다면</strong><p>네 기둥·지장간·오행·합충·대운과 3년 세운표까지 아래에서 모두 무료로 대조할 수 있습니다.</p><a href="#free-deep-report">무료 원국 근거 전체 보기 ↘</a></div>'+
     '<p class="fd-life-hint">여기까지 읽은 네 장면은 모두 무료입니다. 아래에서 출생정보의 계산 근거도 끝까지 확인할 수 있습니다. 그 뒤에는 선택의 대가·재물·2027년·인연을 각기 다른 질문으로 펼치는 네 통의 이야기가 기다립니다. 첫 문단을 보고 계속 읽을지 결정하세요.</p>');
-  lifeRoot.innerHTML=life;
+  // Chart-specific free takeaway before the detailed reading.
+  const quick='<section class="fd-overview fd-free-quick" aria-label="무료 사주 세 줄 요약">'+
+   '<div class="fd-overview-kicker">FREE · THREE TAKEAWAYS</div><h3>내 사주, 먼저 기억할 세 가지</h3>'+
+   '<div class="fd-overview-grid">'+
+   '<div class="fd-overview-card"><span>01 · 드러나는 강점</span><strong>'+e(outsideRole.name)+'</strong><p>'+e(outsideRole.scene.split('. ')[0]+'.')+'</p></div>'+
+   '<div class="fd-overview-card"><span>02 · 조심할 반복</span><strong>'+e(second.name)+'의 또 다른 얼굴</strong><p>'+e(support.counter)+'</p></div>'+
+   '<div class="fd-overview-card"><span>03 · 이번 주 나의 질문</span><strong>말과 마음의 거리</strong><p>사람들 앞의 '+e(monthName)+'와 가까운 자리의 '+e(rootName)+' 중 어느 기준을 먼저 설명해야 할까요?</p></div>'+
+   '</div><p class="fd-helper">전통 명식에 따른 상징적 질문입니다. 아래 네 장면과 계산 근거는 모두 무료입니다.</p></section>';
+  lifeRoot.innerHTML=quick+life;
   const evidenceNav='<nav class="fd-nav" aria-label="무료 상세 근거 목차"><a href="#fd-4">네 기둥</a><a href="#fd-5">오행·음양</a><a href="#fd-6">십성</a><a href="#fd-7">합·충</a><a href="#fd-8">대운·세운</a></nav>';
   const sourceNote='<p class="fd-bottom">※ 한국 표준시 기록을 기준으로 계산하며, 지역별 태양시·자시 처리·월령·지장간·대운법 등은 유파에 따라 차이가 있을 수 있습니다. 전통 사주해석은 미래의 사건·재물·건강을 보장하지 않습니다.</p>';
   root.innerHTML=intro+overview+
