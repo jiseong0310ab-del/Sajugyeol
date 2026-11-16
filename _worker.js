@@ -1168,6 +1168,10 @@ const ALLOWED_PAYAPP_HOSTS=new Set(['payapp.kr','www.payapp.kr','m.payapp.kr']);
 export default {
  async fetch(request,env){
   const url=new URL(request.url),path=url.pathname;
+  // Never serve repository-only configuration, schema, or launch notes as static assets.
+  // These files are not needed by browsers and can disclose implementation details.
+  const privateStaticPaths=new Set(['/schema.sql','/wrangler.jsonc','/package.json','/README.md','/LAUNCH_READINESS.md']);
+  if(privateStaticPaths.has(path)||path==='/tests'||path.startsWith('/tests/'))return plain('Not Found',404);
   // Google Search Console requires the verification file at its exact .html URL.
   // Serve it before the static asset router's automatic .html to extensionless redirect.
   if(path==='/google4c25c28936d41843.html' && (request.method==='GET'||request.method==='HEAD')){
@@ -1192,10 +1196,10 @@ export default {
    try{return json({...report(pillars,profile),preview:true});}catch{return deny('보고서 생성에 실패했습니다.',500);}
   }
   if(path==='/api/health'){
-   const dbBound=Boolean(env.DB);
    let storageReady=false;
-   if(dbBound){try{await env.DB.prepare('SELECT order_id FROM orders LIMIT 0').all();storageReady=true;}catch{}}
-   return json({ok:true,paymentReady:Boolean(isReady(env)&&storageReady),provider:'payapp',dbBound,ordersTableReady:storageReady,storageReady,price:PRICE_KRW,previewEnabled:env.ENABLE_ADMIN_PREVIEW==='true',previewKeyReady:typeof env.ADMIN_PREVIEW_KEY==='string'&&env.ADMIN_PREVIEW_KEY.length>=32});
+   if(env.DB){try{await env.DB.prepare('SELECT order_id FROM orders LIMIT 0').all();storageReady=true;}catch{}}
+   // Keep operational diagnostics private; expose only the public readiness signal needed by the UI.
+   return json({ok:true,paymentReady:Boolean(isReady(env)&&storageReady),price:PRICE_KRW});
   }
   if(path==='/api/compatibility-preview'&&request.method==='POST'){
    const origin=request.headers.get('origin');if(origin&&origin!==url.origin)return deny('허용되지 않은 요청입니다.',403);
