@@ -912,6 +912,19 @@ function showPremiumReport(obj,isPreview=false){
  const body=$('report-parts');body.textContent='';
  const toc=$('report-toc-grid');toc.textContent='';
  let fragments=[];
+ if(Array.isArray(obj.quickAnswers)&&obj.quickAnswers.length){
+  const intro=document.createElement('section');intro.id='paid-key-questions';intro.className='report-part';
+  const h=document.createElement('h4');h.textContent='먼저 읽는 일곱 가지 질문';
+  const lead=document.createElement('p');lead.textContent='내 명식의 해석을 먼저 요약했습니다. 각 항목의 명리 근거와 예외는 이어지는 17개 장에서 확인하세요.';
+  intro.append(h,lead);
+  for(const item of obj.quickAnswers){
+   const question=document.createElement('h5');question.textContent=item.question;
+   const answer=document.createElement('p');answer.textContent=item.answer;
+   intro.append(question,answer);
+  }
+  body.append(intro);
+  fragments.push('먼저 읽는 일곱 가지 질문\n'+obj.quickAnswers.map(x=>x.question+'\n'+x.answer).join('\n\n'));
+ }
 
  const editorialGroups={0:'제1부 · 네 통의 밀서',4:'제2부 · 명식의 근거',10:'제3부 · 대운과 세운',12:'제4부 · 삶의 선택',15:'제5부 · 집중 해석과 결말'};
  for(const [i,part] of (obj.sections||[]).entries()){
