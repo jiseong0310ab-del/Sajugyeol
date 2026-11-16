@@ -21,6 +21,15 @@ test('sample is explicitly fictional but matches the actual premium report engin
  assert.match(html,/id="premium-example"/);
 });
 
+test('vowel-final ten-god names take natural particles in the paid sample and public excerpt',()=>{
+ const vowelFinal={year:{s:4,b:2},month:{s:2,b:4},day:{s:7,b:3},hour:null};
+ const paid=report(vowelFinal,{year:1998,sex:'unspecified',concern:'general'});
+ assert.match(paid.sections[4].text,/일지 묘 정기 을의 편재는 서로 다른 십성입니다/);
+ assert.doesNotMatch(paid.sections[4].text,/편재은/);
+ assert.match(html,/const insideParticle=.*'은':'는'/);
+ assert.match(html,/\$\{insideGod\}\$\{insideParticle\}/);
+});
+
 test('2027 month questions have twelve editorially distinct purposes',()=>{
  const paid=report(fake,{year:2000,sex:'unspecified',concern:'general'});
  const questions=[...paid.sections[11].text.matchAll(/\[이번 달의 질문\] ([^\n]+)/g)].map(m=>m[1].split('?')[0]);

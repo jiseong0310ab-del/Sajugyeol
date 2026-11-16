@@ -867,7 +867,7 @@ ${guide.action}
  // publishes the raw tables, so paid pages must deliver a new synthesis.
  const rootGod=(b)=>god(HIDDEN_STEMS[b].slice(-1)[0]);
  const outsideGod=god(p.month.s),insideGod=rootGod(p.day.b),yearGod=god(p.year.s);
- const roleDifference=`같은 결정을 사람들 앞에서 설명한 뒤, 가까운 사람에게 다시 들려주는 하루를 떠올려 보세요. 월간 ${STEMS[p.month.s]}의 ${outsideGod}${hangulParticle(outsideGod,'과','와')} 일지 ${ZHI[p.day.b]} 정기 ${STEMS[HIDDEN_STEMS[p.day.b].slice(-1)[0]]}의 ${insideGod}은 ${outsideGod===insideGod?'같은 십성입니다. 그래도 두 사람에게 필요한 설명까지 같다는 뜻은 아닙니다.':'서로 다른 십성입니다. 그래서 밖에서 설득력 있었던 이유가 가까운 사람에게도 충분한 설명이었는지 따로 물을 필요가 있습니다.'}`;
+ const roleDifference=`같은 결정을 사람들 앞에서 설명한 뒤, 가까운 사람에게 다시 들려주는 하루를 떠올려 보세요. 월간 ${STEMS[p.month.s]}의 ${outsideGod}${hangulParticle(outsideGod,'과','와')} 일지 ${ZHI[p.day.b]} 정기 ${STEMS[HIDDEN_STEMS[p.day.b].slice(-1)[0]]}의 ${insideGod}${hangulParticle(insideGod,'은','는')} ${outsideGod===insideGod?'같은 십성입니다. 그래도 두 사람에게 필요한 설명까지 같다는 뜻은 아닙니다.':'서로 다른 십성입니다. 그래서 밖에서 설득력 있었던 이유가 가까운 사람에게도 충분한 설명이었는지 따로 물을 필요가 있습니다.'}`;
  const relationOf=(a,b)=>exactPair(a,b,BRANCH_CLASH)?'육충':exactPair(a,b,BRANCH_HARMONY)?'육합':a===b?'동일한 지지':'대표 육합·충 없음';
  const relationDayMonth=relationOf(p.month.b,p.day.b),relationYearDay=relationOf(p.year.b,p.day.b);
  const deepMoney=exposed.filter(x=>TEN_GOD_GROUPS[x.g]==='재성').map(x=>x.nm+' '+STEMS[x.p.s]).join(' · ');
