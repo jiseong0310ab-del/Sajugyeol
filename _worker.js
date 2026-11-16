@@ -1168,6 +1168,11 @@ const ALLOWED_PAYAPP_HOSTS=new Set(['payapp.kr','www.payapp.kr','m.payapp.kr']);
 export default {
  async fetch(request,env){
   const url=new URL(request.url),path=url.pathname;
+  // Google Search Console requires the verification file at its exact .html URL.
+  // Serve it before the static asset router's automatic .html to extensionless redirect.
+  if(path==='/google4c25c28936d41843.html' && (request.method==='GET'||request.method==='HEAD')){
+   return new Response(request.method==='HEAD'?null:'google-site-verification: google4c25c28936d41843.html',{status:200,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'public, max-age=300','X-Content-Type-Options':'nosniff'}});
+  }
   if(path==='/api/admin-preview' && request.method==='POST'){
    // Owner-only preview. No charge, no DB order, no pay-state mutation.
    // Disabled unless both a strong secret and the explicit feature flag are set.
