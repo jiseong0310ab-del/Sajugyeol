@@ -76,7 +76,7 @@ body:before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.08;ba
 <button class="story-choice teaser-tab" data-topic="loop" aria-pressed="false" type="button"><span class="story-no">密書二 · 기회</span><strong>돈이 찾아온 날</strong><small>그 앞에서 놓치는 단서</small><span class="story-arrow">↗</span></button>
 <button class="story-choice teaser-tab" data-topic="peak" aria-pressed="false" type="button"><span class="story-no">密書三 · 정미년</span><strong>2027년의 편지</strong><small>달마다 달라지는 질문</small><span class="story-arrow">↗</span></button>
 <button class="story-choice teaser-tab" data-topic="turn" aria-pressed="false" type="button"><span class="story-no">密書四 · 두 사람</span><strong>인연의 두 목소리</strong><small>가까울수록 엇갈리는 이유</small><span class="story-arrow">↗</span></button></div>
-<div class="story-reader" aria-live="polite"><div class="story-reader-top"><span id="teaser-chapter">첫 번째 장</span><span>실제 첫 문단 · 무료 공개</span></div><h3 id="teaser-question"></h3><p id="teaser-excerpt"></p><div class="story-fade" aria-hidden="true">✧</div>
+<div class="story-reader" aria-live="polite"><div class="story-reader-top"><span id="teaser-chapter">첫 번째 장</span><span>실제 앞부분 · 무료 공개</span></div><h3 id="teaser-question"></h3><p id="teaser-excerpt"></p><div class="story-fade" aria-hidden="true">✧</div>
 <div class="locked-questions"><button type="button" class="locked-q locked-cta" data-unlock="story"><span class="lock-symbol" aria-hidden="true">🔒</span><span id="locked-q1">이어서 읽을 이야기</span><span class="lock-tag">잠금 해제 ↗</span></button><button type="button" class="locked-q locked-cta" data-unlock="story"><span class="lock-symbol" aria-hidden="true">🔒</span><span id="locked-q2">더 깊은 해석</span><span class="lock-tag">잠금 해제 ↗</span></button></div><div class="story-reader-ending"><span>여기서부터 남은 문장은 봉인되어 있습니다.</span><a href="#premium-checkout">네 통의 결말과 17개 장 살펴보기 · 10,000원 <span aria-hidden="true">↓</span></a></div></div>
 <div id="focus-wrap"><label for="focus-topic">이번 풀이에서 가장 궁금한 것은?</label><select id="focus-topic" name="focus-topic">
 <option value="general">종합 · 나에게 반복되는 선택</option>
@@ -508,7 +508,7 @@ function showTeaser(){
  const story=buildSajuStories(premiumInput).find(x=>x.key===currentTopic);
  $('teaser-chapter').textContent=story?story.order+' · 당신의 명식에서 시작한 기록':'아직 열지 않은 밀서';
  $('teaser-question').textContent=story?story.title:'생년월일을 입력하면 첫 장이 열립니다';
- $('teaser-excerpt').textContent=story?story.lead:'무료 사주를 먼저 계산하면, 일간·월지·일지를 바탕으로 서로 다른 네 가지 이야기가 열립니다.';
+ $('teaser-excerpt').textContent=story?story.lead.split('\n\n').slice(0,2).join('\n\n'):'무료 사주를 먼저 계산하면, 일간·월지·일지를 바탕으로 서로 다른 네 가지 이야기가 열립니다.';
  const invitationSnippet=$('invitation-personal-snippet');
  if(invitationSnippet)invitationSnippet.textContent=story?'내 명식에서 꺼낸 한 문장 · '+story.lead.split('\n\n')[0]:'';
  const lockedPrompts={
@@ -912,6 +912,19 @@ function showPremiumReport(obj,isPreview=false){
  const body=$('report-parts');body.textContent='';
  const toc=$('report-toc-grid');toc.textContent='';
  let fragments=[];
+ if(Array.isArray(obj.quickAnswers)&&obj.quickAnswers.length){
+  const intro=document.createElement('section');intro.id='paid-key-questions';intro.className='report-part';
+  const h=document.createElement('h4');h.textContent='먼저 읽는 일곱 가지 질문';
+  const lead=document.createElement('p');lead.textContent='내 명식의 해석을 먼저 요약했습니다. 각 항목의 명리 근거와 예외는 이어지는 17개 장에서 확인하세요.';
+  intro.append(h,lead);
+  for(const item of obj.quickAnswers){
+   const question=document.createElement('h5');question.textContent=item.question;
+   const answer=document.createElement('p');answer.textContent=item.answer;
+   intro.append(question,answer);
+  }
+  body.append(intro);
+  fragments.push('먼저 읽는 일곱 가지 질문\n'+obj.quickAnswers.map(x=>x.question+'\n'+x.answer).join('\n\n'));
+ }
 
  const editorialGroups={0:'제1부 · 네 통의 밀서',4:'제2부 · 명식의 근거',10:'제3부 · 대운과 세운',12:'제4부 · 삶의 선택',15:'제5부 · 집중 해석과 결말'};
  for(const [i,part] of (obj.sections||[]).entries()){

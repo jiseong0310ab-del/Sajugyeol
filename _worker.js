@@ -338,9 +338,11 @@ function cleanBirth(v){
  if(h!==null&&(!Number.isInteger(h)||h<0||h>23||!Number.isInteger(mi)||mi<0||mi>59))return null;
  return {y:v.y,m:v.m,d:v.d,h,mi};
 }
+const COMPAT_RELATION_TYPES=new Set(['couple','married','friend','family','colleague']);
 function cleanCompatibility(v){
- const a=cleanBirth(v?.a),b=cleanBirth(v?.b);
- return a&&b?{kind:'compatibility',a,b}:null;
+ const a=cleanBirth(v?.a),b=cleanBirth(v?.b),relationshipType=v?.relationshipType;
+ if(relationshipType!=null&&!COMPAT_RELATION_TYPES.has(relationshipType))return null;
+ return a&&b?{kind:'compatibility',a,b,...(relationshipType?{relationshipType}:{})}:null;
 }
 function dayByBirth(v){
  const n=Math.round((Date.UTC(v.y,v.m-1,v.d)-Date.UTC(2000,0,1))/86400000);
@@ -587,9 +589,48 @@ function fullCompatibilityReport(pair,analysisYear=2027){
  sections[13].text+='\n\n이 달력은 두 사람에게 같은 사건이 생긴다는 예언이 아닙니다. 예를 들어 1월의 월간은 첫째에게 '+tenGod(a.day.s,compatChart({y:year,m:1,d:15,h:null,mi:null}).month.s)+', 둘째에게 '+asRole(tenGod(b.day.s,compatChart({y:year,m:1,d:15,h:null,mi:null}).month.s))+' 비칩니다. '+(a.day.s===b.day.s?'같은 일간을 지닌 두 사람에게는 같은 십성 이름이 붙습니다. 그러나 각자의 다른 기둥까지 일치하는 것은 아닙니다.':'한 달을 함께 살더라도 두 일간에서 읽는 관계의 이름이 달라진다는 것을 확인하는 표입니다.')+' 일정이나 결정의 주제를 정리하는 데 쓰되, 화해하거나 헤어질 날짜를 표시하지는 마십시오.';
  sections[14].text+='\n\n두 사람에게 남기는 약속은 막연히 “서로 이해하자”가 아닙니다. 첫째의 일지 '+together(ZHI[a.day.b])+' 둘째의 일지 '+ZHI[b.day.b]+'에서 '+subject(dayRel)+' 나타나므로, 감정이 격해진 날에는 대화를 다시 시작할 시각부터 정하는 약속을 생각해 볼 수 있습니다. 월지의 관계 '+object(monthRel)+' 생각하면 돈·시간·집안일 가운데 어느 문제를 함께 정해야 하는지도 달라집니다. 연지 '+topic(yearRel)+' 가까운 가족이나 바깥 기대와 둘만의 약속 사이에 경계가 필요한지를 묻습니다. 각 약속은 서로 다른 명식의 자리에서 출발했습니다.';
  sections[15].text+='\n\n처음에는 두 사람의 일간 '+together(STEMS[a.day.s])+' '+STEMS[b.day.s]+'만 보였을 것입니다. 이제는 월간 '+together(STEMS[a.month.s])+' '+STEMS[b.month.s]+', 일지 '+together(ZHI[a.day.b])+' '+ZHI[b.day.b]+', 연지 '+together(ZHI[a.year.b])+' '+subject(ZHI[b.year.b])+' 서로 다른 층위를 지닌다는 것을 알 수 있습니다. 첫째에게 '+asRole(tenAB)+' 비치는 행동이 둘째의 눈에는 '+tenBA+'의 언어로 되돌아옵니다. 서로의 미래를 아는 것과, 서로가 다르게 해석할 수 있는 이유를 이해하는 것은 다른 일입니다. 이 명서는 두 번째 일을 위해 쓰였습니다.';
+ const contexts={
+  couple:{label:'연인·썸',title:'처음 끌렸을 때 보이지 않던 기대',focus:'연락과 애정 표현',scene:'한 사람은 자주 연락하는 일이 안정감이고, 다른 사람은 각자의 시간을 존중하는 일이 배려일 수 있습니다.',question:'서로 편안하게 느끼는 연락의 방식과 빈도를 직접 확인해 보세요.'},
+  married:{label:'부부',title:'함께 살며 드러나는 서로 다른 기준',focus:'살림과 역할 분담',scene:'같은 공간에 살아도 집안일과 공동 지출을 끝냈다고 여기는 기준이 다를 수 있습니다.',question:'함께 지키는 생활 약속 한 가지의 담당자와 변경 조건을 적어 보세요.'},
+  friend:{label:'친구',title:'친구 사이에 생기는 기대의 차이',focus:'거리감과 신뢰',scene:'연락이 뜸해지거나 함께 보내는 시간이 달라져도 우정이 사라진 뜻은 아닐 수 있습니다.',question:'서운했던 한 장면을 사실과 추측으로 나누고 서로에게 물어보세요.'},
+  family:{label:'가족',title:'보호와 독립성 사이의 다른 기준',focus:'걱정과 선택권',scene:'가족을 위한 조언이 다른 사람에게는 선택권을 빼앗기는 느낌으로 들릴 수 있습니다.',question:'서로에게 필요한 도움과 각자가 직접 결정할 영역을 확인해 보세요.'},
+  colleague:{label:'직장·동료',title:'함께 일할 때 드러나는 업무의 속도',focus:'결정권과 협업의 방식',scene:'같은 목표 앞에서도 한쪽은 빠른 실행을, 다른 쪽은 절차 확인을 먼저 원할 수 있습니다.',question:'최종 결정권, 공유할 정보, 완료 조건을 명확히 적어 보세요.'}
+ };
+ const selectedContext=contexts[pair.relationshipType];
+ if(selectedContext){
+  sections[2].title='第三章 · '+selectedContext.title;
+  if(pair.relationshipType!=='couple'){
+   sections[3].text=sections[3].text.replace(/^끌림은 상대의 한 장면만 보고 시작될 수 있습니다\./,'상대를 이해하는 일은 첫인상 한 장면만으로 끝나지 않습니다.');
+   const lifeHeadings={married:'같은 집에서 드러나는 생활의 계절',friend:'친구 사이에 다른 만남과 연락의 리듬',family:'가족의 생활에서 서로 다른 속도',colleague:'함께 일할 때 다른 일정과 실행의 리듬'};
+   sections[6].title='第七章 · '+lifeHeadings[pair.relationshipType];
+   if(pair.relationshipType==='friend')sections[6].text=sections[6].text.replace('집안일이나 생활의 리듬에서','만나는 약속과 연락의 리듬에서');
+   if(pair.relationshipType==='colleague'){
+    sections[6].text=sections[6].text.replace('집안일이나 생활의 리듬에서','업무 일정과 협업의 순서에서');
+    sections[7].title='第八章 · 서로 다른 배경에서 가져온 기준';
+   }
+  }
+  sections[0].text+='\n\n[선택한 관계 · '+selectedContext.label+']\n이 인연서는 '+selectedContext.focus+hangulParticle(selectedContext.focus,'을','를')+' 하나의 실생활 질문으로 함께 읽습니다. 관계 유형은 사용자가 선택한 읽기 관점이지 실제 마음을 알아낸 결과가 아닙니다.';
+  sections[3].text+='\n\n['+selectedContext.label+' 관계의 구체적인 장면]\n'+selectedContext.scene+' 이 상징이 실제 모습과 얼마나 맞는지는 두 사람만이 확인할 수 있습니다.';
+  sections[6].text+='\n\n[생활에서 살펴볼 기대의 차이]\n일지의 친밀한 감정과 월지의 생활 환경을 구분해 '+selectedContext.focus+hangulParticle(selectedContext.focus,'을','를')+' 돌아봅니다. '+selectedContext.scene;
+  sections[14].text+='\n\n['+selectedContext.label+'에게 제안하는 실천 질문]\n'+selectedContext.question;
+  // The base chapters were initially written for romantic partners. Adapt
+  // their language where the user selects a non-romantic relationship.
+  if(pair.relationshipType!=='couple'&&pair.relationshipType!=='married'){
+   sections[2].text=sections[2].text.replace(/배우자 자리/g,'서로 가까운 자리').replace(/끌림/g,'첫인상의 호감');
+   sections[3].text=sections[3].text.replace(/끌림은 상대의 한 장면만 보고 시작될 수 있습니다\./,'관계의 첫인상은 상대의 한 장면만 보고 생길 수 있습니다.').replace(/다정함/g,'배려');
+   sections[12].text=sections[12].text.replace(/사랑의 유무/g,'관계를 소중히 여기는 마음');
+   sections[13].text=sections[13].text.replace(/화해·이별·결혼/g,'관계의 변화를 결정하는 일');
+   sections[15].title='終章 · 서로 다른 기준을 이해하며 관계를 이어가기';
+   sections[6].title='第七章 · '+(pair.relationshipType==='colleague'?'함께 일할 때의 일정과 책임':pair.relationshipType==='friend'?'각자의 일상과 만남의 리듬':'서로 다른 생활의 계절');
+   if(pair.relationshipType==='colleague')sections[6].text=sections[6].text.replace(/집안일/g,'업무 분담').replace(/생활의 리듬/g,'업무 진행의 리듬');
+  }
+  sections[5].text+='\n\n['+selectedContext.label+'의 의사소통을 위한 점검]\n'+selectedContext.question;
+  sections[12].text+='\n\n[관계의 우선순위를 점검하기]\n일지 '+dayRel+'과 월지 '+monthRel+'을 비교하고, '+selectedContext.focus+'이라는 실제 대화 주제를 선택해 두 사람의 서로 다른 기준을 물어보세요.';
+ }
+
  const dates='[입력된 두 사람의 생일]\n첫 사람 '+pair.a.y+'년 '+pair.a.m+'월 '+pair.a.d+'일'+(pair.a.h===null?' (태어난 시간 미상)':' '+String(pair.a.h).padStart(2,'0')+':'+String(pair.a.mi).padStart(2,'0'))+'\n둘째 사람 '+pair.b.y+'년 '+pair.b.m+'월 '+pair.b.d+'일'+(pair.b.h===null?' (태어난 시간 미상)':' '+String(pair.b.h).padStart(2,'0')+':'+String(pair.b.mi).padStart(2,'0'));
  sections.at(-1).text=dates+'\n\n'+sections.at(-1).text;
- return {kind:'compatibility',title:n(a.day)+' × '+n(b.day)+' · 두 사람의 심층 합혼서',subtitle:'연·월·일'+(a.hour&&b.hour?'·시':'')+' 명식 교차 분석 · '+sections.length+'개 장 · '+year+'년 월별 지도',sections,basis:sections.at(-1).text,pair};
+ return {kind:'compatibility',title:n(a.day)+' × '+n(b.day)+' · 두 사람의 심층 합혼서',subtitle:'연·월·일'+(a.hour&&b.hour?'·시':'')+' 명식 교차 분석 · '+sections.length+'개 장 · '+year+'년 월별 지도'+(selectedContext?' · '+selectedContext.label+' 맞춤 해석':''),sections,basis:sections.at(-1).text,pair};
 }
 
 // 사주결 v6 · 명리 표준 기초 계산을 바탕으로 한 서사형 보고서.
@@ -830,7 +871,7 @@ ${guide.action}
  accent(4,'[한눈에 읽는 이 원국의 세 단서]\n① 일간 '+dayName+' — '+day.symbol+'의 상징으로 읽는 해석의 출발점\n② 월지 '+monthName+' — 계절의 바탕을 가늠하는 자리\n③ 겉글자에서 상대적으로 많이 보이는 오행 '+topElement[0]+' '+topElement[1]+'개 — 단순 출현 빈도이며 실제 힘의 점수는 아님\n\n이 세 단서를 합치면 “나는 어떤 기운인가”라는 한 줄보다 “'+one.force+'를 어떤 상황에서 느끼는가”라는 구체적인 질문이 남습니다. 이 보고서는 뒤쪽 표에서 출처가 되는 각 글자를 다시 확인할 수 있도록 구성했습니다.');
  accent(5,'[두 십성 계열이 동시에 나타나는 상황]\n'+mainG+'이 던지는 질문은 '+one.force+'입니다. 함께 눈에 띄는 '+secG+'은 '+two.force+'를 묻습니다.\n\n한쪽이 늘 옳다고 판단하기보다 두 기준이 동시에 필요한 결정을 골라 보세요. 첫째 기준은 '+one.strength+', 둘째 기준은 '+two.strength+'입니다. 두 기준을 함께 생각할 때 어떤 순서가 적절할까요? 이것은 단순한 성격 형용사보다 관찰 가능한 비교 기준입니다.');
  accent(6,'[지장간에서 확인할 실마리]\n월지 '+monthName+' 안에는 '+HIDDEN_STEMS[p.month.b].map(x=>STEMS[x]+'('+god(x)+')').join(' · ')+'이 배정돼 있습니다. 앞의 십성 요약은 마지막 정기만 한 번 셌기 때문에, 이 목록은 다른 층위를 보여 줍니다.\n\n표에 있는 이름을 모두 “성격이 여러 개다”라는 뜻으로 받아들이지는 마세요. 어떤 십성이 표면 천간에도 있는지, 숨은 천간에만 보이는지 비교하는 것이 이 장에서 할 일입니다.');
- accent(12,'[이 명식의 관찰 초점]\n월간 '+STEMS[p.month.s]+hangulParticle(STEMS[p.month.s],'은','는')+' '+monthGod+'의 전통적 관계에 놓입니다. 가족 안에서 자주 마주하는 문제를 명식으로 확정할 수는 없지만, '+one.force+'가 실제로 갈등의 배경이었는지는 자신이 확인할 수 있습니다.\n\n이번 주에는 상대가 원하는 도움과 내가 하고 싶은 도움을 별도로 적어 보세요. 내용이 서로 다를 때 그것을 비난이 아니라 대화의 시작으로 사용할 수 있습니다.');
+ accent(12,'[이 명식의 관찰 초점]\n월간 '+STEMS[p.month.s]+hangulParticle(STEMS[p.month.s],'은','는')+' '+monthGod+'의 전통적 관계에 놓입니다. 가족 안에서 자주 마주하는 문제를 명식으로 확정할 수는 없지만, '+one.force+hangulParticle(one.force,'이','가')+' 실제로 갈등의 배경이었는지는 자신이 확인할 수 있습니다.\n\n이번 주에는 상대가 원하는 도움과 내가 하고 싶은 도움을 별도로 적어 보세요. 내용이 서로 다를 때 그것을 비난이 아니라 대화의 시작으로 사용할 수 있습니다.');
  accent(13,'[돈을 움직이기 전의 두 가지 다른 기준]\n'+mainG+'의 관점에서는 '+one.strength+'을, '+secG+'의 관점에서는 '+two.strength+'을 생각해 볼 수 있습니다.\n\n거래·계약·소비의 사례 하나를 정하고 실제 금액과 예상 시간을 적어 보세요. 두 기준이 충돌한다면 어느 쪽을 포기하는 것이 더 작은 손실인지 확인할 수 있는 자료를 먼저 모아야 합니다.');
  accent(14,'[후반기라는 단어를 오늘로 당겨 보기]\n이 명식의 월지 '+monthName+'와 일지 '+dayBranch+'는 서로 다른 자리에 있습니다. 과거를 되짚는 대신 지금 내 생활에서 가장 오래 유지하고 싶은 활동 하나를 적으세요.\n\n그 활동을 유지하려면 돈, 시간, 관계 중 무엇이 가장 먼저 필요한지 정하고, 이번 달에 직접 바꿀 수 있는 조건 하나만 선택합니다. 수명·건강 상태를 사주로 추정하는 뜻은 아닙니다.');
  const userLens={
@@ -841,7 +882,7 @@ ${guide.action}
   relationships:'반복된 관계의 장면 하나에서 사실과 나의 해석을 분리한 뒤 확인 질문을 만들어요.',
   later:'지속하고 싶은 활동을 세 가지 고른 뒤 이를 유지할 시간과 자원을 현실적으로 정리해 보세요.'
  };
- accent(15,'[선택한 주제에 이 명식의 근거 연결하기]\n'+mainG+'의 분류에서는 '+one.force+'가, '+secG+'에서는 '+two.force+'가 비교의 축이 됩니다. 월간의 '+monthGod+'도 참고할 수 있지만 어느 한 글자가 답을 확정하지는 않습니다.\n\n[오늘부터 검증할 한 가지]\n'+(userLens[profile.concern]||userLens.general)+'\n\n그 결과를 7일 동안 기록해 보세요. 처음의 해석과 실제 관찰이 달랐다면, 그 차이가 이 보고서에서 가장 중요한 발견입니다.');
+ accent(15,'[선택한 주제에 이 명식의 근거 연결하기]\n'+mainG+'의 분류에서는 '+one.force+hangulParticle(one.force,'이','가')+', '+secG+'에서는 '+two.force+hangulParticle(two.force,'이','가')+' 비교의 축이 됩니다. 월간의 '+monthGod+'도 참고할 수 있지만 어느 한 글자가 답을 확정하지는 않습니다.\n\n[오늘부터 검증할 한 가지]\n'+(userLens[profile.concern]||userLens.general)+'\n\n그 결과를 7일 동안 기록해 보세요. 처음의 해석과 실제 관찰이 달랐다면, 그 차이가 이 보고서에서 가장 중요한 발견입니다.');
  accent(16,'[30일 뒤 이 보고서를 다시 펼칠 때]\n명식의 기초 단서는 달라지지 않지만, 그동안의 선택과 상황은 달라질 수 있습니다. 다음 한 달 동안 ‘'+one.trial+'’를 시도해 보세요.\n\n한 달 뒤에는 “나의 성격이 맞았나?”보다는 “어떤 관찰은 실제로 확인됐고 어떤 부분은 맞지 않았나?”를 점검하세요. 맞지 않는 내용은 억지로 자신에게 끼워 맞추지 않아도 됩니다.');
 
  // Editor: oracle voice for evidence-based analysis chapters.
@@ -959,7 +1000,7 @@ ${guide.action}
   `[겉에 드러난 힘과 속에 남은 힘의 순서]\n겉천간에서 확인되는 월간 ${outsideGod}, 연간 ${yearGod}, 일지 정기의 ${insideGod}은 각각 다른 자리에서 읽힙니다. ${sourceContrast}\n\n${mainG}의 질문은 “${one.force}”, ${secG}의 질문은 “${two.force}”입니다. 이 둘을 같은 문장으로 합치지 말고, 언제 첫 번째 기준을 먼저 쓰고 언제 두 번째 기준을 앞세울지를 실제 상황별로 기록해 보십시오.`,
   `[표면의 말과 숨은 선택의 차이]\n원국 겉천간에서 직접 보이지 않는 십성 중 지장간에만 나타나는 이름은 ${[...new Set(hiddenOnly)].join('·')||'확인된 차이 없음'}입니다. 월지 ${ZHI[p.month.b]} 안의 정기 ${STEMS[roots[1].root]}(${rootGod(p.month.b)})와 일지 ${ZHI[p.day.b]} 안의 정기 ${STEMS[roots[2].root]}(${insideGod})를 비교하면 같은 마음이 사회에서는 행동, 가까운 곳에서는 침묵으로 표현되는지를 돌아볼 수 있습니다.\n\n'없다'는 말과 '겉으로 드러나지 않았다'는 말은 전혀 다릅니다. 이 차이를 실제 선택의 빈도와 혼동하지 않도록 표면·지장간·경험을 세 칸으로 나누십시오.`,
   `[관계는 자리마다 달리 움직입니다]\n연지 ${ZHI[p.year.b]}와 일지 ${ZHI[p.day.b]}: ${relationYearDay}. 월지 ${ZHI[p.month.b]}와 일지 ${ZHI[p.day.b]}: ${relationDayMonth}. 두 관계가 다르다면 가족·주변의 기대와 가까운 생활 속의 기대가 같지 않다는 상징적 차이가 드러납니다.\n\n충 표식은 떠나야 한다는 지시가 아니며, 합 표식은 반드시 붙잡아야 한다는 보증이 아닙니다. 다툼이 있었다면 '어떤 말'보다 '어느 생활의 자리에서' 시작됐는지를 먼저 구별해 보십시오.`,
-  `[같은 일간, 서로 다른 리듬]\n월지에서 읽히는 ${monthStage}(${FORTUNE_MEANINGS[monthStage]})와 일지의 ${dayStage}(${FORTUNE_MEANINGS[dayStage]})는 같지 않을 수 있습니다. ${monthStage===dayStage?'두 자리가 같은 이름이라도 실제 사회와 사생활의 속도까지 똑같다는 뜻은 아닙니다.':'두 이름이 서로 다르므로 사회에서 요구받는 속도를 사생활에도 그대로 적용할 필요가 없다는 질문을 던집니다.'}\n\n해가 바뀔 때의 12운성 역시 일간과 지지에 따라 달라집니다. 이번 장의 단계표를 2027년 월별 표식과 대조하면 어느 달에 '시작'의 질문, 어느 달에 '보존'의 질문을 붙일지 구별할 수 있습니다.`,
+  `[같은 일간, 서로 다른 리듬]\n월지에서 읽히는 ${monthStage}(${FORTUNE_MEANINGS[monthStage]})의 상징과 일지의 ${dayStage}(${FORTUNE_MEANINGS[dayStage]})는 같지 않을 수 있습니다. ${monthStage===dayStage?'두 자리가 같은 이름이라도 실제 사회와 사생활의 속도까지 똑같다는 뜻은 아닙니다.':'두 이름이 서로 다르므로 사회에서 요구받는 속도를 사생활에도 그대로 적용할 필요가 없다는 질문을 던집니다.'}\n\n해가 바뀔 때의 12운성 역시 일간과 지지에 따라 달라집니다. 이번 장의 단계표를 2027년 월별 표식과 대조하면 어느 달에 '시작'의 질문, 어느 달에 '보존'의 질문을 붙일지 구별할 수 있습니다.`,
   `[발견된 관계와 발견되지 않은 관계]\n현재 원국의 주요 관계는 ${allRelations.length?allRelations.slice(0,3).join(' / '):'대표적인 완성 합·충 조합이 확인되지 않음'}입니다. ${allRelations.length?'이 관계들의 원국 자리 이름을 먼저 확인하십시오.':'아무 관계가 없다는 뜻은 아닙니다. 좁은 조견표에 없는 수많은 현실 관계가 남아 있습니다.'}\n\n완성된 삼합과 두 글자짜리 반합을 구별하는 이유는 뜻을 부풀리지 않기 위해서입니다. 특정 자리를 두 번 세어 해석이 겹치는지, 표에 있는 글자가 실제로 모두 포함되었는지 직접 확인해 보십시오.`,
   daewoon?`[현재와 다음 대운의 다른 문턱]\n${(()=>{const age=Math.max(0,thisYear-(profile.year||thisYear)),idx=daewoon.findIndex((c,i)=>age>=c.age&&(i===daewoon.length-1||age<daewoon[i+1].age));return idx>=0?`현재 나이 기준 약 ${age}세의 흐름은 ${namePillar(daewoon[idx].pillar)}, 천간 ${daewoon[idx].stemTen}입니다. ${idx+1<daewoon.length?`그다음 약 10년은 ${namePillar(daewoon[idx+1].pillar)}, 천간 ${daewoon[idx+1].stemTen}으로 옮겨갑니다.`:'제시된 조견표의 마지막 대운 구간에 해당합니다.'} 앞뒤의 십성을 비교해 그 시기에 실제로 변한 역할과 책임만 확인하십시오.`:'제시한 대운표가 아직 시작되기 전이거나 산정 범위 밖입니다. 출생연도와 시작 나이부터 다시 확인하십시오.';})()}\n\n첫 대운과 그다음 대운의 차이가 곧 재산·인연의 변화를 예언하지는 않습니다. 장기 계획을 세운다면 10년을 한 번에 결정하지 말고 1년 단위로 점검할 항목을 남겨 두십시오.`:'[대운표가 빠진 이유와 남아 있는 해석]\n전통 순행·역행을 선택하지 않아 이 장에는 정밀한 대운 간지를 확정하지 않았습니다. 이 경우에도 원국의 월주 '+namePillar(p.month)+'와 세운 비교는 계산할 수 있습니다. 다만 대운을 포함한 17장이라고 오인하지 않도록 구매 전 안내해야 하며, 선택하지 않은 정보를 임의로 추정하지 않습니다.',
   `[2027년 월별 간지와 원국의 교차표]\n아래 각 달은 절입 이후 중순의 월주를 사용합니다. 1월은 입춘 전 병오년의 끝자락이고 2월부터 정미년의 월주입니다. 월초 절입 전에는 이전 달의 간지가 적용될 수 있습니다.\n\n${year27months}\n\n이 표는 미래 사건의 달력이 아니라 월간의 십성·지지 정기·일지 및 월지와의 합충을 나누어 확인하는 개인별 독서 지도입니다.`,
@@ -1141,6 +1182,42 @@ ${secG}의 관점에서 ${two.trial}. 동시에 ${focusTwo}. 2주차와 방법�
 [30일 후 다시 열어볼 기록]
 ‘월간 ${outsideGod}에서 받은 기대 / 일지 ${insideGod}에서 실제 필요했던 것 / ${mainG}·${secG} 중 더 도움이 된 실험’을 나란히 읽습니다. 운세가 맞았는지보다 어떤 행동을 바꾸었는지가 더 검증 가능한 결과입니다.`;
 
+ // Calendar highlights are selected from actual natal branch relationships, not
+ // lucky/unlucky predictions. Every year month still appears in the full table.
+ const monthlyBranch2027=[1,2,3,4,5,6,7,8,9,10,11,0];
+ const focusMonths=monthlyBranch2027.flatMap((branch,i)=>{
+  const dayMark=relationOf(branch,p.day.b),socialMark=relationOf(branch,p.month.b);
+  const marks=[dayMark==='육합'?'가까운 생활에서 맞물리는 합':dayMark==='육충'?'가까운 생활에서 조율할 충':'',
+   socialMark==='육합'?'사회적 역할에서 맞물리는 합':socialMark==='육충'?'사회적 역할에서 조율할 충':''].filter(Boolean);
+  return marks.length?[{index:i+1,marks,topic:monthScenes[i][0]}]:[];
+ }).slice(0,3);
+ if(focusMonths.length){
+  sections[11].text='[2027년, 내 명식과 만나는 주요 달 세 가지]\n'+
+   focusMonths.map(x=>x.index+'월 · '+x.topic+' — '+x.marks.join(' / ')+'. 이때 실제 일정과 약속을 점검할 질문으로 읽으세요.').join('\n')+
+   '\n\n명식의 일지·월지와 2027년 월지 사이의 육합·육충 표식만을 골랐습니다. 좋은 일·나쁜 일이 발생한다는 예측이 아니며, 각 월의 절기 전후에는 간지가 달라질 수 있습니다.\n\n'+sections[11].text;
+ }
+
+ // Paid answers are computed on the server, never included in the public teaser.
+ const currentDaeun=daewoon?[...daewoon].reverse().find(c=>c.year<=thisYear):null;
+ const nextDaeun=daewoon?daewoon.find(c=>c.year>thisYear):null;
+ const decadeBrief=daewoon?(
+  (currentDaeun?'현재 '+thisYear+'년은 '+currentDaeun.year+'년 무렵 시작하는 '+namePillar(currentDaeun.pillar)+' 참고 구간입니다. 천간 '+currentDaeun.stemTen+' / 지지 정기 '+currentDaeun.branchTen+'로 분류하며, 원국의 관계 표식은 '+yearMarker(p,currentDaeun.pillar)+'입니다.':'현재 연도가 첫 대운 시작 이전이므로 진행 중인 대운을 임의로 정하지 않습니다.')+
+  '\n\n'+(nextDaeun?'다음 대운은 '+nextDaeun.year+'년 전후 '+namePillar(nextDaeun.pillar)+'로 표시됩니다. 천간 '+nextDaeun.stemTen+' / 지지 정기 '+nextDaeun.branchTen+'입니다. 원국 관계 표식은 '+yearMarker(p,nextDaeun.pillar)+'입니다. 두 시기에 필요한 책임의 범위와 새로운 기회를 비교해 보십시오.':'현재 표 안에서 다음 대운 시작 구간은 확인되지 않습니다.')+
+  '\n\n대운의 시작 연도와 나이는 출생연도·절입 근삿값을 반올림한 참고치이며 특정 사건의 발생을 의미하지 않습니다.'
+ ):'전통 대운 방향과 시작 나이를 선택하지 않았으므로 현재·다음 대운을 확정하지 않습니다.';
+ sections[10].text+='\n\n[현재 대운과 다음 대운을 나란히 읽기]\n'+decadeBrief;
+ sections[12].text+='\n\n[인연에서 실제로 확인할 두 가지 태도]\n월간 '+STEMS[p.month.s]+'의 '+outsideGod+'과 일지 정기 '+STEMS[HIDDEN_STEMS[p.day.b].slice(-1)[0]]+'의 '+insideGod+'을 비교해 보세요. 밖에서 요구받는 책임을 설명할 때와 가까운 사람에게 마음을 전할 때 같은 단어를 사용하더라도 기대하는 것은 다를 수 있습니다. 최근의 작은 의견 차이 하나를 골라 실제로 들은 말·혼자 해석한 말·다시 물어볼 질문을 따로 적어 보면 명식의 상징을 현실에서 검토할 수 있습니다.';
+ sections[13].text+='\n\n[재물과 일의 결정을 비교할 세 가지 실제 기준]\n'+mainG+'에서 살필 주제는 '+one.strength+', '+secG+'에서 살필 주제는 '+two.strength+'입니다. 계약이나 새 제안을 받았다고 가정하고 ① 실제로 확인한 수입과 고정 지출 ② 아직 검증되지 않은 기대 ③ 거절하거나 중단할 수 있는 조건을 나누어 적어 보세요. 월간의 '+outsideGod+'과 가까운 일지의 '+insideGod+'에서 서로 다른 우선순위가 떠오르는지도 확인할 수 있습니다. 미래의 재산 규모나 투자 성과를 예언하는 해석은 아닙니다.';
+ const quickAnswers=[
+  {question:'나의 핵심 강점은?',answer:mainG+' '+groupList[0][1]+'회, '+secG+' '+groupList[1][1]+'회가 확인됩니다. 두 계열을 함께 읽으면 먼저 살필 기준은 '+one.strength+'입니다. 또 다른 기준은 '+two.strength+'입니다. 실제 사례에서 두 관점의 차이를 확인해 보세요.'},
+  {question:'반복되는 선택에서 조심할 점은?',answer:one.risk+'과 '+two.risk+'을 최근 실제 경험과 비교해 보세요. 같은 글자가 모두에게 같은 경험을 뜻하지는 않습니다.'},
+  {question:'일과 진로에서 중요한 기준은?',answer:'월간 '+STEMS[p.month.s]+hangulParticle(STEMS[p.month.s],'은','는')+' 일간 기준 '+outsideGod+'으로 분류됩니다. 이를 참고해 이번 주에는 다음 행동을 시도해 보세요: '+one.trial+'.'},
+  {question:'재물과 사업에서 확인할 것은?',answer:'겉천간과 지지 정기에서 재성 '+groups.재성+'회가 분류됩니다. 수익 예언이 아니라 실제 지출·계약·손실 한도를 확인할 질문으로 사용하세요.'},
+  {question:'가까운 관계에서는?',answer:'일지 '+ZHI[p.day.b]+'의 정기 십성 '+insideGod+hangulParticle(insideGod,'과','와')+' 월간 '+outsideGod+'의 차이를 비교하며, 서로 기대하는 책임과 마음을 직접 확인하세요.'},
+  {question:'현재와 다음 10년의 흐름은?',answer:daewoon?(currentDaeun?'현재 '+namePillar(currentDaeun.pillar)+' / ':'첫 대운 시작 이전 / ')+(nextDaeun?'다음 '+nextDaeun.year+'년 전후 '+namePillar(nextDaeun.pillar):'다음 구간 미확인')+'. 대운 경계는 출생연도와 시작 나이로 계산한 근삿값이며 미래 사건을 약속하지 않습니다.':'전통 계산용 기준을 선택하지 않았으므로 현재와 다음 구간을 확정하지 않습니다. 방향을 임의로 선택하거나 그 빈자리를 예언으로 채우지 않습니다.'},
+  {question:'이번 주 가장 먼저 할 일은?',answer:'실험을 두 번 나눠 진행하세요. 먼저 '+one.trial+'. 그다음 '+two.trial+'. 어느 기준이 실제 생활에 도움이 되는지 기록하세요.'}
+ ];
+
  const paidTitles=[
   '남들에게 보이지 않는 두 번째 얼굴','재물 앞에서 드러나는 진짜 선택','2027년 정미년이 남기는 편지',
   '인연이 어긋날 때 드러나는 두 목소리','네 기둥이 보여 주는 삶의 기본 무늬','십성 · 나와 바깥세계의 관계',
@@ -1153,7 +1230,7 @@ ${secG}의 관점에서 ${two.trial}. 동시에 ${focusTwo}. 2주차와 방법�
  sections.forEach((s,i)=>{s.title='第'+String(i+1).padStart(2,'0')+'章 · '+paidTitles[i];if(i>=4)s.text=polishSajuParticles(s.text);});
 
  const subtitle=`일간 ${STEMS[me]}(${STEMS_HANJA[me]}) · 십성·지장간·합충·${daewoon?'대운·':''}3년 세운 · ${sections.length}개 장`;
- return {title:`${day.symbol}의 사주결 심층 감정서`,subtitle, sections, methodology:{season,dayStem:STEMS[me],hidden:roots.length,tenGods:exposed.length+roots.length,daeun:!!daewoon,years:[thisYear,thisYear+1,thisYear+2]}};
+ return {title:`${day.symbol}의 사주결 심층 감정서`,subtitle, sections, quickAnswers, methodology:{season,dayStem:STEMS[me],hidden:roots.length,tenGods:exposed.length+roots.length,daeun:!!daewoon,years:[thisYear,thisYear+1,thisYear+2]}};
 }
 
 // PayApp + Cloudflare Pages Advanced mode + D1.
