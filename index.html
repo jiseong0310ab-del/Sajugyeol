@@ -742,6 +742,7 @@ $('saju-form').addEventListener('submit',async e=>{
  const submittedSnapshot=sajuFormSnapshot();
  lastCalculatedFormSnapshot=null;
  activeSubjectKey=null;premiumInput=null;premiumProfile=null;
+ $('results').classList.remove('on','restored');
  $('report').classList.remove('on');reportText='';
  try{
   const y=Number($('year').value),m=Number($('month').value),d=Number($('day').value);
@@ -753,7 +754,10 @@ $('saju-form').addEventListener('submit',async e=>{
   if(h!==null && (!Number.isInteger(h)||h<0||h>23||!Number.isInteger(minute)||minute<0||minute>59))throw Error('출생 시간을 0~23시, 0~59분으로 입력해 주세요.');
   const subject=await subjectFingerprint(dt.y,dt.m,dt.d,h,minute,$('traditional-sex').value);
   if(thisVersion!==birthSelectionVersion)return;
-  if(submittedSnapshot!==sajuFormSnapshot())return;
+  if(submittedSnapshot!==sajuFormSnapshot()){
+   $('error').textContent='입력 중 출생정보가 바뀌었습니다. 무료 풀이를 다시 계산해 주세요.';
+   $('error').classList.add('show');return;
+  }
   lastCalculatedFormSnapshot=submittedSnapshot;
   activeSubjectKey=subject;
   render(getPillars(dt.y,dt.m,dt.d,h,minute),dt.y,dt.m,dt.d,h,minute);
@@ -870,6 +874,7 @@ function checkoutIntentId(subject){
 $('checkout-form').addEventListener('submit',async(event)=>{
  event.preventDefault();
  if(checkoutProcessing||checkoutSubmit.disabled)return;
+ if(!currentSajuResult()){checkoutReadyMessage('출생정보가 변경됐습니다. 무료 풀이를 다시 계산해 주세요.',true);return;}
  if(checkoutResumeUrl){location.assign(checkoutResumeUrl);return;}
  const phone=$('buyer-phone').value.replace(/\D/g,'');
  if(!/^01[016789]\d{7,8}$/.test(phone)){
@@ -881,7 +886,7 @@ $('checkout-form').addEventListener('submit',async(event)=>{
  checkoutReadyMessage('주문 정보를 안전하게 준비하고 있어요.');
  try{
   if(location.protocol!=='https:')throw Error('안전한 HTTPS 연결에서만 결제가 가능합니다.');
-  if(!activeSubjectKey)throw Error('먼저 구매할 출생정보로 무료 사주를 계산해 주세요.');
+  if(!currentSajuResult())throw Error('변경된 출생정보로 무료 사주를 다시 계산해 주세요.');
   const checkoutSubject=activeSubjectKey;
   const resp=await fetch('/api/create-checkout',{
     method:'POST',
