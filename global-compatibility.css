@@ -1,0 +1,21 @@
+/* International compatibility layout: inherits global-ui.css tokens and typography. */
+.pair-back{margin:25px 0 0}
+.pair-back a{display:inline-flex;align-items:center;min-height:42px;padding:7px 14px;border-radius:999px;border:1px solid #8b7859;color:#eed3a0;text-decoration:none;font-size:13px;font-weight:700}
+.pair-options{padding:12px 0 22px;border-bottom:1px solid #66553e}
+.pair-person-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:16px;margin:25px 0 0}
+.pair-person{min-width:0;display:block;border:1px solid #725d43;border-radius:14px;padding:22px 18px;background:#0a2029}
+.pair-person legend{float:left;width:100%;font:700 19px/1.5 Georgia,"Noto Serif JP","Yu Mincho",serif;color:#efcb91;margin:0 0 17px}
+.pair-person .global-form-row{clear:both;margin-top:18px}
+.pair-person .global-grid{gap:8px}
+.pair-person .global-field{font-size:12px}
+.pair-person .global-control{padding:9px 8px;min-height:46px}
+.pair-chart h3{font:700 19px/1.6 Georgia,"Noto Serif JP","Yu Mincho",serif;color:#efd5a5;margin:17px 0 0}
+.pair-chart:not(:first-child){padding-top:15px;margin-top:17px;border-top:1px solid #735e42}
+.pair-chart .global-pillars{margin:13px 0}
+.pair-premium{margin-top:26px;padding:23px;background:linear-gradient(125deg,#1e2d2f,#111f24);border-color:#9c7d4e}
+.pair-premium ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:27px;row-gap:4px;padding:18px 0 0;list-style:none}
+.pair-premium li{border-bottom:1px solid #665841;padding:9px 0;color:#e9dbbc;font-size:13px;line-height:1.7}
+.pair-premium .global-help{color:#efcb91;font-weight:700}
+@media(max-width:760px){.pair-person-grid{grid-template-columns:1fr}.pair-person{padding:18px 15px}.pair-premium ol{grid-template-columns:1fr}.pair-options{grid-template-columns:1fr}}
+@media(max-width:390px){.pair-person .global-control{padding:8px 6px}.pair-person{padding:17px 11px}}
+@media print{.global-header,.global-hero,#pair-form,.pair-back,.pair-premium,.global-share{display:none!important}.global-section{border:0;background:#fff;color:#111}.global-pillar{background:#fff;color:#111}.global-reading-section h3{color:#111}}
