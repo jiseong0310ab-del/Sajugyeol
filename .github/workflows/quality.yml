@@ -15,6 +15,7 @@ jobs:
       - run: node --check _worker.js
       - run: node --check global-saju.js
       - run: node --check global-owner-review.js
+      - run: node --check global-compatibility.js
       - run: node --check compatibility.js
       - run: node --check annual-2027.js
       - run: node --test tests/*.test.*

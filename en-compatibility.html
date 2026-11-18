@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Korean Saju Compatibility | Two Four Pillars — SAJUGYEOL Preview</title><meta name="description" content="Compare two Korean Saju Four Pillars with historically adjusted birth time zones. Free cultural compatibility reading for friends, family, colleagues and partners.">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#07151c"><meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="/global-ui.css"><link rel="stylesheet" href="/global-compatibility.css">
+<script defer src="/global-calendar-data.js"></script><script defer src="/global-saju.js"></script><script defer src="/global-compatibility.js"></script>
+</head><body><div class="global-shell"><header class="global-header">
+<span class="global-logo">命 SAJUGYEOL 四柱結</span><nav class="global-nav" aria-label="Language">
+<a href="/" lang="ko">KR</a><a href="/en-compatibility.html" lang="en" aria-current="page">EN</a>
+<a href="/ja-compatibility.html" lang="ja" >日本語</a></nav></header>
+<main>
+<section class="global-hero"><p class="global-overline">KOREAN SAJU · TWO PERSON READING</p><h1>Two lives. Two charts. One meaningful conversation.</h1>
+<p class="global-lead">Korean Saju compatibility is not a score that decides a relationship. Compare the symbols of two birth charts, then ask each other the questions that matter.</p><div class="global-tags"><span>No compatibility score</span><span>Five relationship contexts</span><span>Both birthplaces considered</span></div>
+<p class="pair-back"><a href="/en.html">Back to personal Saju</a></p></section>
+<section class="global-section"><p class="global-eyebrow">TWO BIRTH CHARTS · 四柱</p><h2>Read the first chapter together</h2><p class="global-intro">Select a relationship and each person's local birth date, time and place. The calculation runs entirely on your device; no names, dates or birthplaces are sent to our server.</p>
+<form id="pair-form" novalidate>
+<div class="global-grid two pair-options"><label class="global-field" for="pair-relation"><span>What is the relationship?</span>
+<select class="global-control" id="pair-relation" required><option value="">Select your relationship</option><option value="couple">Dating / romance</option><option value="married">Marriage</option><option value="friend">Friendship</option><option value="family">Family</option><option value="colleague">Colleagues</option></select></label>
+<label class="global-field" for="pair-method"><span>Day/hour calculation method</span>
+<select class="global-control" id="pair-method"><option value="clock">Korean-style recorded local time</option><option value="solar">Approximate apparent solar time</option></select></label></div>
+<div class="pair-person-grid"><fieldset class="pair-person global-fieldset"><legend>Person A · birth information</legend>
+<div class="global-grid">
+<label class="global-field"><span>Year</span><input class="global-control" type="number" id="pa-year" inputmode="numeric" required min="1900" max="2027" placeholder="2004"></label>
+<label class="global-field"><span>Month</span><input class="global-control" type="number" id="pa-month" inputmode="numeric" required min="1" max="12" placeholder="3"></label>
+<label class="global-field"><span>Day</span><input class="global-control" type="number" id="pa-day" inputmode="numeric" required min="1" max="31" placeholder="10"></label>
+</div>
+<div class="global-form-row"><label class="global-field" for="pa-city"><span>Birth city</span></label>
+<select class="global-control" id="pa-city"><option value="">Choose a city</option><option value="other">Other city / custom time zone</option></select></div>
+<div id="pa-other" class="global-form-row" hidden><div class="global-grid two">
+<label class="global-field"><span>IANA time zone</span><input class="global-control" id="pa-zone" type="text" spellcheck="false" placeholder="America/Denver"></label>
+<label class="global-field"><span>Longitude (−180 to +180)</span><input class="global-control" id="pa-longitude" type="number" step="any" min="-180" max="180" inputmode="decimal" placeholder="-104.99"></label>
+</div></div>
+<div class="global-form-row"><div class="global-field"><span>Local birth time</span></div><div class="global-grid two">
+<label class="global-field"><span>Hour</span><input class="global-control" id="pa-hour" type="number" inputmode="numeric" required min="0" max="23" placeholder="9"></label>
+<label class="global-field"><span>Minute</span><input class="global-control" id="pa-minute" type="number" inputmode="numeric" required min="0" max="59" placeholder="30"></label>
+</div><label class="global-inline-check"><input id="pa-unknown" type="checkbox">I don't know this birth time</label></div>
+<div class="global-form-row"><label class="global-field" for="pa-fold"><span>Repeated clock time (DST)</span></label>
+<select class="global-control" id="pa-fold"><option value="0">First occurrence</option><option value="1">Second occurrence</option></select></div>
+</fieldset>
+<fieldset class="pair-person global-fieldset"><legend>Person B · birth information</legend>
+<div class="global-grid">
+<label class="global-field"><span>Year</span><input class="global-control" type="number" id="pb-year" inputmode="numeric" required min="1900" max="2027" placeholder="2006"></label>
+<label class="global-field"><span>Month</span><input class="global-control" type="number" id="pb-month" inputmode="numeric" required min="1" max="12" placeholder="7"></label>
+<label class="global-field"><span>Day</span><input class="global-control" type="number" id="pb-day" inputmode="numeric" required min="1" max="31" placeholder="12"></label>
+</div>
+<div class="global-form-row"><label class="global-field" for="pb-city"><span>Birth city</span></label>
+<select class="global-control" id="pb-city"><option value="">Choose a city</option><option value="other">Other city / custom time zone</option></select></div>
+<div id="pb-other" class="global-form-row" hidden><div class="global-grid two">
+<label class="global-field"><span>IANA time zone</span><input class="global-control" id="pb-zone" type="text" spellcheck="false" placeholder="America/Denver"></label>
+<label class="global-field"><span>Longitude (−180 to +180)</span><input class="global-control" id="pb-longitude" type="number" step="any" min="-180" max="180" inputmode="decimal" placeholder="-104.99"></label>
+</div></div>
+<div class="global-form-row"><div class="global-field"><span>Local birth time</span></div><div class="global-grid two">
+<label class="global-field"><span>Hour</span><input class="global-control" id="pb-hour" type="number" inputmode="numeric" required min="0" max="23" placeholder="16"></label>
+<label class="global-field"><span>Minute</span><input class="global-control" id="pb-minute" type="number" inputmode="numeric" required min="0" max="59" placeholder="0"></label>
+</div><label class="global-inline-check"><input id="pb-unknown" type="checkbox">I don't know this birth time</label></div>
+<div class="global-form-row"><label class="global-field" for="pb-fold"><span>Repeated clock time (DST)</span></label>
+<select class="global-control" id="pb-fold"><option value="0">First occurrence</option><option value="1">Second occurrence</option></select></div>
+</fieldset></div>
+<button type="submit" class="global-submit">Compare our Korean Saju →</button><p class="global-help">Use the recorded civil time in each birthplace. The year/month follow seasonal terms; the day/hour follow the calculation convention above. The convention may vary between schools.</p>
+<p id="pair-error" class="global-alert" role="alert" aria-live="polite"></p></form>
+</section>
+<section id="pair-result" class="global-section global-results" aria-live="polite" hidden>
+<p class="global-eyebrow">FREE RELATIONSHIP READING</p><h2>Your free relationship reading</h2>
+<div id="pair-charts"></div><div id="pair-reading"></div>
+<div id="pair-notes" class="global-notes"></div>
+<button class="global-share" id="pair-share" type="button">Share the Korean Saju experience</button>
+<div class="pair-premium global-note-section"><h2>What the 16-chapter edition explores</h2><p>The paid English edition is still in editorial and payment integration review. It is not available for purchase yet.</p><ol id="pair-premium-toc"></ol><p class="global-help">International purchases are disabled on this preview. No payment information is requested.</p></div>
+</section>
+</main><footer class="global-footer">Traditional East Asian Four Pillars, presented in a Korean Saju style. Not a claim about another person's inner feelings or a scientific relationship assessment.</footer></div></body></html>
