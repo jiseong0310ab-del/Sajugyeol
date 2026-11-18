@@ -1730,7 +1730,7 @@ export default {
   const url=new URL(request.url),path=url.pathname;
   // Never serve repository-only configuration, schema, or launch notes as static assets.
   // These files are not needed by browsers and can disclose implementation details.
-  const privateStaticPaths=new Set(['/schema.sql','/wrangler.jsonc','/package.json','/README.md','/LAUNCH_READINESS.md']);
+  const privateStaticPaths=new Set(['/schema.sql','/wrangler.jsonc','/package.json','/README.md','/LAUNCH_READINESS.md','/GLOBAL_LAUNCH_PLAN.md']);
   if(privateStaticPaths.has(path)||path==='/tests'||path.startsWith('/tests/'))return plain('Not Found',404);
   // Google Search Console requires the verification file at its exact .html URL.
   // Serve it before the static asset router's automatic .html to extensionless redirect.
@@ -1750,6 +1750,22 @@ export default {
    try{raw=await request.text();if(raw.length>4096)return deny('요청이 너무 깁니다.',413);}catch{return deny('미리보기 데이터를 읽을 수 없습니다.')}
    let data;
    try{data=JSON.parse(raw)}catch{return deny('잘못된 입력 형식입니다.')}
+   // International manuscripts are never offered through a public payment/report endpoint.
+   // Only the preexisting, secret-gated owner preview may generate them.
+   if(data?.locale!==undefined){
+    if(data.locale!=='en'&&data.locale!=='ja')return deny('지원하지 않는 검수 언어입니다.');
+    if(data.product==='compatibility'){
+     const a=cleanPillars(data.pair?.a),b=cleanPillars(data.pair?.b),type=data.pair?.relationshipType;
+     if(!a||!b||!COMPAT_RELATION_TYPES.has(type))return deny('궁합 검수 입력을 확인해 주세요.');
+     try{return json({...internationalCompatibilityReport({a,b,relationshipType:type},data.locale),preview:true});}
+     catch{return deny('국제 궁합 원고 생성에 실패했습니다.',500);}
+    }
+    if(data.product!==undefined&&data.product!=='personal')return deny('지원하지 않는 검수 상품입니다.');
+    const pillars=cleanPillars(data?.pillars);
+    if(!pillars)return deny('먼저 무료 명식을 생성해 주세요.');
+    try{return json({...internationalPersonalReport(pillars,data.locale,{concern:data?.concern}),preview:true});}
+    catch{return deny('국제 개인 원고 생성에 실패했습니다.',500);}
+   }
    const pillars=cleanPillars(data?.pillars);
    if(!pillars)return deny('먼저 무료 명식을 생성해 주세요.');
    const profile=normalizeProfile(data?.profile,pillars);
