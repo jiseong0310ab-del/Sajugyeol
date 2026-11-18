@@ -272,6 +272,8 @@ function renderReading(out,locale){
   panel.append(grid);reading.append(panel);
  }
  paragraphSection(reading,t.action,[master[2],t.warning]);
+ // Public-facing product outline includes chart-linked questions, never paid answers.
+ if(window.SajuPremiumTeaser)window.SajuPremiumTeaser.render(out,locale,reading);
  const addNote=(content)=>{const p=document.createElement('p');p.textContent=content;notes.append(p);};
  addNote(t.note);
  addNote(out.method==='solar'?t.solarNote:t.clockNote);

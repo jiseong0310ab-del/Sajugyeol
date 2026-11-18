@@ -14,6 +14,8 @@ jobs:
           node-version: '22'
       - run: node --check _worker.js
       - run: node --check global-saju.js
+      - run: node --check global-premium-reader.js
+      - run: node --check global-premium-teaser.js
       - run: node --check global-free-editorial.js
       - run: node --check global-owner-review.js
       - run: node --check global-compatibility.js
