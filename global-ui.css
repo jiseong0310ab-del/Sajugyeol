@@ -54,3 +54,14 @@ a{color:inherit}button,input,select{font:inherit}button{cursor:pointer}a:focus-v
 
 /* Avoid an empty second column when custom longitude is not relevant. */
 .global-other-zone-grid{grid-template-columns:minmax(0,1fr)}
+
+/* Free EN/JA product understanding: public questions only, never paid chapters. */
+.global-paid-outline{padding:24px clamp(15px,3vw,27px);border:1px solid #95774c;border-radius:16px;margin:28px 0;background:linear-gradient(155deg,#332b23,#102730 65%)}
+.global-paid-outline h3{font:700 clamp(20px,3vw,26px)/1.45 Georgia,"Noto Serif JP","Yu Mincho",serif;color:#f7dcaa;margin:10px 0}
+.global-paid-outline>p:not(.global-eyebrow){font-size:14px;color:#dbd3c4;line-height:1.9}
+.global-paid-outline-list{list-style:decimal;padding:0 0 0 24px;display:grid;gap:12px}
+.global-paid-outline-list li{padding-left:5px;border-bottom:1px solid #776044;padding-bottom:10px;color:#edc991}
+.global-paid-outline-list strong{display:block;font-size:14px;color:#f1d7a6}
+.global-paid-outline-list p{font-size:13px;color:#dfdbd3;line-height:1.85;margin:4px 0;overflow-wrap:anywhere}
+.global-paid-outline .global-paid-unavailable{margin:20px 0 0;border:1px solid #826b45;border-radius:10px;padding:11px 13px;background:#0c2029;color:#f3dab0!important;font-weight:750}
+@media(max-width:690px){.global-paid-outline{padding:19px 14px}.global-paid-outline-list{gap:10px}}
