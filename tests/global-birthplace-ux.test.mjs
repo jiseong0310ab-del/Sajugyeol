@@ -7,7 +7,7 @@ new Function('window',read('global-calendar-data.js'))(w);
 new Function('window','document',read('global-saju.js'))(w,undefined);
 const {calculate}=w.SajuGlobal;
 const standard=(i,zone,longitude)=>({
- y:1950+i,m:1+(i*7)%12,d:1+(i*11)%27,h:(i*5)%24,mi:(i*13)%60,zone,longitude,method:'clock'
+ y:1900+i,m:1+(i*7)%12,d:1+(i*11)%27,h:(i*5)%24,mi:(i*13)%60,zone,longitude,method:'clock'
 });
 test('clock-time births use only timezone and date; longitude stays unknown when absent',()=>{
  for(let i=0;i<90;i++){
