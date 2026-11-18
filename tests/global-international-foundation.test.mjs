@@ -61,6 +61,19 @@ test('not knowing birth time leaves hour pillar empty, not fabricated',()=>{
  assert.equal(result.unknownHour,true);
 });
 
+test('English and Japanese free readings expose chart-derived five-element evidence',()=>{
+ for(const locale of ['en','ja']){
+  assert.ok(LABELS[locale].balance.length>0);
+  assert.ok(LABELS[locale].balanceNote.length>40);
+  assert.ok(LABELS[locale].monthNote.length>40);
+ }
+ assert.match(script,/const counts=\[0,0,0,0,0\]/);
+ assert.match(script,/Math\.floor\(ROOTS\[p\.b\]\/2\)/);
+ assert.match(script,/t\.balanceNote/);
+ assert.match(script,/form\.addEventListener\('input'/);
+ assert.match(script,/\$\('global-results'\)\.hidden=true/);
+});
+
 test('localized previews include birthplace time, method explanation and no checkout',()=>{
  for(const [page,lang] of [[en,'en'],[ja,'ja']]){
   assert.match(page,new RegExp('<html lang="'+lang+'">'));
