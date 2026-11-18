@@ -21,3 +21,6 @@ node_modules/**
 *.zip
 *.pdf
 .wrangler/**
+
+# Private prelaunch milestone notes
+GLOBAL_LAUNCH_PLAN.md

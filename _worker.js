@@ -1264,6 +1264,716 @@ ${secG}의 관점에서 ${two.trial}. 동시에 ${focusTwo}. 2주차와 방법�
  return {title:`${day.symbol}의 사주결 심층 감정서`,subtitle, sections, quickAnswers, methodology:{season,dayStem:STEMS[me],hidden:roots.length,tenGods:exposed.length+roots.length,daeun:!!daewoon,years:[thisYear,thisYear+1,thisYear+2]}};
 }
 
+
+/**
+ * International full-length editorial reports.
+ *
+ * PRIVATE: only the authenticated owner preview may call these until an
+ * international payment provider and authoritative birthplace re-computation
+ * have been verified. Do not include this code in browser-side JS.
+ *
+ * Traditional readings are interpretive prompts, not objective diagnoses.
+ * The original calculated pillars are the only basis for any stated chart fact.
+ */
+const INTL_PREMIUM_STEMS=['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+const INTL_PREMIUM_BRANCHES=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+const INTL_PREMIUM_ROOTS=HIDDEN_STEMS.map(stems=>stems[stems.length-1]);
+const INTL_PREMIUM_GODS=['비견','겁재','식신','상관','편재','정재','편관','정관','편인','정인'];
+const INTL_PREMIUM_ELEMENTS=['목','화','토','금','수'];
+const INTL_PREMIUM_PHASES=['장생','목욕','관대','건록','제왕','쇠','병','사','묘','절','태','양'];
+const INTL_PREMIUM_PHASE_START=[11,6,2,9,2,9,5,0,8,3];
+
+const INTL_PREMIUM={
+ en:{
+  product:'Your Korean Saju · Personal Story',compatProduct:'Two Lives, One Conversation · Korean Saju Compatibility',
+  note:'Traditional Four Pillars symbolism, not scientific personality testing or a guarantee of future events. Real relationships, finances and health should be understood through evidence and conversation.',
+  stems:['Yang Wood','Yin Wood','Yang Fire','Yin Fire','Yang Earth','Yin Earth','Yang Metal','Yin Metal','Yang Water','Yin Water'],
+  elements:['Wood','Fire','Earth','Metal','Water'],
+  gods:['Peer','Rival','Expression','Challenge','Opportunity wealth','Steady wealth','Pressure','Responsibility','Insight','Support'],
+  phases:['Beginning','Exploration','Emergence','Established footing','Peak','Moderation','Recovery','Closure','Storage','Transition','Potential','Preparation'],
+  types:{couple:'dating or romantic partnership',married:'marriage',friend:'friendship',family:'family relationship',colleague:'workplace collaboration'},
+  relation:{harmony:'Six Harmony, traditionally an image of finding a point of contact',clash:'Six Clash, traditionally an image of different rhythms',same:'the same Earthly Branch appearing in both places',none:'no major Six Harmony or Six Clash between these branches'},
+  master:[
+   'A tall tree suggests perseverance: long projects can benefit from your patience, but a strong attachment to the original plan can make necessary adaptation difficult.',
+   'A vine suggests flexible growth: sensitivity to changing conditions can be valuable, though constantly adapting to others can obscure your own priorities.',
+   'The sun suggests visible conviction: you may express an idea clearly, but a burst of enthusiasm is not proof that another person shares your timing.',
+   'A lamp suggests attentive clarity: careful observation has value, but reading every signal silently can replace a much-needed direct conversation.',
+   'A mountain suggests reliability: holding steady can protect a team, while treating every change as a threat may turn strength into resistance.',
+   'Cultivated earth suggests preparation and care: creating good conditions can help others grow, but it is important to let people keep their own responsibility.',
+   'A blade suggests precision and resolve: clear standards can make decisions easier, while applying them without context can cut off a useful alternative.',
+   'A polished gem suggests a sense for quality: refinement helps make something meaningful, but perfectionism can delay sharing useful work.',
+   'A river suggests exploration: many routes and ideas can deepen understanding, though too many open choices can keep you from completing one.',
+   'Rain suggests quiet nourishment: you may notice small changes around you, but an unspoken assumption is not a verified fact about another person.'
+  ],
+  personalTitles:[
+   'The face others do not always see','Your decisions around money','The letter of 2027','When relationships speak in different voices',
+   'The four pillars of your story','Ten Gods: roles rather than verdicts','Hidden Stems beneath the surface',
+   'Harmony and clash in their proper places','Twelve life stages as metaphors','When several branches form a pattern',
+   'The ten-year cycle, and what remains unknown','Three annual chapters: 2027–2029','Family, boundaries, and chosen closeness',
+   'Work, business, and financial judgment','The foundation of daily wellbeing','A chapter shaped by your chosen concern',
+   'Your next 30 days, written by you'
+  ],
+  personalLead:[
+   'A person cannot be reduced to one adjective. In Saju, the Day Master is a central image, while the month and the branches add different lenses. This chapter considers the difference between the role you show publicly and the standard you privately use to decide.',
+   'Money is not predicted by a birth chart. The useful question is how you distinguish a promising opportunity from a decision made under pressure. Traditional wealth labels are a vocabulary for reflection rather than a forecast of income.',
+   'The year 2027 is called 丁未 in the sexagenary cycle after the seasonal beginning of spring. Its symbolism can offer a theme for planning, but it cannot announce what will happen to a person in a specific month.',
+   'Closeness can turn a small difference in expectation into a recurring misunderstanding. A chart comparison can help name a possible contrast, but another person’s feelings are not information contained in birth data.',
+   'The year, month, day and hour positions stand for distinct traditional contexts. Each can be read separately before any story is built from their relationships. A missing birth hour should remain missing rather than guessed.',
+   'The Ten Gods are ten ways to compare stems relative to your Day Master. They are not gods who control events, diagnoses or permanent job descriptions; they provide a language for examining competing roles.',
+   'An Earthly Branch has a principal hidden stem and, at times, additional hidden stems. What is printed above is therefore not the only layer considered in traditional interpretations.',
+   'A harmony or clash is a named structural relationship between specific branches. It is not an automatic marriage prediction, a warning of accidents or a reason to assume that a relationship will fail.',
+   'The twelve stages are metaphorical positions in a traditional cycle. They describe a pattern of beginning, intensity and rest, not literal biological health or fixed good and bad years.',
+   'A pair of branches and a complete three-branch pattern are not the same thing. A missing character must never be silently supplied to make a dramatic narrative more convincing.',
+   'Long-term cycles require a declared convention, a usable birth time and, for many schools, additional rules for direction and starting age. A birth chart alone does not justify inventing precise ten-year dates.',
+   'Annual pillars continue through a repeating sixty-step cycle. Comparing three successive years can help you vary the questions you ask, but it must not be turned into a schedule of guaranteed events.',
+   'Family expectations are powerful partly because they are often left unstated. The chart offers a metaphor for where a role can feel natural versus where it may become a burden.',
+   'Business and work decisions need budgets, feedback and real contracts. The traditional labels for expression, wealth and responsibility can structure a conversation without replacing financial judgment.',
+   'Saju cannot tell you which illness you will get or how long you will live. This chapter uses balance as a reminder to create sustainable routines and seek appropriate professional care when needed.',
+   'A meaningful reading should meet the concern that actually brought you here. It is more useful to leave with one testable question than with a dramatic declaration about your destiny.',
+   'The last chapter is an invitation to translate symbolic language into a real decision. You can keep the parts that prompt honest thought and leave behind the parts that do not fit your life.'
+  ],
+  personalAction:[
+   'List one public role and one private priority. Where do they support one another, and where do they compete?',
+   'For the next significant expense, record the opportunity, the downside and what evidence would change your mind.',
+   'Write a practical plan for 2027 that remains useful even if no prediction comes true.',
+   'Ask a close person what they actually need before deciding what their silence means.',
+   'Write down which area of life belongs to each pillar without treating the chart as a literal biography.',
+   'Choose one role you enjoy and one you perform from obligation. Clarify where the boundary lies.',
+   'Describe the difference between your first reaction and the value you return to after some thought.',
+   'When two priorities clash, choose a real conversation rather than blaming the chart.',
+   'Identify something you are beginning, maintaining, or ready to stop. None of these phases is inherently failure.',
+   'Check whether a pattern you believe about yourself rests on actual repeated experience.',
+   'If you want a ten-year timing analysis, verify the full birth record and calculation convention first.',
+   'Keep a separate, observable goal for each of the next three years rather than treating the symbols as a forecast.',
+   'Offer help only after asking which responsibility the other person wants to keep.',
+   'Before a financial commitment, define the amount at risk and who can make the final decision.',
+   'Protect enough time for sleep, rest and ordinary care without using astrology as medical advice.',
+   'Turn the concern that brought you here into a single question you can discuss or investigate.',
+   'Choose one conversation, one practical action and one boundary for the coming month.'
+  ],
+  personalFacts:[
+   'The Day Master is {day}; your month stem is {monthStem} ({monthGod}) and your day-branch principal hidden stem is {rootStem} ({rootGod}). Neither alone defines your private character.',
+   'The visible month relation is {monthGod}; the year relation is {yearGod}. In this symbolic vocabulary those are distinct questions about opportunities, boundaries and responsibility.',
+   'For 2027, the annual pillar is 丁未 (Yin Fire Goat). Relative to {day}, its stem reads {annualGod} and its branch principal stem reads {annualRootGod}. Its day-branch relationship is {annualRelation}.',
+   'Your day branch is {dayBranch}, while your month branch is {monthBranch}. Their traditional structural relationship is {homeRelation}. Real agreements still depend on what you discuss.',
+   'Year: {yearPillar}; month: {monthPillar}; day: {dayPillar}; hour: {hourPillar}. These are the four calculated positions that anchor the reading.',
+   'Against {day}, the month stem is {monthGod}, the year stem {yearGod}, and the hidden day-branch principal stem {rootGod}. Each comparison asks about a different position.',
+   'The principal hidden stems are year {yearRoot}, month {monthRoot}, and day {dayRoot}. Their positions differ even where the same element appears more than once.',
+   'The year and day branches show {yearRelation}; the month and day branches show {homeRelation}. Neither statement says how an actual person will behave.',
+   'The day branch {dayBranch} occupies the stage {stage} for Day Master {day}. This is a traditional ordering of images, not a biological assessment.',
+   'Across the recorded branches, the strongest observed repeated symbol is {branchPattern}. A partial pattern is explicitly treated as partial.',
+   'Birth time: {hourDescription}. The chart on its own does not provide a verified start age or direction for a detailed ten-year cycle.',
+   '2027 丁未: {annualGod}; 2028 戊申: {nextGod}; 2029 己酉: {thirdGod}. These labels compare the year stems with your Day Master, not actual outcomes.',
+   'The month stem is {monthGod} while the day-root stem is {rootGod}. Compare the expectations you meet publicly with the ones you accept privately.',
+   'The year stem appears as {yearGod} and the month stem as {monthGod} relative to your Day Master. Neither should be substituted for a financial plan.',
+   'Your visible and hidden elements are counted as {elements}. These are simple symbol counts, not measurements of wellness or constitutional health.',
+   'For the selected concern “{concern}”, read the month relation {monthGod} alongside the day-root relation {rootGod}. Let actual circumstances decide what is relevant.',
+   'The recurring reference points are Day Master {day}, month relation {monthGod}, and year 2027 relation {annualGod}. Your plan can still change after new information.'
+  ],
+  compatTitles:[
+   'Two charts on the same page','The different name each person gives the other','What a first impression may miss',
+   'Expectations that develop over time','The first difficult sentence','How each person hears the other',
+   'Different rhythms in everyday life','Different family, social and professional backgrounds',
+   'Five elements in a shared relationship','The roles each person expects','Cooperation, work and shared responsibility',
+   'What birth hours add—and what they cannot','A quiet signal worth asking about','When the relationship changes',
+   'Three agreements to try','Two lives, not one predetermined outcome'
+  ],
+  compatLead:[
+   'Two birth charts are not a single personality. The same relationship can look different from each side because each Day Master compares the other person through a different traditional category.',
+   'A Ten-God label changes according to whose Day Master is the reference point. This asymmetry is one of the most useful reasons to read both directions instead of assigning blame to one person.',
+   'First impressions are usually based on the parts of somebody we happen to see. The month position offers another lens for thinking about responsibilities that become visible later.',
+   'Being close does not mean sharing every expectation. The everyday challenge is to describe what feels obvious to each person before assuming it must be obvious to the other.',
+   'Disagreements often begin with a practical sentence about time, responsibility or attention. Traditional branch relationships can supply a metaphor, not the cause of the disagreement.',
+   'Listening is not a passive act: people can hear the same words and infer different obligations. The useful question is what each person heard versus what was actually intended.',
+   'Shared time introduces practical rhythms that a first conversation may not reveal. Personal habits, work schedules and available energy need negotiation in the real world.',
+   'The year position is traditionally associated with social background, inherited expectations and the wider circle. Two people may have different rules without either background being wrong.',
+   'The five elements can be counted in both charts, but those numbers do not represent emotional compatibility or moral worth. They are simply the visible and hidden symbols under comparison.',
+   'An expectation is often a request for a role: planner, listener, initiator, keeper of agreements or problem solver. An unspoken role becomes heavier as it is repeated.',
+   'Working toward something together reveals how people define a finished task. A good collaboration needs decision rights as well as goodwill.',
+   'The hour pillar is a separate structural position. When someone does not know their birth time, the chart must not pretend to compare what is not recorded.',
+   'A mismatch between assumptions and direct experience is a more useful signal than a symbolic compatibility score. Treat the chart as a prompt to check, not as proof.',
+   'Relationships change as people acquire responsibilities, new environments and different needs. No calendar label can replace conversations about those changes.',
+   'A useful reading should end with agreements that can actually be tested. Small experiments are safer than sweeping judgments about whether a bond is destined to succeed.',
+   'Compatibility is not a verdict on two lives. Both people retain the ability to choose, repair, set boundaries or step away according to what happens in reality.'
+  ],
+  compatQuestions:[
+   'What brought us together, and what do we know only because we have actually spent time together?',
+   'Which expectation is mine, and which have I merely assumed belongs to the other person?',
+   'What has surprised me in the way the other person handles responsibility?',
+   'Which routine do we need to discuss rather than silently maintain?',
+   'Can each of us describe the last disagreement without guessing the other person’s motive?',
+   'Can we repeat back what we heard before responding to what we think it meant?',
+   'What time, money or attention can each person realistically offer?',
+   'Which inherited rule can we keep, and which can we reconsider together?',
+   'When we say our styles differ, what concrete action are we describing?',
+   'What task has become an expectation without ever being explicitly accepted?',
+   'Who has the final say, what is the deadline, and how will we know the work is done?',
+   'What cannot be concluded because a birth hour is missing or a convention differs?',
+   'Is a recurring worry based on an observable event or only an interpretation?',
+   'What has changed lately that requires a new rather than an old agreement?',
+   'Which three small agreements will we try for two weeks and revisit?',
+   'What choice would respect both people’s autonomy, regardless of the symbolic reading?'
+  ],
+  compatScenes:{
+   couple:'In dating, a delayed reply can mean a busy day to one person and uncertainty to the other. Agree on how to check in instead of treating silence as a hidden message.',
+   married:'In marriage, finances, rest and domestic work become concrete negotiations. Separate a fair division of tasks from assumptions about who should automatically notice what is needed.',
+   friend:'In friendship, closeness does not always mean identical contact frequency. Agree on how to voice disappointment without treating time apart as rejection.',
+   family:'In families, concern can be heard as interference. Ask whether advice is wanted before taking over a decision that belongs to someone else.',
+   colleague:'At work, responsibility and decision authority are not the same thing. Write down the owner, deadline and definition of done before judging one another’s style.'
+  }
+ },
+ ja:{
+  product:'韓国式・四柱結　個人鑑定書',compatProduct:'二人の命式を読む　韓国式・相性鑑定書',
+  note:'四柱推命とつながる東アジアの伝統をもとにした象徴的な読み物です。科学的な性格診断、将来の出来事、金銭・健康・人間関係の結果を保証しません。',
+  stems:['甲・陽木','乙・陰木','丙・陽火','丁・陰火','戊・陽土','己・陰土','庚・陽金','辛・陰金','壬・陽水','癸・陰水'],
+  elements:['木','火','土','金','水'],
+  gods:['比肩','劫財','食神','傷官','偏財','正財','偏官','正官','偏印','印綬'],
+  phases:['長生','沐浴','冠帯','建禄','帝旺','衰','病','死','墓','絶','胎','養'],
+  types:{couple:'恋人・交際中の関係',married:'夫婦',friend:'友人',family:'家族',colleague:'職場の同僚'},
+  relation:{harmony:'六合という、接点を探す象徴的な関係',clash:'六冲という、歩調の違いを考える象徴的な関係',same:'同じ地支が重なる関係',none:'代表的な六合・六冲の組み合わせがない関係'},
+  master:[
+   '大きな木は、時間をかけて育つ目標を象徴します。粘り強さを活かしつつ、計画の変更まで失敗と考えない姿勢が大切です。',
+   '草木や蔓は柔軟な成長を象徴します。状況の変化に気づく力を持つ一方、他人に合わせすぎると自分の希望を見失うことがあります。',
+   '太陽は率直な表現と情熱の象徴です。ただし、自分の熱意が相手にも同じ速度で届くとは限りません。',
+   '灯火は細かな気づきと集中を象徴します。相手の反応を読み続けるより、必要なことを直接確認する勇気も大切です。',
+   '山は揺るぎない基準と信頼を象徴します。安定を大切にするほど、必要な変化まで拒まないか振り返りましょう。',
+   '畑の土は準備と支え合いを象徴します。誰かの成長を助けながら、その人自身が担うべき責任も尊重しましょう。',
+   '鋼は判断力と明確な基準を象徴します。結論を急がず、相手の事情を聞いてから判断する余地も残しておきましょう。',
+   '磨かれる宝石は繊細さと品質への感覚を象徴します。完璧を求めるあまり、役に立つものを見せる機会を逃さないでください。',
+   '大河は探究心と広がる可能性を象徴します。選択肢を増やすだけでなく、一つを最後まで実行することも大切です。',
+   '雨は静かな観察と支えを象徴します。心の中の推測を、相手の本心と同じものとして扱わないようにしましょう。'
+  ],
+  personalTitles:[
+   '人には見せない、もう一つの自分','お金の前で下す選択','2027年・丁未の手紙','近しい人との言葉のすれ違い',
+   '四つの柱が示す異なる場面','十星・自分と社会の役割','蔵干・見えない根の読み方',
+   '六合と六冲をどう受け止めるか','十二運・変化の段階という比喩','三つの地支が形づくる組み合わせ',
+   '大運・十年間の読み方と不明なこと','歳運・2027年から三年の比較','家族と親しい人との境界線',
+   '仕事・事業・金銭判断の基準','健康を占うより日常を整える','選んだ悩みに向き合う一章',
+   'これからの30日を自分で決める'
+  ],
+  personalLead:[
+   '人を一つの形容詞で決めることはできません。四柱では日干を中心に、月干や地支から異なる視点を重ねます。外で見せる役割と、内側で大切にする基準の差を考える章です。',
+   '生年月日から収入や資産を予測することはできません。大切なのは、魅力的な機会と焦りによる判断を区別することです。財を表す十星は、現実の家計管理の代わりではありません。',
+   '2027年の丁未は、原則として立春の節入り後から読む年の象徴です。予定を見直すきっかけにはなっても、特定の出来事が起こると断言する根拠にはなりません。',
+   '親しさが増すと、言葉にしていない期待が衝突することがあります。命式は考えるための比喩を与えますが、相手の本心が出生情報に記録されているわけではありません。',
+   '年・月・日・時には、それぞれ異なる象徴的な役割があります。一つずつ見てから関係を考えましょう。出生時刻が不明な場合は、時柱を想像で埋めてはいけません。',
+   '十星とは、自分の日干から見た他の天干の相対的な名前です。仕事の適性や人格を確定する分類ではなく、どんな役割や緊張を感じているかを振り返るための語彙です。',
+   '地支には本気となる蔵干があり、場合によって複数の蔵干が含まれます。見えている文字だけで全体が決まると考えないことが、伝統的な読み方の一つです。',
+   '六合や六冲は、地支どうしの構造的な関係につけられた名称です。事故の予告や結婚の成否を示すものではありません。',
+   '十二運は始まりや勢い、落ち着きなどを象徴する伝統的な配列です。病気の有無や人生の良し悪しを生物学的に診断するものではありません。',
+   '二つの地支がそろうことと、三つの地支による組み合わせが完成することは違います。足りない文字を勝手に補わず、実際の命式から確認します。',
+   '大運の開始年齢や順行・逆行は、流派や出生情報によって変わります。必要な条件がないのに、正確な十年ごとの日付を作ることは避けます。',
+   '歳運は六十干支の循環で変わります。三年分を比較して問いの角度を変えることはできますが、事件や収入の予定表にしてはいけません。',
+   '家族の期待は言葉にしないまま受け取っていることがあります。親しい相手の役割を尊重しつつ、自分が背負える責任の境界を考えます。',
+   '仕事や事業には予算、実績、契約、他者からの意見が欠かせません。十星は判断を整理するための言葉であり、実際の経営判断を代行しません。',
+   '四柱で特定の病気や寿命を判定することはできません。この章では、生活の基盤を持続できるように整える視点として象徴を利用します。',
+   '自分が実際に気になっていることに答えの手掛かりを見つけるのが大切です。運命を言い切るより、現実で確かめられる問いを一つ持ち帰りましょう。',
+   '最後の章では、命理の言葉を具体的な行動に置き換えます。自分の経験と合うものを採用し、合わないものは無理に信じる必要はありません。'
+  ],
+  personalAction:[
+   '外で担う役割と、本当に守りたい優先順位を一つずつ書いてみましょう。両者はどこで一致していますか。',
+   '次の大きな支出について、得られること・失う可能性・判断を変える条件を整理しましょう。',
+   '予言が当たらなくても役立つ2027年の行動計画を一つ作りましょう。',
+   '相手の沈黙を解釈する前に、実際に何を望んでいるのか尋ねましょう。',
+   '四つの柱に異なる役割を割り当て、現実の人生すべてを説明しようとしていないか確認しましょう。',
+   '好きで担う役割と義務感で担う役割を分け、無理のない境界を決めましょう。',
+   '最初の反応と、時間をおいて考えた結論がどう違うか書いてみましょう。',
+   '優先順位が衝突したとき、命式を理由にせず対話で確認する方法を選びましょう。',
+   '始めたいこと・続けたいこと・終えたいことを一つずつ挙げてみましょう。',
+   '自分が信じている性格の傾向に、実際の経験という裏付けがあるか確認しましょう。',
+   '十年の運勢を詳しく見る前に、出生記録と計算方式を確かめましょう。',
+   '2027年から三年間、それぞれ別の具体的な目標を一つずつ考えましょう。',
+   '助言する前に、相手が自分で決めたいことは何か聞いてみましょう。',
+   '金銭的な約束をする前に、負担できる金額と最終判断者を決めましょう。',
+   '占いを医療の代わりにせず、睡眠・休養・必要な受診の時間を守りましょう。',
+   '今の悩みを、相手に相談したり事実を調べたりできる一つの問いに変えましょう。',
+   'これから30日で実行する行動・対話・守る境界を一つずつ決めましょう。'
+  ],
+  personalFacts:[
+   '日干は{day}、月干の十星は{monthGod}、日支の本気にあたる蔵干は{rootStem}（{rootGod}）です。どちらか一つで性格を決めることはできません。',
+   '月干の十星は{monthGod}、年干の十星は{yearGod}です。財・責任・対人のどの役割を考えるか、実際の状況と区別してください。',
+   '2027年は丁未です。{day}の日干から見ると年の天干は{annualGod}、地支の本気は{annualRootGod}と読み、日支との関係は{annualRelation}です。',
+   '日支は{dayBranch}、月支は{monthBranch}です。その間の伝統的な分類は{homeRelation}です。現実の合意は本人どうしの話し合いで決めます。',
+   '年柱は{yearPillar}、月柱は{monthPillar}、日柱は{dayPillar}、時柱は{hourPillar}です。この四つの位置を混同しないことが基本です。',
+   '{day}を基準にした月干は{monthGod}、年干は{yearGod}、日支本気は{rootGod}です。それぞれ異なる位置の比較です。',
+   '年支の本気は{yearRoot}、月支の本気は{monthRoot}、日支の本気は{dayRoot}です。天干とは別の層として確かめます。',
+   '年支と日支の関係は{yearRelation}、月支と日支の関係は{homeRelation}です。実際に事件が起きると断定する意味ではありません。',
+   '日支{dayBranch}は、日干{day}から見た十二運の{stage}にあたります。ここでいう段階は身体の健康状態ではありません。',
+   '命式の地支で確認できる組み合わせは{branchPattern}です。部分的な関係は完成した三合と区別して扱います。',
+   '出生時刻は{hourDescription}です。命式だけから大運開始年齢や順行・逆行を確定することはできません。',
+   '2027年丁未は{annualGod}、2028年戊申は{nextGod}、2029年己酉は{thirdGod}の観点で日干と比較できます。結果の予告ではありません。',
+   '月干は{monthGod}、日支本気は{rootGod}です。外で期待される役割と、自分で引き受けたい役割を分けて考えてみましょう。',
+   '年干は{yearGod}、月干は{monthGod}です。金銭や仕事についての実際の計画と区別することが重要です。',
+   '天干と地支本気を数えた五行の構成は{elements}です。健康状態や体質の測定値ではありません。',
+   '選んだテーマ「{concern}」について、月干の{monthGod}と日支本気の{rootGod}という異なる見方を比べます。',
+   '繰り返し使った基準は日干{day}、月干の十星{monthGod}、2027年の十星{annualGod}です。新しい情報があれば行動を変えて構いません。'
+  ],
+  compatTitles:[
+   '二つの命式を並べて読む','相手が異なる十星として映る理由','第一印象だけでは分からないこと',
+   '時間とともに変わる期待','すれ違いの最初の一言','相手の言葉をどう受け取るか',
+   '日常のリズムの違い','家族・社会・職場の背景','五行の構成を一緒に見る',
+   '相手に期待する役割','協力と責任の分け方','出生時刻が加える情報と限界',
+   '見落としやすい小さなサイン','関係が変化するとき','試してみたい三つの約束',
+   '同じ運命でなくても関係を築ける'
+  ],
+  compatLead:[
+   '二人の命式を一人の性格としてまとめることはできません。相手の干を自分の日干から比べると、互いに異なる十星が現れることがあります。',
+   '十星は誰を基準に見るかで変わります。一方から見える役割と他方から見える役割が違う点こそ、両方向から読む意味です。',
+   '第一印象は実際に見た一部分から作られます。月柱を比べると、長く付き合ううちに見える責任や日常の違いを考えるきっかけになります。',
+   '親しい関係でも同じ期待を持つとは限りません。当たり前だと思うことほど言葉にして確かめる必要があります。',
+   'すれ違いは時間や責任、配慮をめぐる小さな言葉から始まることがあります。地支の関係はその原因ではなく、考えるための比喩にすぎません。',
+   '同じ言葉を聞いても、受け取った意味は異なることがあります。自分の解釈と実際に相手が言った内容を分けてみましょう。',
+   '日常をともにすると、最初の会話では見えなかった予定や休息の基準が表れます。実際の調整が必要な部分です。',
+   '年柱は周囲の環境や受け継いだ期待の象徴とされます。背景の違いを優劣ではなく、説明する必要のある基準として考えましょう。',
+   '五行は二つの命式に含まれる文字を数えることができます。しかしその数は愛情の強さや人としての価値を測定するものではありません。',
+   '相手に期待する役割は、計画を立てる人、聞く人、実行する人などさまざまです。言わないままの期待は負担になることがあります。',
+   '一緒に何かを進めるなら、決定権と作業の責任を分けて考えることが大切です。善意だけでは分担の曖昧さを解決できません。',
+   '時柱は独立した位置です。出生時刻が分からない人がいる場合、その位置を想像して比較することはできません。',
+   '象徴上の相性点数より、実際に繰り返された出来事の方が大切です。心配の根拠が事実なのか解釈なのかを分けましょう。',
+   '人は新しい役割や環境に応じて変化します。昔の約束が今も適切かは、現実の会話によって確かめる必要があります。',
+   '試せる約束を持ち帰ることが、この読み物の目的です。関係の成否について大きな判断を急ぐ必要はありません。',
+   '相性は二人の未来を確定する判決ではありません。それぞれが選択し、距離を置き、必要なら修復する自由があります。'
+  ],
+  compatQuestions:[
+   '一緒に過ごして実際に確かめられたことと、まだ推測していることを区別できますか。',
+   '相手の役割だと思い込んでいることを、本人に確認したことがありますか。',
+   '責任の取り方について、どのような違いに驚きましたか。',
+   '話し合わないまま続けている日常の習慣はありますか。',
+   '最近の意見の違いを、相手の本心を決めつけずに説明できますか。',
+   '返答する前に、相手が何を伝えたか確認できますか。',
+   '互いに使える時間やお金、労力を具体的に話していますか。',
+   '受け継いだルールのうち、二人で見直したいものはありますか。',
+   '性格が違うという言葉を、観察できる行動に置き換えるとどうなりますか。',
+   'いつの間にか当たり前になった役割を、改めて選び直せますか。',
+   '誰が決めるのか、いつまでに何を終えるのか、合意していますか。',
+   '出生時刻がないために判断できないことを認められますか。',
+   '心配の原因は実際の行動ですか、それとも自分の解釈ですか。',
+   '最近の変化に合わせて更新した方がよい約束はありますか。',
+   '二週間だけ試して振り返る約束を三つ作れますか。',
+   '命式上の象徴に左右されず、双方の意思を尊重する選択は何ですか。'
+  ],
+  compatScenes:{
+   couple:'交際中は、返信が遅いことを忙しさと受け取る人も、不安と受け取る人もいます。沈黙から本心を推測せず、確認の仕方を決めましょう。',
+   married:'夫婦では家計、休息、家事の分担が具体的な課題になります。気づいた人がすべて担うという暗黙の期待を整理しましょう。',
+   friend:'友人どうしでも望む連絡頻度は異なります。会わない時間を拒絶と決めつけず、無理のない距離を言葉にしましょう。',
+   family:'家族の心配が干渉に聞こえることがあります。助言する前に相手が助けを望んでいるか尋ねてみましょう。',
+   colleague:'職場では担当業務と決裁権が一致しないことがあります。責任者、期限、完了の条件を確認してから相手の働き方を判断しましょう。'
+  }
+ }
+};
+
+
+/* Independent editorial development for EN/JA. Every chapter receives unique
+ * human-authored context rather than repeating one general compatibility scene. */
+const INTL_REPORT_EXPANSION={
+ en:{
+  personal:[
+   'The month position is often read as a public-facing role, while the Day Master offers a more personal symbolic reference. Compare responsibilities you agreed to with roles you merely inherited. A chart cannot tell you which obligation is fair today.',
+   'The label of a wealth-related stem cannot replace examining a price, debt, or financial statement. A better reflection asks whether an opportunity supports an existing goal and what new evidence would make you change your plan.',
+   'The 2027 pillar combines a stem and branch with different reference relationships to your chart. Turn the contrast into two possible priorities, and evaluate them by concrete results rather than testing whether a prophecy came true.',
+   'A relative or partner may mean something different by words like respect, support or space. When disagreement happens, compare what was promised with what was assumed. A symbolic branch pairing cannot disclose somebody else’s intention.',
+   'A four-pillar chart provides four distinct locations. A missing birth hour reduces the evidence; it does not invite guessing. Keeping calculation, tradition and interpretation separate is a way to protect the reader from unwarranted certainty.',
+   'Each Ten God is relative to a particular Day Master; the same stem can receive a different name from someone else’s viewpoint. Rather than letting the category define your career, ask which role you perform willingly and which needs renegotiation.',
+   'Principal hidden stems can be used as one reference point without pretending they exhaust a branch’s traditional layers. A responsible interpretation states which layer it discusses and does not convert an esoteric label into a real-world certainty.',
+   'Harmony and clash are classifications of specific branches, not automatic causes of love or conflict. If there is no special pairing, that absence should remain ordinary rather than being dressed up as a hidden warning.',
+   'A traditional stage can stand for building, maintaining, consolidating or releasing effort. You can use the image as a prompt to review a real process, but it cannot diagnose your body or predict an unavoidable change.',
+   'Patterns involving three branches should be checked against actual recorded characters. If only two are present, the report must call the relationship partial. The presence of a pattern is not evidence that a particular event will occur.',
+   'A precise ten-year Daewoon table needs a documented direction convention, start age and correct birth record. Inventing a start year because the user expects one would make the report less trustworthy, not more valuable.',
+   'Comparing 2027, 2028 and 2029 offers three different symbolic prompts, but practical goals still require dates, budgets and contingencies. Evaluate each year by what you can influence, not by a supposed guaranteed outcome.',
+   'Family relationships include affection, obligation and boundaries in different proportions. Asking for a person’s preferred kind of help respects autonomy better than assuming that family connection grants decision-making authority.',
+   'Your work and finances are influenced by skills, contracts, market conditions and choices. Use any symbolism about responsibility or resources to organize questions, then consult objective information before acting.',
+   'An element count is a description of chart symbols and should never be presented as a laboratory measurement of health. Sustainable routines, rest and appropriate professional care depend on real circumstances.',
+   'Selecting a concern changes the editorial emphasis, never the underlying birth chart. A good personal reading is useful precisely because it leaves room for disagreement and for evidence that contradicts the metaphor.',
+   'Try the next thirty days as a small experiment: take one action, have one clarifying conversation, and protect one boundary. Review the outcome without claiming that the report already knew what would happen.'
+  ],
+  compatibility:[
+   'Begin by recording what the two charts actually show. A dramatic compatibility label without the concrete pillars is just a slogan. Neither set of birth details establishes consent, respect or trust in real life.',
+   'Two directions of Ten-God comparison can produce different labels without contradiction. The reference Day Master changes, so the task is to listen to each person’s perspective rather than declare one objectively correct.',
+   'The public habits represented by month positions may become visible only when responsibilities grow. Separate an early impression from actual observations about how each person responds under ordinary pressure.',
+   'A hope that was never spoken can still lead to disappointment. Ask what each person expected and whether it was ever agreed, rather than treating unmet expectations as proof of bad character.',
+   'A clash label does not cause an argument; its absence does not promise peace. Identify a recent disagreement through what happened, what each person needed and which options were available.',
+   'Repeatedly explaining someone else’s behavior through a single chart label can keep you from listening. Ask them to repeat what they intended and check your own interpretation before responding.',
+   'The traditional month position is often associated with social and everyday circumstances. Actual work hours, living arrangements and available time need direct conversation, not symbolic inference.',
+   'A year-branch comparison cannot reveal what another person’s family thinks. Cultural assumptions, upbringing and prior commitments should be discussed respectfully by those who actually experienced them.',
+   'Element counts may differ in two charts, but quantity is not a score of kindness or suitability. Describe the symbols accurately, then ask which differences can actually be observed in cooperation.',
+   'Roles such as planner, listener and decision maker are negotiable. The fact that somebody often volunteered first does not make that position a permanent obligation.',
+   'For any shared goal, record the owner, scope, deadline and decision rights. A workable agreement needs the freedom to revisit the allocation when circumstances change.',
+   'When either birth hour is unknown, avoid interpreting the missing pillar. This limit matters more than making the report sound complete; omitted information must not become fabricated personality claims.',
+   'A repeated worry should be investigated through specific actions and timelines, not a vague prediction that someone will become distant. Treat concerns seriously while distinguishing evidence from speculation.',
+   'As lives change, agreements need revision. A once-comfortable routine may become difficult because work, care or resources have changed, not because destiny selected a new phase.',
+   'A short-term experiment can clarify expectations: three specific commitments, a review date and permission to change what did not work. These decisions belong to the people involved.',
+   'Two people retain independent choices even when their charts share traditional symbols. Safety, consent, fairness and observable behavior outrank any compatibility narrative.'
+  ]
+ },
+ ja:{
+  personal:[
+   '月柱は社会での役割、日干は自分を考える象徴的な基準として用いられます。二つを比べるとき、誰に求められた責任なのか、自分で引き受けたものなのかを分けてみましょう。命式だけで現在の義務の妥当性は決められません。',
+   '財の十星があることは収入や利益の保証ではありません。支出や投資を考えるときは、価格、損失の可能性、選ばなかった場合の利点を調べましょう。判断を変える条件も先に決めておくと整理できます。',
+   '2027年の天干と地支は別々に比較することができます。それぞれの象徴から異なる行動目標を作り、現実の期限と必要な準備を書き出しましょう。予言が当たるかを試す計画にする必要はありません。',
+   '家族や親しい相手が「配慮」や「距離」に求める意味は違うことがあります。口に出して約束したことと、自分の中で当然だと思っていたことを分けることが大切です。命式から相手の本心を知ることはできません。',
+   '四つの柱にはそれぞれ独立した位置があります。出生時刻が分からない場合は情報が少なくなり、時柱を想像で埋めるべきではありません。暦から計算された内容と、伝統的な比喩を区別して読みましょう。',
+   '十星の名前は日干を基準にするため、基準を変えると同じ天干でも別の呼び名になります。職業や性格を永久に固定するものではありません。今の役割を自分が望んでいるか、相談したいことは何か考えてみましょう。',
+   '地支の本気は重要ですが、地支の伝統的な読み方がそれだけで尽くされるわけではありません。何を根拠に説明しているのかを確認し、難しい用語を現実の事実と同じものだと思わないようにしましょう。',
+   '六合や六冲は地支の組み合わせにつけられた名前です。恋愛や事故を直接引き起こすものではありません。特別な組み合わせが見つからなかった場合も、無理に事件を作り出す必要はありません。',
+   '十二運は努力を始める、維持する、整理するなどの段階を考える比喩にできます。ただし身体の健康や寿命を診断する情報ではありません。自分で選べる習慣や働き方を振り返ることに使いましょう。',
+   '三合は実際に三つの地支が含まれているか確認する必要があります。二つだけの場合は部分的な関係として区別します。伝統的な組み合わせがあっても、現実の成功を約束するものではありません。',
+   '大運の方向や開始年齢を具体的に計算するには、正確な出生記録と採用する流派の規則が必要です。もっともらしい日付を作るより、何が分からないかを示す方が読み手の役に立ちます。',
+   '2027年から三年間の象徴はそれぞれ異なりますが、実際の生活には予算や予定、他者との約束が関わります。毎年一つ別の目標を決め、経験をもとに振り返ってみましょう。',
+   '家族から受け継いだ習慣と、自分が本当に望む役割は異なることがあります。相手に手を差し伸べるときは、助けを必要としているか先に尋ねましょう。関係が近いことは決定権を得る理由にはなりません。',
+   '仕事や事業の判断には契約書、資金計画、成果、実際の市場情報が必要です。十星を使うなら、何を引き受けるのかという問いに変えるとよいでしょう。証拠となる資料を省いてはいけません。',
+   '五行の数は命式の文字を分類した結果であり、医学的な測定値ではありません。健康を気にするなら休息、生活習慣、必要な専門家の診察を優先しましょう。占いを医療の代わりに使わないでください。',
+   'どの悩みを選ぶかによって読み物の焦点は変わりますが、生まれた命式は変わりません。期待に合わせて計算を書き換えないことが信頼につながります。実際に確かめられる問いを一つ残しましょう。',
+   'この先三十日で、一つ行動し、一つ話し合い、一つ守る境界を決めてみましょう。後から振り返るのは、占いの予言が当たったかではなく、自分が何を学んだかという事実です。'
+  ],
+  compatibility:[
+   '二つの命式に実際に含まれる柱を確かめることから始めましょう。具体的な根拠のない「最高の相性」は宣伝文句にすぎません。出生情報だけでは相手の同意や信頼を知ることはできません。',
+   '十星はどちらの日干を基準に見るかで名前が変わります。二方向の結果が違っても矛盾ではありません。相手の見方に耳を傾け、優劣を決めつけない姿勢が大切です。',
+   '月柱にあたる社会的な習慣は、責任が増えて初めて見えてくる場合もあります。第一印象と、忙しいときの実際の行動を分けて確認しましょう。',
+   '言葉にしなかった期待がかなわず、がっかりすることもあります。何を望んでいたのか、どこまで合意したのかを確認する方が、人格を決めつけるより役立ちます。',
+   '六冲という分類は口論の原因ではありません。六冲がないから平和が保証されるわけでもありません。起きた出来事と必要だった配慮を分けて話し合いましょう。',
+   '一つの命式の名前で相手の行動を説明し続けると、実際の話を聞けなくなることがあります。相手の意図を尋ね、自分の受け取り方と区別しましょう。',
+   '月柱は日常や社会環境の象徴として読まれます。実際の勤務時間や生活のリズムは、出生情報から分かるものではありません。現在の状況を直接相談しましょう。',
+   '年柱の比較から家族や周囲の本心を知ることはできません。育った環境や過去の経験は、実際に経験した本人の言葉を尊重する必要があります。',
+   '五行に含まれる文字の数は相性の点数ではありません。思いやりや信頼を測る基準にもなりません。違いがあるなら、具体的な行動にどのように表れているか確かめましょう。',
+   '計画する人、聞く人、判断する人といった役割は、二人で選び直すことができます。いつも担当していたからといって、永久の義務になるわけではありません。',
+   '共同の目的には担当者、範囲、期限、最終決定権が必要です。状況が変わったときに分担を見直せることも、良い協力には欠かせません。',
+   '出生時刻が分からなければ比較できる情報が減ります。足りない時柱を想像で埋めず、その限界を明示します。不明な情報を性格の根拠にしないようにしましょう。',
+   '不安が続くときは、実際の行動や経緯を確認しましょう。ある年に必ず相手が変わるといった、根拠のない予告を作る必要はありません。',
+   '仕事や家庭の役割が変われば、昔の約束も合わなくなることがあります。運命のせいにせず、今の状況を説明し合って新しく決めましょう。',
+   '小さく具体的な約束を三つ作り、二週間ほど試して見直すことができます。抽象的な相性点数より、実際の行動を確かめる方が役立ちます。',
+   '命式が似ていても、二人にはそれぞれ独立した意思があります。安全、同意、公平さ、実際の行動を優先して、どのような関係を築くか決めましょう。'
+  ]
+ }
+};
+
+
+/* A relationship-specific, distinct scene for each of the sixteen chapters.
+ * Romance-only assumptions must not appear in friend/family/colleague reports. */
+const INTL_RELATION_CASES={
+ en:{
+  couple:[
+   'Compare the first conversation each partner actually remembers. A memorable meeting alone says nothing about a guaranteed future.',
+   'An invitation may feel romantic to one partner while the other values being consulted before plans are made.',
+   'Early attraction does not reveal how each person manages a busy week or a disagreement about time.',
+   'Discuss how often to communicate rather than letting unanswered messages silently create a rule.',
+   'If an evening plan is cancelled, separate the practical problem from the assumption that affection has changed.',
+   'When a partner says they need space, ask what amount of contact would still feel respectful.',
+   'Different work and sleep patterns need a practical contact routine, not a judgment of compatibility.',
+   'Opinions from relatives or friends are not a substitute for boundaries the partners have chosen.',
+   'The intensity of a text message cannot reliably quantify care or commitment.',
+   'The partner who planned the first date is not automatically responsible for every future plan.',
+   'Before traveling together, agree on spending limits, decision rights and what to do if a plan changes.',
+   'Unknown birth hours cannot be used to invent evidence about a partner’s unspoken romantic intentions.',
+   'A delayed reply is observable; believing that love has disappeared is an interpretation to check.',
+   'If expectations about the future shift, revisit them rather than enforcing an old assumption.',
+   'Choose one check-in habit, one spending boundary and one respectful way to raise a concern.',
+   'Each partner can revise a boundary when actual experiences no longer match an earlier promise.'
+  ],
+  married:[
+   'Marriage joins two histories, not two identical personalities. Identify which decisions remain individual.',
+   'The spouse who earns more and the spouse who manages daily tasks may describe contribution differently.',
+   'Habits learned in different homes may become visible only after responsibilities are shared.',
+   'A routine that gives one spouse stability can feel exhausting to the other; discuss it explicitly.',
+   'A disagreement about a purchase may involve security and autonomy as well as its price.',
+   'Repeat a request about home responsibilities before offering an answer or a correction.',
+   'Divide household work, rest and family time according to current capacity, not an assumed fixed role.',
+   'Extended-family expectations need boundaries that both spouses can explain without blame.',
+   'A difference in element counts says nothing about who is the more generous spouse.',
+   'A task handled for years does not have to be the same person’s permanent obligation.',
+   'Agree in advance which expenses require joint approval and who keeps the record.',
+   'A missing birth hour cannot justify an invented claim about the future of a marriage.',
+   'One forgotten chore does not prove a permanent character flaw; look at the surrounding circumstances.',
+   'Changes in caregiving or employment may require a new version of an old household agreement.',
+   'Try a clear task schedule, a short budget check-in and a regular time for concerns.',
+   'Continued consent, fairness and respect matter more to marriage than an auspicious label.'
+  ],
+  friend:[
+   'Friendship can begin through a shared interest while leaving room for different preferences about closeness.',
+   'One friend may offer advice while another wants to be listened to without solutions.',
+   'A new job or caring responsibility can change availability without ending a friendship.',
+   'An unanswered invitation is not necessarily a judgment of the person who sent it.',
+   'When meeting plans change, ask who has the longest travel time or least flexibility.',
+   'A brief reply may reflect tiredness, not hostility. Ask before drawing conclusions.',
+   'One friend may need quiet weekends while the other wants frequent social contact.',
+   'Family obligations and holidays can influence availability without measuring the strength of a friendship.',
+   'A shared hobby is evidence of shared interests; a matching element is a traditional metaphor.',
+   'The friend who organizes most meetups can ask another person to plan the next one.',
+   'For shared events, decide the budget, cancellation policy and responsibilities in advance.',
+   'Missing birth-hour data does not make a friend mysterious or untrustworthy.',
+   'When concerned about loyalty, distinguish repeated observable behavior from speculation.',
+   'A changing friendship rhythm can be negotiated instead of held to old schedules.',
+   'Try one genuine check-in, one flexible invitation and one boundary around free time.',
+   'Caring about a friend and communicating at different frequencies can both be true.'
+  ],
+  family:[
+   'Relatives may share a family name while remembering childhood or important events differently.',
+   'Advice offered as protection can be experienced as a command; ask how help is wanted.',
+   'Age and family position can create inherited expectations that nobody explicitly chose.',
+   'Helping someone with one task does not grant authority over their other decisions.',
+   'Visiting schedules may reflect different understandings of duty and personal time.',
+   'Before advising a relative, ask whether they need concrete assistance or someone to listen.',
+   'Family gatherings can be adjusted when childcare, work and rest needs differ.',
+   'A cherished custom can remain meaningful without being compulsory for every generation.',
+   'Element labels cannot tell you which relative is selfish or especially caring.',
+   'Concern for another person is different from taking control of their decisions.',
+   'For a shared family task, make the costs, time and responsibilities explicit.',
+   'An unknown birth hour is no basis for guessing a relative’s private intentions.',
+   'An old disagreement may feel familiar even when the present circumstances have changed.',
+   'Adult independence and family care can coexist when roles are talked through.',
+   'Agree on a boundary for advice, a shared duty and a way to ask for help.',
+   'Being relatives does not cancel anybody’s right to safety and personal autonomy.'
+  ],
+  colleague:[
+   'Two colleagues can share a project while understanding the desired outcome differently.',
+   'One person may prioritize fast delivery; another may see thorough review as the priority.',
+   'Job titles and responsibilities can change how coworkers interpret a first impression.',
+   'Someone who joined a project later may expect a different process from its original team.',
+   'A deadline dispute should not automatically become a judgment about work ethic.',
+   'Repeat a request as owner, deliverable and date before attributing intent to a short message.',
+   'Working hours, handovers and uninterrupted focus time need direct coordination.',
+   'Departments can use different approval procedures without one person being at fault.',
+   'Element counts cannot measure professional ability or suitability for a job.',
+   'Being dependable does not require accepting tasks beyond an agreed job scope.',
+   'For a shared deliverable, identify the decision maker, reviewer and person accountable for completion.',
+   'Unknown birth-hour information says nothing about a colleague’s private performance assessment.',
+   'When cooperation is difficult, name the missed handover rather than guessing someone’s motive.',
+   'New priorities call for revisiting the project scope, not silently enforcing obsolete rules.',
+   'Agree on one written handover, a response-time expectation and a clear escalation path.',
+   'Professional trust comes from conduct, clarity and fairness, not a matching birth chart.'
+  ]
+ },
+ ja:{
+  couple:[
+   '交際の始まりを二人が別々に覚えていることもあります。思い出と実際の約束を分けましょう。',
+   '誘い方にも好みがあります。突然の提案より先に相談してほしい人もいます。',
+   '初めの好意だけでは、忙しい週の過ごし方や予定の調整までは分かりません。',
+   '連絡の回数を暗黙のルールにせず、安心できる方法を話し合いましょう。',
+   '約束が中止になったとき、予定の問題と愛情への不安を分けて考えましょう。',
+   '距離がほしいと言われたら、どんな連絡なら負担にならないか尋ねましょう。',
+   '仕事と睡眠の時間帯が違うなら、互いに無理のない連絡時間を決めましょう。',
+   '友人や家族の意見ではなく、二人で選んだ境界を大切にしましょう。',
+   'メッセージの熱量だけで、思いやりや関係の深さは測れません。',
+   '最初に誘った人が、いつもデートを計画する義務を負うわけではありません。',
+   '旅行の前には予算、決定権、予定を変更する際のルールを決めましょう。',
+   '出生時刻が不明でも、相手の隠れた恋愛感情を推測する根拠にはなりません。',
+   '返信が遅いのは事実でも、気持ちが離れたという結論はまだ推測です。',
+   '将来への期待が変わったら、以前の約束を見直して話し合いましょう。',
+   '連絡方法、支出の境界、不満の伝え方を一つずつ決めてみましょう。',
+   '実際の経験が変わったときは、双方が境界を改めて選べます。'
+  ],
+  married:[
+   '夫婦になっても、二人の経験や意思は一つにはなりません。個別の選択を尊重しましょう。',
+   '収入と家事では、見えやすい貢献の形が異なることがあります。',
+   '育った家の習慣が、現在の家庭にそのまま合うとは限りません。',
+   '一方には心地よい日課が、もう一方には負担になることもあります。',
+   '家計の口論では金額だけでなく、不安や自由の感じ方も確認しましょう。',
+   '家事のお願いは、理解した内容を言い直してから返答してみましょう。',
+   '家事、休息、家族の時間は、今の状況に応じて分担を調整できます。',
+   '親族からの期待には、夫婦双方が説明できる境界が必要です。',
+   '五行の数で、どちらが思いやりのある配偶者か決めることはできません。',
+   '長く担当した家事も、一生同じ人の義務になるわけではありません。',
+   '共同の支出は、相談が必要な金額と記録方法を決めておきましょう。',
+   '不明な時柱を補って、夫婦関係の将来を断言してはいけません。',
+   '一度の家事忘れから人格を決めず、事情を確認しましょう。',
+   '仕事や介護の状況が変われば、以前の生活の約束を見直しましょう。',
+   '家事表、家計の確認、不満を話す時間を少しずつ試してみましょう。',
+   '夫婦を支えるのは命式上の吉凶より、互いの同意と尊重です。'
+  ],
+  friend:[
+   '友人の関係は趣味から始まっても、親しさの感じ方は違います。',
+   '助言したい人と、まず話を聞いてほしい人では支援の形が異なります。',
+   '生活の変化で会う回数が減っても、友情が終わるとは限りません。',
+   '誘いへの返事が遅いことを、拒絶と決めつけないようにしましょう。',
+   '予定の変更では、移動や時間の負担が誰にかかるか確認しましょう。',
+   '短い返信には疲れが理由の場合もあります。批判だと決めつけないでください。',
+   '互いに使える社交の時間や体力は違います。無理を前提にしないことです。',
+   '家族の事情や休日の過ごし方によって、会える時期は異なります。',
+   '共通の趣味は実際のつながりですが、五行の数は愛情の証拠ではありません。',
+   'いつも集まりを企画する友人が、交代をお願いしてもよいのです。',
+   '一緒にイベントを計画するなら、予算と中止のルールを決めましょう。',
+   '出生時刻が分からないことと、友人の誠実さは関係ありません。',
+   '不安の根拠が実際の行動なのか、自分の想像なのか確かめましょう。',
+   '生活が変わったら、昔の頻度にこだわらず新しい会い方を探せます。',
+   '近況確認、柔軟な予定、連絡できる時間の境界を決めましょう。',
+   '友情を大切にする気持ちと、連絡の頻度は同じとは限りません。'
+  ],
+  family:[
+   '同じ家族でも、生まれ育った経験や思い出が異なることがあります。',
+   '心配からの助言が、相手には命令として聞こえることもあります。',
+   '年齢や家族内の立場が、望んでいない期待を生むことがあります。',
+   '用事を手伝ったからといって、ほかの決定を代わりに行う権利はありません。',
+   '訪問の予定では、家族としての義務と個人の時間を分けましょう。',
+   '助言する前に、手伝ってほしいのか話を聞いてほしいのか尋ねましょう。',
+   '家族の行事も、仕事や育児、休息の必要に応じて調整できます。',
+   '大切な習慣でも、全世代に同じやり方を求める必要はありません。',
+   '五行から、誰がわがままで誰が優しいかを断言できません。',
+   '相手を心配することと、その人の決定権を奪うことは別です。',
+   '家族の共同作業では、費用と時間と責任を明確にしましょう。',
+   '時柱が不明だからといって、家族の本心を勝手に想像してはいけません。',
+   '昔からの言い争いも、今は状況が変わっているかもしれません。',
+   '家族への思いやりと、大人としての自立は両立できます。',
+   '助言の境界、共同の仕事、助けの求め方を決めてみましょう。',
+   '家族であっても、相手の安全や意思を無視してはいけません。'
+  ],
+  colleague:[
+   '同じ仕事でも、目的の理解が完全に一致しているとは限りません。',
+   '速さを重視する人と、確認を重視する人では判断基準が異なります。',
+   '担当業務の違いが、職場での第一印象を変えることがあります。',
+   '途中から参加した人には、別の手順が自然に見えることがあります。',
+   '締切をめぐる意見の違いを、仕事への姿勢の評価と分けましょう。',
+   '連絡の意図を推測する前に、担当者と成果物と期限を確認しましょう。',
+   '勤務時間、引き継ぎ、集中する時間は明確に調整しましょう。',
+   '部署ごとに異なる承認手順があっても、個人の性格の問題とは限りません。',
+   '五行の構成から、職務能力を測定することはできません。',
+   '信頼できる人でも、合意した業務範囲を越えて引き受ける義務はありません。',
+   '共同の成果物には決定者、確認者、責任者を明確にしましょう。',
+   '出生時刻から、同僚が人事評価で何を考えているかは分かりません。',
+   '協力が難しい場合は、動機を決めつけず実際の引き継ぎを確認しましょう。',
+   'チームの優先順位が変わったら、以前の担当範囲を見直しましょう。',
+   '書面の引き継ぎ、返信時間、相談先を具体的に決めましょう。',
+   '職場の信頼は、相性の点数ではなく実際の行動と公平さから生まれます。'
+  ]
+ }
+};
+
+function intlPremiumLocale(locale){
+ if(locale!=='en'&&locale!=='ja')throw Error('Unsupported international locale');
+ return INTL_PREMIUM[locale];
+}
+function intlPremiumGodName(local,dayStem,stem){
+ return local.gods[INTL_PREMIUM_GODS.indexOf(tenGod(dayStem,stem))];
+}
+function intlPremiumPillar(p,local){
+ if(!p)return local===INTL_PREMIUM.ja?'時刻不明':'unknown birth hour';
+ const name=INTL_PREMIUM_STEMS[p.s]+INTL_PREMIUM_BRANCHES[p.b];
+ return name+' ('+local.stems[p.s]+', '+INTL_PREMIUM_BRANCHES[p.b]+')';
+}
+function intlPremiumRelation(a,b,local){
+ if(exactPair(a,b,BRANCH_HARMONY))return local.relation.harmony;
+ if(exactPair(a,b,BRANCH_CLASH))return local.relation.clash;
+ return local.relation[a===b?'same':'none'];
+}
+function intlPremiumStage(stem,branch,local){
+ const idx=mod60(stem%2===0?branch-INTL_PREMIUM_PHASE_START[stem]:INTL_PREMIUM_PHASE_START[stem]-branch,12);
+ return local.phases[idx];
+}
+function intlPremiumPatterns(p,local){
+ const b=[p.year.b,p.month.b,p.day.b,...(p.hour?[p.hour.b]:[])],unique=new Set(b);
+ const patterns=[
+  [8,0,4,'水'],[11,3,7,'木'],[2,6,10,'火'],[5,9,1,'金']
+ ];
+ const matches=patterns.map(([a,m,c,label])=>{
+  const found=[a,m,c].filter(x=>unique.has(x));
+  if(found.length===3)return local===INTL_PREMIUM.ja?'三合 '+label+' 局':'complete three-branch '+label+' combination';
+  if(found.length===2&&found.includes(m))return local===INTL_PREMIUM.ja?'半合候補 '+found.map(i=>INTL_PREMIUM_BRANCHES[i]).join(''):'partial three-branch pattern '+found.map(i=>INTL_PREMIUM_BRANCHES[i]).join('');
+  return null;
+ }).filter(Boolean);
+ if(matches.length)return matches.join(' / ');
+ return local===INTL_PREMIUM.ja?'完成した三合・中心を含む半合候補は確認されません':'no complete three-branch or center-branch partial pattern detected';
+}
+function intlPremiumInterpolation(template,facts){
+ return template.replace(/\{([a-zA-Z0-9]+)\}/g,(m,key)=>Object.prototype.hasOwnProperty.call(facts,key)?String(facts[key]):m);
+}
+function intlPremiumConcern(locale,raw){
+ const focus=['general','career','money','relationships','family','later'].includes(raw)?raw:'general';
+ const names={
+  en:{general:'general direction',career:'work and career',money:'money and business',relationships:'relationships',family:'family',later:'long-term priorities'},
+  ja:{general:'人生の方向',career:'仕事と将来',money:'お金と事業',relationships:'人間関係',family:'家族',later:'これからの優先順位'}
+ };
+ return names[locale][focus];
+}
+function internationalPersonalReport(chart,locale,options={}){
+ const local=intlPremiumLocale(locale),p=cleanPillars(chart);
+ if(!p)throw Error('Invalid international chart');
+ const me=p.day.s,rg=stem=>intlPremiumGodName(local,me,stem);
+ const root=branch=>INTL_PREMIUM_ROOTS[branch];
+ const b=p.day.b,rawElements=[0,0,0,0,0];
+ for(const pillar of [p.year,p.month,p.day,...(p.hour?[p.hour]:[])]){
+  rawElements[Math.floor(pillar.s/2)]++;
+  rawElements[Math.floor(root(pillar.b)/2)]++;
+ }
+ const elementLine=rawElements.map((n,i)=>local.elements[i]+' '+n).join(' · ');
+ const facts={
+  day:local.stems[me],monthStem:local.stems[p.month.s],rootStem:local.stems[root(b)],
+  rootGod:rg(root(b)),monthGod:rg(p.month.s),yearGod:rg(p.year.s),
+  annualGod:rg(3),annualRootGod:rg(root(7)),nextGod:rg(4),thirdGod:rg(5),
+  annualRelation:intlPremiumRelation(b,7,local),
+  dayBranch:INTL_PREMIUM_BRANCHES[b],monthBranch:INTL_PREMIUM_BRANCHES[p.month.b],
+  homeRelation:intlPremiumRelation(p.month.b,b,local),
+  yearRelation:intlPremiumRelation(p.year.b,b,local),
+  yearPillar:intlPremiumPillar(p.year,local),monthPillar:intlPremiumPillar(p.month,local),
+  dayPillar:intlPremiumPillar(p.day,local),hourPillar:intlPremiumPillar(p.hour,local),
+  yearRoot:local.stems[root(p.year.b)],monthRoot:local.stems[root(p.month.b)],
+  dayRoot:local.stems[root(b)],stage:intlPremiumStage(me,b,local),
+  branchPattern:intlPremiumPatterns(p,local),
+  hourDescription:p.hour?intlPremiumPillar(p.hour,local):(locale==='ja'?'未入力。時柱は推測しません':'not provided; the hour pillar is not guessed'),
+  elements:elementLine,concern:intlPremiumConcern(locale,options?.concern)
+ };
+ const sections=local.personalTitles.map((title,i)=>({
+  title:(locale==='ja'?'第'+(i+1)+'章 · ':String(i+1).padStart(2,'0')+' · ')+title,
+  text:[
+   local.personalLead[i],
+   intlPremiumInterpolation(local.personalFacts[i],facts),
+   i===0?local.master[me]:null,
+   INTL_REPORT_EXPANSION[locale].personal[i],
+   local.personalAction[i],
+   i===10?(locale==='ja'?'注：出生時刻と適用する大運計算方法を検証するまでは、具体的な大運開始日を算出しません。':'Note: no precise ten-year starting dates are generated until the birth record and daewoon convention are verified.'):null,
+   i===16?local.note:null
+  ].filter(Boolean).join('\n\n')
+ }));
+ const quickAnswers=[0,1,2,3,13,15,16].map(i=>({
+  question:local.personalTitles[i],
+  answer:intlPremiumInterpolation(local.personalFacts[i],facts)
+ }));
+ return {kind:'international-personal',locale,title:local.product,
+  subtitle:locale==='ja'?'日干 '+facts.day+' · 四柱と十星を照合した全17章':'Day Master '+facts.day+' · 17 grounded Four Pillars chapters',
+  sections,quickAnswers,methodology:{dayMaster:me,knownPillars:p.hour?4:3,year:2027,mode:'symbolic-editorial',internationalCheckoutReady:false},
+  disclaimer:local.note};
+}
+function internationalCompatibilityReport(chartPair,locale){
+ const local=intlPremiumLocale(locale),a=cleanPillars(chartPair?.a),b=cleanPillars(chartPair?.b);
+ const type=chartPair?.relationshipType;
+ if(!a||!b||!COMPAT_RELATION_TYPES.has(type))throw Error('Invalid international compatibility pair');
+ const legible=(p)=>intlPremiumPillar(p,local),rel=(x,y)=>intlPremiumRelation(x,y,local);
+ const aToB=intlPremiumGodName(local,a.day.s,b.day.s),
+  bToA=intlPremiumGodName(local,b.day.s,a.day.s);
+ const scenes=local.compatScenes[type],name=local.types[type];
+ const mainFacts=[
+  locale==='ja'?'一人目の日柱は'+legible(a.day)+'、二人目の日柱は'+legible(b.day)+'です。':'First Day Pillar: '+legible(a.day)+'. Second Day Pillar: '+legible(b.day)+'.',
+  locale==='ja'?'一人目から見た相手の日干は'+aToB+'、反対方向では'+bToA+'です。':'Looking from the first person, the other Day Master is '+aToB+'; in the reverse direction it is '+bToA+'.',
+  locale==='ja'?'月干の組み合わせは'+legible(a.month)+'と'+legible(b.month)+'です。':'The month pillars are '+legible(a.month)+' and '+legible(b.month)+'.',
+  locale==='ja'?'日支どうしの関係は'+rel(a.day.b,b.day.b)+'です。':'The day-branch relation is '+rel(a.day.b,b.day.b)+'.',
+  locale==='ja'?'日支どうしの関係は'+rel(a.day.b,b.day.b)+'です。意見の違いを示す確定情報ではありません。':'Between the day branches: '+rel(a.day.b,b.day.b)+'. This does not establish anyone’s motivation.',
+  locale==='ja'?'一人目は相手を'+aToB+'、二人目は'+bToA+'と分類します。':'One direction reads '+aToB+' while the other reads '+bToA+'.',
+  locale==='ja'?'月支の関係は'+rel(a.month.b,b.month.b)+'です。':'The month-branch relation is '+rel(a.month.b,b.month.b)+'.',
+  locale==='ja'?'年支の関係は'+rel(a.year.b,b.year.b)+'です。':'The year-branch relation is '+rel(a.year.b,b.year.b)+'.',
+  locale==='ja'?'一人目の日干は'+local.stems[a.day.s]+'、二人目は'+local.stems[b.day.s]+'です。':'The Day Masters are '+local.stems[a.day.s]+' and '+local.stems[b.day.s]+'.',
+  locale==='ja'?'一人目は'+aToB+'の視点から、二人目は'+bToA+'の視点から役割を考えられます。':'Roles can be discussed from two different references: '+aToB+' and '+bToA+'.',
+  locale==='ja'?'月柱は'+legible(a.month)+'／'+legible(b.month)+'です。':'Month pillars: '+legible(a.month)+' / '+legible(b.month)+'.',
+  a.hour&&b.hour?
+   (locale==='ja'?'時柱は'+legible(a.hour)+'と'+legible(b.hour)+'、時支の関係は'+rel(a.hour.b,b.hour.b)+'です。':'The recorded hour pillars are '+legible(a.hour)+' and '+legible(b.hour)+'; hour branches are '+rel(a.hour.b,b.hour.b)+'.'):
+   (locale==='ja'?'どちらかの出生時刻が不明なため、時柱同士の比較は行いません。':'One or both birth hours are unknown. No hour-to-hour interpretation is invented.'),
+  locale==='ja'?'日支'+INTL_PREMIUM_BRANCHES[a.day.b]+'と'+INTL_PREMIUM_BRANCHES[b.day.b]+'の分類は'+rel(a.day.b,b.day.b)+'です。':'The day-branch labels '+INTL_PREMIUM_BRANCHES[a.day.b]+' and '+INTL_PREMIUM_BRANCHES[b.day.b]+' are classified as '+rel(a.day.b,b.day.b)+'.',
+  locale==='ja'?'年柱と月柱はそれぞれ'+legible(a.year)+'／'+legible(a.month)+'、'+legible(b.year)+'／'+legible(b.month)+'です。':'The year/month evidence is '+legible(a.year)+' / '+legible(a.month)+' and '+legible(b.year)+' / '+legible(b.month)+'.',
+  locale==='ja'?'日支と月支の比較は'+rel(a.day.b,b.day.b)+'と'+rel(a.month.b,b.month.b)+'です。':'The day and month relationship labels are '+rel(a.day.b,b.day.b)+' and '+rel(a.month.b,b.month.b)+'.',
+  locale==='ja'?'二人の日干は'+local.stems[a.day.s]+'と'+local.stems[b.day.s]+'です。相手の気持ちは出生情報からは分かりません。':'The Day Masters are '+local.stems[a.day.s]+' and '+local.stems[b.day.s]+'. Birth data cannot reveal either person’s actual feelings.'
+ ];
+ const sections=local.compatTitles.map((title,i)=>({
+  title:(locale==='ja'?'第'+(i+1)+'章 · ':String(i+1).padStart(2,'0')+' · ')+title,
+  text:[local.compatLead[i],mainFacts[i],
+   INTL_REPORT_EXPANSION[locale].compatibility[i],
+   (locale==='ja'?'関係の具体例：「':'A practical example for ')+name+(locale==='ja'?'」：':': ')+INTL_RELATION_CASES[locale][type][i],
+   local.compatQuestions[i],
+   i===15?local.note:null
+  ].filter(Boolean).join('\n\n')
+ }));
+ return {kind:'international-compatibility',locale,title:local.compatProduct,
+  subtitle:(locale==='ja'?'選択した関係：':'Chosen relationship: ')+name,
+  sections,methodology:{knownPillarsA:a.hour?4:3,knownPillarsB:b.hour?4:3,relationshipType:type,
+   mode:'symbolic-editorial',internationalCheckoutReady:false},
+  disclaimer:local.note};
+}
+
 // PayApp + Cloudflare Pages Advanced mode + D1.
 // ENABLE_PAYMENTS and LEGAL_READY are controlled server-side, never by the browser.
 // Bound incoming request bodies before JSON and PayApp parsing, including streamed bodies.
@@ -1297,7 +2007,7 @@ export default {
   const url=new URL(request.url),path=url.pathname;
   // Never serve repository-only configuration, schema, or launch notes as static assets.
   // These files are not needed by browsers and can disclose implementation details.
-  const privateStaticPaths=new Set(['/schema.sql','/wrangler.jsonc','/package.json','/README.md','/LAUNCH_READINESS.md']);
+  const privateStaticPaths=new Set(['/schema.sql','/wrangler.jsonc','/package.json','/README.md','/LAUNCH_READINESS.md','/GLOBAL_LAUNCH_PLAN.md']);
   if(privateStaticPaths.has(path)||path==='/tests'||path.startsWith('/tests/'))return plain('Not Found',404);
   // Google Search Console requires the verification file at its exact .html URL.
   // Serve it before the static asset router's automatic .html to extensionless redirect.
@@ -1317,6 +2027,22 @@ export default {
    try{raw=await request.text();if(raw.length>4096)return deny('요청이 너무 깁니다.',413);}catch{return deny('미리보기 데이터를 읽을 수 없습니다.')}
    let data;
    try{data=JSON.parse(raw)}catch{return deny('잘못된 입력 형식입니다.')}
+   // International manuscripts are never offered through a public payment/report endpoint.
+   // Only the preexisting, secret-gated owner preview may generate them.
+   if(data?.locale!==undefined){
+    if(data.locale!=='en'&&data.locale!=='ja')return deny('지원하지 않는 검수 언어입니다.');
+    if(data.product==='compatibility'){
+     const a=cleanPillars(data.pair?.a),b=cleanPillars(data.pair?.b),type=data.pair?.relationshipType;
+     if(!a||!b||!COMPAT_RELATION_TYPES.has(type))return deny('궁합 검수 입력을 확인해 주세요.');
+     try{return json({...internationalCompatibilityReport({a,b,relationshipType:type},data.locale),preview:true});}
+     catch{return deny('국제 궁합 원고 생성에 실패했습니다.',500);}
+    }
+    if(data.product!==undefined&&data.product!=='personal')return deny('지원하지 않는 검수 상품입니다.');
+    const pillars=cleanPillars(data?.pillars);
+    if(!pillars)return deny('먼저 무료 명식을 생성해 주세요.');
+    try{return json({...internationalPersonalReport(pillars,data.locale,{concern:data?.concern}),preview:true});}
+    catch{return deny('국제 개인 원고 생성에 실패했습니다.',500);}
+   }
    const pillars=cleanPillars(data?.pillars);
    if(!pillars)return deny('먼저 무료 명식을 생성해 주세요.');
    const profile=normalizeProfile(data?.profile,pillars);
