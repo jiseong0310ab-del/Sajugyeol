@@ -4,7 +4,14 @@
 const $=id=>document.getElementById(id),form=$('review-form');
 if(!form||!window.SajuGlobal)return;
 const cities=window.SajuGlobal.CITIES,calc=window.SajuGlobal.calculate;
-const toggle=()=>{const pair=$('review-product').value==='compatibility';$('review-relation-row').hidden=!pair;$('review-person-b').hidden=!pair;$('review-report').hidden=true;};
+const toggle=()=>{
+ const pair=$('review-product').value==='compatibility';
+ $('review-relation-row').hidden=!pair;$('review-concern-row').hidden=pair;
+ $('review-person-b').hidden=!pair;
+ for(const el of $('review-person-b').querySelectorAll('input,select'))el.disabled=!pair;
+ if(pair&&$('r-b-unknown').checked){$('r-b-hour').disabled=true;$('r-b-minute').disabled=true;}
+ $('review-report').hidden=true;
+};
 $('review-product').addEventListener('change',toggle);toggle();
 for(const person of ['a','b']){
  const select=$('r-'+person+'-city');
@@ -47,7 +54,7 @@ form.addEventListener('submit',async event=>{
   const personal=readPerson('a'),isPair=$('review-product').value==='compatibility';
   const payload=isPair?
     {locale:$('review-locale').value,product:'compatibility',pair:{a:personal,b:readPerson('b'),relationshipType:$('review-relationship').value}}:
-    {locale:$('review-locale').value,product:'personal',pillars:personal,concern:'general'};
+    {locale:$('review-locale').value,product:'personal',pillars:personal,concern:$('review-concern').value};
   const response=await fetch('/api/admin-preview',{method:'POST',
     headers:{'content-type':'application/json','X-Sajugyeol-Preview-Key':key},
     body:JSON.stringify(payload),cache:'no-store'});
