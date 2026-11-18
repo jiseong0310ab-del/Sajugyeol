@@ -29,10 +29,11 @@
 <div class="global-form-row"><fieldset class="global-fieldset"><legend>Birthplace</legend>
 <label class="global-field" for="birth-city"><span>City of birth</span></label>
 <select id="birth-city" class="global-control" required><option value="">Select your birth city</option><option value="other">Other city / custom coordinates</option></select>
-<div id="global-other-place" hidden><div class="global-grid two" style="margin-top:12px">
-<label class="global-field"><span>IANA time zone</span><input class="global-control" id="birth-zone" type="text" placeholder="America/Denver" autocomplete="off" spellcheck="false"></label>
-<label class="global-field"><span>Longitude (degrees east positive)</span><input class="global-control" id="birth-longitude" type="number" min="-180" max="180" step="any" inputmode="decimal" placeholder="-104.99"></label>
-</div><p class="global-help">For a city not listed, enter its IANA time zone (e.g. America/Denver) and approximate longitude. Birthplace matters for solar time.</p></div>
+<div id="global-other-place" hidden><div class="global-grid global-other-zone-grid" style="margin-top:12px">
+<label class="global-field"><span>Birthplace time zone · search by region/city</span><input class="global-control" id="birth-zone" type="text" list="global-zone-options" placeholder="e.g. America/Denver" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+<datalist id="global-zone-options"></datalist>
+<label class="global-field" id="global-longitude-group" hidden><span>Birthplace longitude · needed for solar time only</span><input class="global-control" id="birth-longitude" type="number" min="-180" max="180" step="any" inputmode="decimal" placeholder="e.g. -104.99"></label>
+</div><p class="global-help">Search for your time zone in the suggestions. The default recorded-clock-time method does not require longitude; if you choose the solar-time correction method, enter your birthplace longitude (east positive).</p></div>
 <div id="dst-choice" hidden style="margin-top:15px"><label class="global-field" for="dst-fold"><span>If your birth time occurred twice due to a DST clock change</span></label><select id="dst-fold" class="global-control"><option value="0">First occurrence (before clocks move back)</option><option value="1">Second occurrence (after clocks move back)</option></select></div>
 </fieldset></div>
 <div class="global-form-row"><label class="global-field" for="chart-method"><span>Day and hour calculation convention</span></label><select class="global-control" id="chart-method"><option value="clock">Korean site method — local date, adjusted clock time</option><option value="solar">Apparent solar time — birthplace longitude correction</option></select><p class="global-help">The Korean site uses the clock-time method. Different traditional schools can calculate different hour or day pillars.</p></div>
