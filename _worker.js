@@ -1646,6 +1646,196 @@ const INTL_REPORT_EXPANSION={
  }
 };
 
+
+/* A relationship-specific, distinct scene for each of the sixteen chapters.
+ * Romance-only assumptions must not appear in friend/family/colleague reports. */
+const INTL_RELATION_CASES={
+ en:{
+  couple:[
+   'Compare the first conversation each partner actually remembers. A memorable meeting alone says nothing about a guaranteed future.',
+   'An invitation may feel romantic to one partner while the other values being consulted before plans are made.',
+   'Early attraction does not reveal how each person manages a busy week or a disagreement about time.',
+   'Discuss how often to communicate rather than letting unanswered messages silently create a rule.',
+   'If an evening plan is cancelled, separate the practical problem from the assumption that affection has changed.',
+   'When a partner says they need space, ask what amount of contact would still feel respectful.',
+   'Different work and sleep patterns need a practical contact routine, not a judgment of compatibility.',
+   'Opinions from relatives or friends are not a substitute for boundaries the partners have chosen.',
+   'The intensity of a text message cannot reliably quantify care or commitment.',
+   'The partner who planned the first date is not automatically responsible for every future plan.',
+   'Before traveling together, agree on spending limits, decision rights and what to do if a plan changes.',
+   'Unknown birth hours cannot be used to invent evidence about a partner’s unspoken romantic intentions.',
+   'A delayed reply is observable; believing that love has disappeared is an interpretation to check.',
+   'If expectations about the future shift, revisit them rather than enforcing an old assumption.',
+   'Choose one check-in habit, one spending boundary and one respectful way to raise a concern.',
+   'Each partner can revise a boundary when actual experiences no longer match an earlier promise.'
+  ],
+  married:[
+   'Marriage joins two histories, not two identical personalities. Identify which decisions remain individual.',
+   'The spouse who earns more and the spouse who manages daily tasks may describe contribution differently.',
+   'Habits learned in different homes may become visible only after responsibilities are shared.',
+   'A routine that gives one spouse stability can feel exhausting to the other; discuss it explicitly.',
+   'A disagreement about a purchase may involve security and autonomy as well as its price.',
+   'Repeat a request about home responsibilities before offering an answer or a correction.',
+   'Divide household work, rest and family time according to current capacity, not an assumed fixed role.',
+   'Extended-family expectations need boundaries that both spouses can explain without blame.',
+   'A difference in element counts says nothing about who is the more generous spouse.',
+   'A task handled for years does not have to be the same person’s permanent obligation.',
+   'Agree in advance which expenses require joint approval and who keeps the record.',
+   'A missing birth hour cannot justify an invented claim about the future of a marriage.',
+   'One forgotten chore does not prove a permanent character flaw; look at the surrounding circumstances.',
+   'Changes in caregiving or employment may require a new version of an old household agreement.',
+   'Try a clear task schedule, a short budget check-in and a regular time for concerns.',
+   'Continued consent, fairness and respect matter more to marriage than an auspicious label.'
+  ],
+  friend:[
+   'Friendship can begin through a shared interest while leaving room for different preferences about closeness.',
+   'One friend may offer advice while another wants to be listened to without solutions.',
+   'A new job or caring responsibility can change availability without ending a friendship.',
+   'An unanswered invitation is not necessarily a judgment of the person who sent it.',
+   'When meeting plans change, ask who has the longest travel time or least flexibility.',
+   'A brief reply may reflect tiredness, not hostility. Ask before drawing conclusions.',
+   'One friend may need quiet weekends while the other wants frequent social contact.',
+   'Family obligations and holidays can influence availability without measuring the strength of a friendship.',
+   'A shared hobby is evidence of shared interests; a matching element is a traditional metaphor.',
+   'The friend who organizes most meetups can ask another person to plan the next one.',
+   'For shared events, decide the budget, cancellation policy and responsibilities in advance.',
+   'Missing birth-hour data does not make a friend mysterious or untrustworthy.',
+   'When concerned about loyalty, distinguish repeated observable behavior from speculation.',
+   'A changing friendship rhythm can be negotiated instead of held to old schedules.',
+   'Try one genuine check-in, one flexible invitation and one boundary around free time.',
+   'Caring about a friend and communicating at different frequencies can both be true.'
+  ],
+  family:[
+   'Relatives may share a family name while remembering childhood or important events differently.',
+   'Advice offered as protection can be experienced as a command; ask how help is wanted.',
+   'Age and family position can create inherited expectations that nobody explicitly chose.',
+   'Helping someone with one task does not grant authority over their other decisions.',
+   'Visiting schedules may reflect different understandings of duty and personal time.',
+   'Before advising a relative, ask whether they need concrete assistance or someone to listen.',
+   'Family gatherings can be adjusted when childcare, work and rest needs differ.',
+   'A cherished custom can remain meaningful without being compulsory for every generation.',
+   'Element labels cannot tell you which relative is selfish or especially caring.',
+   'Concern for another person is different from taking control of their decisions.',
+   'For a shared family task, make the costs, time and responsibilities explicit.',
+   'An unknown birth hour is no basis for guessing a relative’s private intentions.',
+   'An old disagreement may feel familiar even when the present circumstances have changed.',
+   'Adult independence and family care can coexist when roles are talked through.',
+   'Agree on a boundary for advice, a shared duty and a way to ask for help.',
+   'Being relatives does not cancel anybody’s right to safety and personal autonomy.'
+  ],
+  colleague:[
+   'Two colleagues can share a project while understanding the desired outcome differently.',
+   'One person may prioritize fast delivery; another may see thorough review as the priority.',
+   'Job titles and responsibilities can change how coworkers interpret a first impression.',
+   'Someone who joined a project later may expect a different process from its original team.',
+   'A deadline dispute should not automatically become a judgment about work ethic.',
+   'Repeat a request as owner, deliverable and date before attributing intent to a short message.',
+   'Working hours, handovers and uninterrupted focus time need direct coordination.',
+   'Departments can use different approval procedures without one person being at fault.',
+   'Element counts cannot measure professional ability or suitability for a job.',
+   'Being dependable does not require accepting tasks beyond an agreed job scope.',
+   'For a shared deliverable, identify the decision maker, reviewer and person accountable for completion.',
+   'Unknown birth-hour information says nothing about a colleague’s private performance assessment.',
+   'When cooperation is difficult, name the missed handover rather than guessing someone’s motive.',
+   'New priorities call for revisiting the project scope, not silently enforcing obsolete rules.',
+   'Agree on one written handover, a response-time expectation and a clear escalation path.',
+   'Professional trust comes from conduct, clarity and fairness, not a matching birth chart.'
+  ]
+ },
+ ja:{
+  couple:[
+   '交際の始まりを二人が別々に覚えていることもあります。思い出と実際の約束を分けましょう。',
+   '誘い方にも好みがあります。突然の提案より先に相談してほしい人もいます。',
+   '初めの好意だけでは、忙しい週の過ごし方や予定の調整までは分かりません。',
+   '連絡の回数を暗黙のルールにせず、安心できる方法を話し合いましょう。',
+   '約束が中止になったとき、予定の問題と愛情への不安を分けて考えましょう。',
+   '距離がほしいと言われたら、どんな連絡なら負担にならないか尋ねましょう。',
+   '仕事と睡眠の時間帯が違うなら、互いに無理のない連絡時間を決めましょう。',
+   '友人や家族の意見ではなく、二人で選んだ境界を大切にしましょう。',
+   'メッセージの熱量だけで、思いやりや関係の深さは測れません。',
+   '最初に誘った人が、いつもデートを計画する義務を負うわけではありません。',
+   '旅行の前には予算、決定権、予定を変更する際のルールを決めましょう。',
+   '出生時刻が不明でも、相手の隠れた恋愛感情を推測する根拠にはなりません。',
+   '返信が遅いのは事実でも、気持ちが離れたという結論はまだ推測です。',
+   '将来への期待が変わったら、以前の約束を見直して話し合いましょう。',
+   '連絡方法、支出の境界、不満の伝え方を一つずつ決めてみましょう。',
+   '実際の経験が変わったときは、双方が境界を改めて選べます。'
+  ],
+  married:[
+   '夫婦になっても、二人の経験や意思は一つにはなりません。個別の選択を尊重しましょう。',
+   '収入と家事では、見えやすい貢献の形が異なることがあります。',
+   '育った家の習慣が、現在の家庭にそのまま合うとは限りません。',
+   '一方には心地よい日課が、もう一方には負担になることもあります。',
+   '家計の口論では金額だけでなく、不安や自由の感じ方も確認しましょう。',
+   '家事のお願いは、理解した内容を言い直してから返答してみましょう。',
+   '家事、休息、家族の時間は、今の状況に応じて分担を調整できます。',
+   '親族からの期待には、夫婦双方が説明できる境界が必要です。',
+   '五行の数で、どちらが思いやりのある配偶者か決めることはできません。',
+   '長く担当した家事も、一生同じ人の義務になるわけではありません。',
+   '共同の支出は、相談が必要な金額と記録方法を決めておきましょう。',
+   '不明な時柱を補って、夫婦関係の将来を断言してはいけません。',
+   '一度の家事忘れから人格を決めず、事情を確認しましょう。',
+   '仕事や介護の状況が変われば、以前の生活の約束を見直しましょう。',
+   '家事表、家計の確認、不満を話す時間を少しずつ試してみましょう。',
+   '夫婦を支えるのは命式上の吉凶より、互いの同意と尊重です。'
+  ],
+  friend:[
+   '友人の関係は趣味から始まっても、親しさの感じ方は違います。',
+   '助言したい人と、まず話を聞いてほしい人では支援の形が異なります。',
+   '生活の変化で会う回数が減っても、友情が終わるとは限りません。',
+   '誘いへの返事が遅いことを、拒絶と決めつけないようにしましょう。',
+   '予定の変更では、移動や時間の負担が誰にかかるか確認しましょう。',
+   '短い返信には疲れが理由の場合もあります。批判だと決めつけないでください。',
+   '互いに使える社交の時間や体力は違います。無理を前提にしないことです。',
+   '家族の事情や休日の過ごし方によって、会える時期は異なります。',
+   '共通の趣味は実際のつながりですが、五行の数は愛情の証拠ではありません。',
+   'いつも集まりを企画する友人が、交代をお願いしてもよいのです。',
+   '一緒にイベントを計画するなら、予算と中止のルールを決めましょう。',
+   '出生時刻が分からないことと、友人の誠実さは関係ありません。',
+   '不安の根拠が実際の行動なのか、自分の想像なのか確かめましょう。',
+   '生活が変わったら、昔の頻度にこだわらず新しい会い方を探せます。',
+   '近況確認、柔軟な予定、連絡できる時間の境界を決めましょう。',
+   '友情を大切にする気持ちと、連絡の頻度は同じとは限りません。'
+  ],
+  family:[
+   '同じ家族でも、生まれ育った経験や思い出が異なることがあります。',
+   '心配からの助言が、相手には命令として聞こえることもあります。',
+   '年齢や家族内の立場が、望んでいない期待を生むことがあります。',
+   '用事を手伝ったからといって、ほかの決定を代わりに行う権利はありません。',
+   '訪問の予定では、家族としての義務と個人の時間を分けましょう。',
+   '助言する前に、手伝ってほしいのか話を聞いてほしいのか尋ねましょう。',
+   '家族の行事も、仕事や育児、休息の必要に応じて調整できます。',
+   '大切な習慣でも、全世代に同じやり方を求める必要はありません。',
+   '五行から、誰がわがままで誰が優しいかを断言できません。',
+   '相手を心配することと、その人の決定権を奪うことは別です。',
+   '家族の共同作業では、費用と時間と責任を明確にしましょう。',
+   '時柱が不明だからといって、家族の本心を勝手に想像してはいけません。',
+   '昔からの言い争いも、今は状況が変わっているかもしれません。',
+   '家族への思いやりと、大人としての自立は両立できます。',
+   '助言の境界、共同の仕事、助けの求め方を決めてみましょう。',
+   '家族であっても、相手の安全や意思を無視してはいけません。'
+  ],
+  colleague:[
+   '同じ仕事でも、目的の理解が完全に一致しているとは限りません。',
+   '速さを重視する人と、確認を重視する人では判断基準が異なります。',
+   '担当業務の違いが、職場での第一印象を変えることがあります。',
+   '途中から参加した人には、別の手順が自然に見えることがあります。',
+   '締切をめぐる意見の違いを、仕事への姿勢の評価と分けましょう。',
+   '連絡の意図を推測する前に、担当者と成果物と期限を確認しましょう。',
+   '勤務時間、引き継ぎ、集中する時間は明確に調整しましょう。',
+   '部署ごとに異なる承認手順があっても、個人の性格の問題とは限りません。',
+   '五行の構成から、職務能力を測定することはできません。',
+   '信頼できる人でも、合意した業務範囲を越えて引き受ける義務はありません。',
+   '共同の成果物には決定者、確認者、責任者を明確にしましょう。',
+   '出生時刻から、同僚が人事評価で何を考えているかは分かりません。',
+   '協力が難しい場合は、動機を決めつけず実際の引き継ぎを確認しましょう。',
+   'チームの優先順位が変わったら、以前の担当範囲を見直しましょう。',
+   '書面の引き継ぎ、返信時間、相談先を具体的に決めましょう。',
+   '職場の信頼は、相性の点数ではなく実際の行動と公平さから生まれます。'
+  ]
+ }
+};
+
 function intlPremiumLocale(locale){
  if(locale!=='en'&&locale!=='ja')throw Error('Unsupported international locale');
  return INTL_PREMIUM[locale];
@@ -1772,7 +1962,7 @@ function internationalCompatibilityReport(chartPair,locale){
   title:(locale==='ja'?'第'+(i+1)+'章 · ':String(i+1).padStart(2,'0')+' · ')+title,
   text:[local.compatLead[i],mainFacts[i],
    INTL_REPORT_EXPANSION[locale].compatibility[i],
-   i===3?((locale==='ja'?'この鑑定で選んだ関係は「':'The selected relationship for this report is ')+name+(locale==='ja'?'」です。':'. ')+scenes):null,
+   (locale==='ja'?'関係の具体例：「':'A practical example for ')+name+(locale==='ja'?'」：':': ')+INTL_RELATION_CASES[locale][type][i],
    local.compatQuestions[i],
    i===15?local.note:null
   ].filter(Boolean).join('\n\n')
