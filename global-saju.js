@@ -168,7 +168,9 @@ function calculate(birth){
  if(!assertNumber(y,1900,2027)||!assertNumber(m,1,12)||!assertNumber(d,1,31)||
   birthday.getUTCFullYear()!==y||birthday.getUTCMonth()!==m-1||birthday.getUTCDate()!==d)throw Error('INVALID_DATE');
  if(!unknownHour&&(!assertNumber(h,0,23)||!assertNumber(mi,0,59)))throw Error('INVALID_TIME');
- if(!Number.isFinite(longitude)||longitude<-180||longitude>180)throw Error('INVALID_LONGITUDE');
+ // Clock-time interpretation does not need a longitude. Solar-time correction does.
+ const hasLongitude=Number.isFinite(longitude);
+ if((method==='solar'&&!hasLongitude)||(hasLongitude&&(longitude<-180||longitude>180)))throw Error('INVALID_LONGITUDE');
  try{new Intl.DateTimeFormat('en',{timeZone:zone});}catch{throw Error('INVALID_TIMEZONE');}
  if(!TERMS||!TERMS[String(y)]||!TERMS[String(y-1)])throw Error('UNSUPPORTED_YEAR');
  const civil=resolveCivil({y,m,d,h:unknownHour?12:h,mi:unknownHour?0:mi,zone,fold});
@@ -183,8 +185,9 @@ function calculate(birth){
  }
  if(!nearest)throw Error('UNSUPPORTED_YEAR');
  const seq=mod(nearest.index-2,12),month={s:mod((ys%5)*2+2+seq,10),b:mod(seq+2,12)};
- const correction=longitude*4+approximateEquationOfTime(instant),apparent=new Date(instant+correction*60000);
- let refDate=apparent,minute=apparent.getUTCHours()*60+apparent.getUTCMinutes(),dstMinutes=0;
+ const correction=hasLongitude?longitude*4+approximateEquationOfTime(instant):null;
+ const apparent=correction===null?null:new Date(instant+correction*60000);
+ let refDate=apparent||new Date(instant),minute=apparent?apparent.getUTCHours()*60+apparent.getUTCMinutes():720,dstMinutes=0;
  if(method==='clock'){
   // Preserves the existing Korean Sajugyeol clock-time convention in Asia/Seoul.
   // Outside Korea, standard-time difference is estimated from January/July.
@@ -208,7 +211,7 @@ function calculate(birth){
  const next=TERMS[String(y)]?.filter(x=>x*1000>instant).map(x=>x*1000).sort((a,b)=>a-b)[0];
  const boundary=Math.min(distance,next===undefined?Infinity:next-instant)<36*3600000 ||
   minute<90||minute>22*60+30;
- return {year:{s:ys,b:yb},month,day,hour,zone,longitude,instant,apparent:apparent.toISOString(),
+ return {year:{s:ys,b:yb},month,day,hour,zone,longitude,instant,apparent:apparent?apparent.toISOString():null,
   civilAmbiguous:civil.ambiguous,fold,method,dstMinutes,correctionMinutes:correction,nearBoundary:boundary,unknownHour,
   monthGod:tenGod(day.s,month.s),branchGod:tenGod(day.s,ROOTS[day.b]),
   yearGod2027:tenGod(day.s,3),yearRootGod2027:tenGod(day.s,ROOTS[7]),yearRelation2027:relation(day.b,7)};
@@ -282,8 +285,21 @@ function init(){
  const locale=document.documentElement.lang==='ja'?'ja':'en',t=localText(locale);
  const $=id=>document.getElementById(id),city=$('birth-city'),custom=$('global-other-place'),error=$('global-error');
  for(const [name,zone,longitude] of CITIES){const option=document.createElement('option');option.value=name;option.textContent=name+' · '+zone;option.dataset.zone=zone;option.dataset.longitude=longitude;city.append(option);}
- const onCity=()=>{custom.hidden=city.value!=='other';$('birth-zone').required=city.value==='other';$('birth-longitude').required=city.value==='other';};
- city.addEventListener('change',onCity);onCity();
+ const zones=$('global-zone-options');
+ if(zones){
+  const supported=typeof Intl.supportedValuesOf==='function'?Intl.supportedValuesOf('timeZone'):CITIES.map(entry=>entry[1]);
+  for(const zone of new Set(supported)){
+   const option=document.createElement('option');option.value=zone;zones.append(option);
+  }
+ }
+ const onCity=()=>{
+  const other=city.value==='other',needsLongitude=other&&$('chart-method').value==='solar';
+  custom.hidden=!other;
+  $('birth-zone').required=other;
+  $('birth-longitude').required=needsLongitude;
+  $('global-longitude-group').hidden=!needsLongitude;
+ };
+ city.addEventListener('change',onCity);$('chart-method').addEventListener('change',onCity);onCity();
  const onTime=()=>{const absent=$('time-unknown').checked;$('birth-hour').disabled=absent;$('birth-minute').disabled=absent;};
  $('time-unknown').addEventListener('change',onTime);onTime();
  // Editing birth details must not leave a previously calculated chart visible.
@@ -296,9 +312,17 @@ function init(){
   event.preventDefault();error.textContent='';
   try{
    let zone,longitude;
-   if(city.value==='other'){zone=$('birth-zone').value.trim();longitude=Number($('birth-longitude').value);}
-   else{const entry=CITIES.find(x=>x[0]===city.value);if(!entry)throw Error('MISSING_CITY');zone=entry[1];longitude=entry[2];}
-   if(city.value==='other'&&!$('birth-longitude').value.trim())throw Error('INVALID_LONGITUDE');
+   if(city.value==='other'){
+    zone=$('birth-zone').value.trim();
+    const useSolar=$('chart-method').value==='solar';
+    const raw=$('birth-longitude').value.trim();
+    if(useSolar&&!raw)throw Error('INVALID_LONGITUDE');
+    longitude=useSolar?Number(raw):null;
+   }else{
+    const entry=CITIES.find(x=>x[0]===city.value);
+    if(!entry)throw Error('MISSING_CITY');
+    zone=entry[1];longitude=entry[2];
+   }
    const fold=Number($('dst-fold').value||0);
    const out=calculate({y:Number($('birth-year').value),m:Number($('birth-month').value),
     d:Number($('birth-day').value),h:Number($('birth-hour').value),mi:Number($('birth-minute').value),
