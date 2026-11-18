@@ -37,3 +37,17 @@ a{color:inherit}button,input,select{font:inherit}button{cursor:pointer}a:focus-v
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 .pair-preview-entry{margin:22px 0 0;text-align:center}.pair-preview-entry a{display:inline-flex;align-items:center;justify-content:center;min-height:43px;border:1px solid #a58b5e;border-radius:999px;padding:8px 18px;color:#f2d39c;text-decoration:none;font-size:14px;font-weight:800}.pair-preview-entry a:hover{background:#2e342e}
+
+/* EN/JA cultural reflections and compact, keyboard-native seasonal month details. */
+.global-editorial-kicker{margin:23px 0 0;color:#e1c99d;font-size:13px;line-height:1.85}
+.global-story-section{padding:20px 17px;margin:12px 0;border:1px solid #786346;border-radius:13px;background:linear-gradient(130deg,#152b32,#0c2028)}
+.global-story-section h3{font-size:clamp(18px,2.7vw,22px)}
+.global-monthly-section{border-top:1px solid #786346;padding:24px 0}
+.global-monthly-section h3{color:#f0cf96;font:700 clamp(20px,3vw,25px)/1.5 Georgia,"Noto Serif JP",serif;margin:0 0 10px}
+.global-monthly-intro{color:#d2cdc2;font-size:13px;line-height:1.9;margin:0 0 17px}
+.global-monthly-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.global-month{background:#0b1e25;border:1px solid #786346;border-radius:10px;min-width:0}
+.global-month summary{padding:12px 13px;cursor:pointer;color:#f0d3a0;font-weight:750;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.global-month summary:focus-visible{outline:3px solid #f6cc7e;outline-offset:2px}
+.global-month p{padding:0 14px 13px;margin:0;color:#d4d4cc;font-size:13px;line-height:1.85;overflow-wrap:anywhere}
+@media(max-width:690px){.global-monthly-grid{grid-template-columns:1fr}.global-story-section{padding:17px 13px}.global-month summary{min-height:44px}}
