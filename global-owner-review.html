@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#07151c">
+<title>사주결 · 글로벌 유료 원고 관리자 검수</title>
+<link rel="stylesheet" href="/global-ui.css">
+<style>
+.review-panel{padding:19px 0;border-top:1px solid #69523a;margin-top:18px}
+.review-title{color:#efd19a;font-weight:800;display:block;margin:0 0 9px}
+.review-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.review-output{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9;font-size:15px;color:#e4dfd3}
+.review-card{padding:19px 0;border-top:1px solid #776044}
+.review-card h3{color:#f1d39c;font-size:19px;line-height:1.55;margin:0 0 10px}
+.review-badge{display:inline-block;border:1px solid #967b50;border-radius:999px;padding:3px 10px;font-size:12px;color:#e6d6ac}
+.review-options{display:flex;flex-wrap:wrap;gap:15px;margin:12px 0}
+.review-options label{display:flex;gap:6px;align-items:center}
+.review-options input{accent-color:#dfb875}
+@media(max-width:430px){.review-grid{grid-template-columns:1fr}}
+@media print{body{background:#fff;color:#111}.global-header,.global-hero,#review-form,.global-footer,.global-note-section{display:none!important}.global-section,.review-card{background:#fff;color:#111;border:0}.review-card h3{color:#111}.review-output{color:#111}}
+</style>
+<script defer src="/global-calendar-data.js"></script>
+<script defer src="/global-saju.js"></script>
+<script defer src="/global-owner-review.js"></script>
+</head><body><div class="global-shell">
+<header class="global-header"><span class="global-logo">命 SAJUGYEOL 四柱結</span><nav class="global-nav"><span class="review-badge">OWNER · PRIVATE EDITORIAL QA</span></nav></header>
+<main>
+<section class="global-hero"><p class="global-overline">GLOBAL CONTENT REVIEW</p><h1>영어·일본어 유료 원고 검수</h1><p class="global-lead">관리자 키가 있어야 보고서 전체를 생성할 수 있어. 생년월일과 키는 URL·브라우저 저장소에 넣지 않아. 실제 결제와 연결되지 않는 검수 기능이야.</p></section>
+<section class="global-section">
+<form id="review-form">
+<label class="global-field" for="review-key"><span>관리자 검수 키 (Cloudflare ADMIN_PREVIEW_KEY)</span></label>
+<input id="review-key" class="global-control" type="password" autocomplete="off" minlength="32" required placeholder="서버에 등록한 32자 이상의 검수 키">
+<p class="global-help">Cloudflare에서 ENABLE_ADMIN_PREVIEW=true 와 길이 32자 이상의 ADMIN_PREVIEW_KEY가 설정되어 있어야 동작해. 승인된 관리자 외에는 사용하지 마.</p>
+<div class="global-grid two global-form-row">
+<label class="global-field"><span>원고 언어</span><select class="global-control" id="review-locale"><option value="en">영어 · English</option><option value="ja">일본어 · 日本語</option></select></label>
+<label class="global-field"><span>상품</span><select class="global-control" id="review-product"><option value="personal">개인 사주 · 17장</option><option value="compatibility">궁합 · 16장</option></select></label>
+</div>
+<div id="review-relation-row" class="global-form-row" hidden><label class="global-field" for="review-relationship"><span>궁합 관계 유형</span></label>
+<select id="review-relationship" class="global-control"><option value="couple">연인·썸</option><option value="married">부부</option><option value="friend">친구</option><option value="family">가족</option><option value="colleague">직장·동료</option></select></div>
+<div id="review-person-a" class="review-panel"><span class="review-title">첫 번째 사람 · 출생정보</span>
+<div class="review-grid">
+<label class="global-field"><span>출생연도</span><input class="global-control" id="r-a-year" type="number" inputmode="numeric" min="1900" max="2027" value="2004" required></label>
+<label class="global-field"><span>월</span><input class="global-control" id="r-a-month" type="number" inputmode="numeric" min="1" max="12" value="3" required></label>
+<label class="global-field"><span>일</span><input class="global-control" id="r-a-day" type="number" inputmode="numeric" min="1" max="31" value="10" required></label>
+<label class="global-field"><span>출생 도시 (목록)</span><select class="global-control" id="r-a-city"></select></label>
+<label class="global-field"><span>시 (0~23)</span><input class="global-control" id="r-a-hour" type="number" inputmode="numeric" min="0" max="23" value="9" required></label>
+<label class="global-field"><span>분 (0~59)</span><input class="global-control" id="r-a-minute" type="number" inputmode="numeric" min="0" max="59" value="30" required></label>
+</div><label class="global-inline-check"><input id="r-a-unknown" type="checkbox">출생시각 모름</label></div>
+<div id="review-person-b" class="review-panel" hidden><span class="review-title">두 번째 사람 · 출생정보</span>
+<div class="review-grid">
+<label class="global-field"><span>출생연도</span><input class="global-control" id="r-b-year" type="number" inputmode="numeric" min="1900" max="2027" value="2006" required></label>
+<label class="global-field"><span>월</span><input class="global-control" id="r-b-month" type="number" inputmode="numeric" min="1" max="12" value="7" required></label>
+<label class="global-field"><span>일</span><input class="global-control" id="r-b-day" type="number" inputmode="numeric" min="1" max="31" value="12" required></label>
+<label class="global-field"><span>출생 도시 (목록)</span><select class="global-control" id="r-b-city"></select></label>
+<label class="global-field"><span>시 (0~23)</span><input class="global-control" id="r-b-hour" type="number" inputmode="numeric" min="0" max="23" value="16" required></label>
+<label class="global-field"><span>분 (0~59)</span><input class="global-control" id="r-b-minute" type="number" inputmode="numeric" min="0" max="59" value="0" required></label>
+</div><label class="global-inline-check"><input id="r-b-unknown" type="checkbox">출생시각 모름</label></div>
+<div class="global-form-row"><label class="global-field" for="review-method"><span>계산 방식</span></label><select class="global-control" id="review-method"><option value="clock">한국어판과 같은 시각 방식</option><option value="solar">출생지 경도·태양시 보정</option></select></div>
+<button class="global-submit" id="review-submit" type="submit">인증 후 전체 원고 생성</button>
+<p class="global-alert" id="review-status" role="status" aria-live="polite"></p>
+<p class="global-help">이 화면은 해외 상품 판매를 열지 않으며, 입력한 관리자 키는 요청에만 사용하고 저장하지 않아. 시간대 중복/존재하지 않는 현지 시각은 입력 시각 확인이 필요해.</p>
+</form></section>
+<section class="global-section" id="review-report" hidden><p class="global-eyebrow">AUTHORIZED CONTENT REVIEW</p><h2 id="review-report-title"></h2><p id="review-report-subtitle" class="global-intro"></p>
+<button id="review-print" type="button" class="global-share">인쇄 / PDF로 저장</button>
+<div id="review-chapters"></div></section>
+<section class="global-note-section"><h2>검수 시 주의할 부분</h2><p>영어·일본어 문장의 자연스러움, 출생 시각에 따른 차이, 유료 장별 내용 반복 여부, 친구·가족·동료 궁합의 연애 표현 유무를 확인해 줘. 이 검수 페이지는 외부 고객용 기능이 아니야.</p></section>
+</main><footer class="global-footer">OWNER REVIEW ONLY · No payments are initiated.</footer></div></body></html>
