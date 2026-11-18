@@ -1562,6 +1562,90 @@ const INTL_PREMIUM={
  }
 };
 
+
+/* Independent editorial development for EN/JA. Every chapter receives unique
+ * human-authored context rather than repeating one general compatibility scene. */
+const INTL_REPORT_EXPANSION={
+ en:{
+  personal:[
+   'The month position is often read as a public-facing role, while the Day Master offers a more personal symbolic reference. Compare responsibilities you agreed to with roles you merely inherited. A chart cannot tell you which obligation is fair today.',
+   'The label of a wealth-related stem cannot replace examining a price, debt, or financial statement. A better reflection asks whether an opportunity supports an existing goal and what new evidence would make you change your plan.',
+   'The 2027 pillar combines a stem and branch with different reference relationships to your chart. Turn the contrast into two possible priorities, and evaluate them by concrete results rather than testing whether a prophecy came true.',
+   'A relative or partner may mean something different by words like respect, support or space. When disagreement happens, compare what was promised with what was assumed. A symbolic branch pairing cannot disclose somebody else’s intention.',
+   'A four-pillar chart provides four distinct locations. A missing birth hour reduces the evidence; it does not invite guessing. Keeping calculation, tradition and interpretation separate is a way to protect the reader from unwarranted certainty.',
+   'Each Ten God is relative to a particular Day Master; the same stem can receive a different name from someone else’s viewpoint. Rather than letting the category define your career, ask which role you perform willingly and which needs renegotiation.',
+   'Principal hidden stems can be used as one reference point without pretending they exhaust a branch’s traditional layers. A responsible interpretation states which layer it discusses and does not convert an esoteric label into a real-world certainty.',
+   'Harmony and clash are classifications of specific branches, not automatic causes of love or conflict. If there is no special pairing, that absence should remain ordinary rather than being dressed up as a hidden warning.',
+   'A traditional stage can stand for building, maintaining, consolidating or releasing effort. You can use the image as a prompt to review a real process, but it cannot diagnose your body or predict an unavoidable change.',
+   'Patterns involving three branches should be checked against actual recorded characters. If only two are present, the report must call the relationship partial. The presence of a pattern is not evidence that a particular event will occur.',
+   'A precise ten-year Daewoon table needs a documented direction convention, start age and correct birth record. Inventing a start year because the user expects one would make the report less trustworthy, not more valuable.',
+   'Comparing 2027, 2028 and 2029 offers three different symbolic prompts, but practical goals still require dates, budgets and contingencies. Evaluate each year by what you can influence, not by a supposed guaranteed outcome.',
+   'Family relationships include affection, obligation and boundaries in different proportions. Asking for a person’s preferred kind of help respects autonomy better than assuming that family connection grants decision-making authority.',
+   'Your work and finances are influenced by skills, contracts, market conditions and choices. Use any symbolism about responsibility or resources to organize questions, then consult objective information before acting.',
+   'An element count is a description of chart symbols and should never be presented as a laboratory measurement of health. Sustainable routines, rest and appropriate professional care depend on real circumstances.',
+   'Selecting a concern changes the editorial emphasis, never the underlying birth chart. A good personal reading is useful precisely because it leaves room for disagreement and for evidence that contradicts the metaphor.',
+   'Try the next thirty days as a small experiment: take one action, have one clarifying conversation, and protect one boundary. Review the outcome without claiming that the report already knew what would happen.'
+  ],
+  compatibility:[
+   'Begin by recording what the two charts actually show. A dramatic compatibility label without the concrete pillars is just a slogan. Neither set of birth details establishes consent, respect or trust in real life.',
+   'Two directions of Ten-God comparison can produce different labels without contradiction. The reference Day Master changes, so the task is to listen to each person’s perspective rather than declare one objectively correct.',
+   'The public habits represented by month positions may become visible only when responsibilities grow. Separate an early impression from actual observations about how each person responds under ordinary pressure.',
+   'A hope that was never spoken can still lead to disappointment. Ask what each person expected and whether it was ever agreed, rather than treating unmet expectations as proof of bad character.',
+   'A clash label does not cause an argument; its absence does not promise peace. Identify a recent disagreement through what happened, what each person needed and which options were available.',
+   'Repeatedly explaining someone else’s behavior through a single chart label can keep you from listening. Ask them to repeat what they intended and check your own interpretation before responding.',
+   'The traditional month position is often associated with social and everyday circumstances. Actual work hours, living arrangements and available time need direct conversation, not symbolic inference.',
+   'A year-branch comparison cannot reveal what another person’s family thinks. Cultural assumptions, upbringing and prior commitments should be discussed respectfully by those who actually experienced them.',
+   'Element counts may differ in two charts, but quantity is not a score of kindness or suitability. Describe the symbols accurately, then ask which differences can actually be observed in cooperation.',
+   'Roles such as planner, listener and decision maker are negotiable. The fact that somebody often volunteered first does not make that position a permanent obligation.',
+   'For any shared goal, record the owner, scope, deadline and decision rights. A workable agreement needs the freedom to revisit the allocation when circumstances change.',
+   'When either birth hour is unknown, avoid interpreting the missing pillar. This limit matters more than making the report sound complete; omitted information must not become fabricated personality claims.',
+   'A repeated worry should be investigated through specific actions and timelines, not a vague prediction that someone will become distant. Treat concerns seriously while distinguishing evidence from speculation.',
+   'As lives change, agreements need revision. A once-comfortable routine may become difficult because work, care or resources have changed, not because destiny selected a new phase.',
+   'A short-term experiment can clarify expectations: three specific commitments, a review date and permission to change what did not work. These decisions belong to the people involved.',
+   'Two people retain independent choices even when their charts share traditional symbols. Safety, consent, fairness and observable behavior outrank any compatibility narrative.'
+  ]
+ },
+ ja:{
+  personal:[
+   '月柱は社会での役割、日干は自分を考える象徴的な基準として用いられます。二つを比べるとき、誰に求められた責任なのか、自分で引き受けたものなのかを分けてみましょう。命式だけで現在の義務の妥当性は決められません。',
+   '財の十星があることは収入や利益の保証ではありません。支出や投資を考えるときは、価格、損失の可能性、選ばなかった場合の利点を調べましょう。判断を変える条件も先に決めておくと整理できます。',
+   '2027年の天干と地支は別々に比較することができます。それぞれの象徴から異なる行動目標を作り、現実の期限と必要な準備を書き出しましょう。予言が当たるかを試す計画にする必要はありません。',
+   '家族や親しい相手が「配慮」や「距離」に求める意味は違うことがあります。口に出して約束したことと、自分の中で当然だと思っていたことを分けることが大切です。命式から相手の本心を知ることはできません。',
+   '四つの柱にはそれぞれ独立した位置があります。出生時刻が分からない場合は情報が少なくなり、時柱を想像で埋めるべきではありません。暦から計算された内容と、伝統的な比喩を区別して読みましょう。',
+   '十星の名前は日干を基準にするため、基準を変えると同じ天干でも別の呼び名になります。職業や性格を永久に固定するものではありません。今の役割を自分が望んでいるか、相談したいことは何か考えてみましょう。',
+   '地支の本気は重要ですが、地支の伝統的な読み方がそれだけで尽くされるわけではありません。何を根拠に説明しているのかを確認し、難しい用語を現実の事実と同じものだと思わないようにしましょう。',
+   '六合や六冲は地支の組み合わせにつけられた名前です。恋愛や事故を直接引き起こすものではありません。特別な組み合わせが見つからなかった場合も、無理に事件を作り出す必要はありません。',
+   '十二運は努力を始める、維持する、整理するなどの段階を考える比喩にできます。ただし身体の健康や寿命を診断する情報ではありません。自分で選べる習慣や働き方を振り返ることに使いましょう。',
+   '三合は実際に三つの地支が含まれているか確認する必要があります。二つだけの場合は部分的な関係として区別します。伝統的な組み合わせがあっても、現実の成功を約束するものではありません。',
+   '大運の方向や開始年齢を具体的に計算するには、正確な出生記録と採用する流派の規則が必要です。もっともらしい日付を作るより、何が分からないかを示す方が読み手の役に立ちます。',
+   '2027年から三年間の象徴はそれぞれ異なりますが、実際の生活には予算や予定、他者との約束が関わります。毎年一つ別の目標を決め、経験をもとに振り返ってみましょう。',
+   '家族から受け継いだ習慣と、自分が本当に望む役割は異なることがあります。相手に手を差し伸べるときは、助けを必要としているか先に尋ねましょう。関係が近いことは決定権を得る理由にはなりません。',
+   '仕事や事業の判断には契約書、資金計画、成果、実際の市場情報が必要です。十星を使うなら、何を引き受けるのかという問いに変えるとよいでしょう。証拠となる資料を省いてはいけません。',
+   '五行の数は命式の文字を分類した結果であり、医学的な測定値ではありません。健康を気にするなら休息、生活習慣、必要な専門家の診察を優先しましょう。占いを医療の代わりに使わないでください。',
+   'どの悩みを選ぶかによって読み物の焦点は変わりますが、生まれた命式は変わりません。期待に合わせて計算を書き換えないことが信頼につながります。実際に確かめられる問いを一つ残しましょう。',
+   'この先三十日で、一つ行動し、一つ話し合い、一つ守る境界を決めてみましょう。後から振り返るのは、占いの予言が当たったかではなく、自分が何を学んだかという事実です。'
+  ],
+  compatibility:[
+   '二つの命式に実際に含まれる柱を確かめることから始めましょう。具体的な根拠のない「最高の相性」は宣伝文句にすぎません。出生情報だけでは相手の同意や信頼を知ることはできません。',
+   '十星はどちらの日干を基準に見るかで名前が変わります。二方向の結果が違っても矛盾ではありません。相手の見方に耳を傾け、優劣を決めつけない姿勢が大切です。',
+   '月柱にあたる社会的な習慣は、責任が増えて初めて見えてくる場合もあります。第一印象と、忙しいときの実際の行動を分けて確認しましょう。',
+   '言葉にしなかった期待がかなわず、がっかりすることもあります。何を望んでいたのか、どこまで合意したのかを確認する方が、人格を決めつけるより役立ちます。',
+   '六冲という分類は口論の原因ではありません。六冲がないから平和が保証されるわけでもありません。起きた出来事と必要だった配慮を分けて話し合いましょう。',
+   '一つの命式の名前で相手の行動を説明し続けると、実際の話を聞けなくなることがあります。相手の意図を尋ね、自分の受け取り方と区別しましょう。',
+   '月柱は日常や社会環境の象徴として読まれます。実際の勤務時間や生活のリズムは、出生情報から分かるものではありません。現在の状況を直接相談しましょう。',
+   '年柱の比較から家族や周囲の本心を知ることはできません。育った環境や過去の経験は、実際に経験した本人の言葉を尊重する必要があります。',
+   '五行に含まれる文字の数は相性の点数ではありません。思いやりや信頼を測る基準にもなりません。違いがあるなら、具体的な行動にどのように表れているか確かめましょう。',
+   '計画する人、聞く人、判断する人といった役割は、二人で選び直すことができます。いつも担当していたからといって、永久の義務になるわけではありません。',
+   '共同の目的には担当者、範囲、期限、最終決定権が必要です。状況が変わったときに分担を見直せることも、良い協力には欠かせません。',
+   '出生時刻が分からなければ比較できる情報が減ります。足りない時柱を想像で埋めず、その限界を明示します。不明な情報を性格の根拠にしないようにしましょう。',
+   '不安が続くときは、実際の行動や経緯を確認しましょう。ある年に必ず相手が変わるといった、根拠のない予告を作る必要はありません。',
+   '仕事や家庭の役割が変われば、昔の約束も合わなくなることがあります。運命のせいにせず、今の状況を説明し合って新しく決めましょう。',
+   '小さく具体的な約束を三つ作り、二週間ほど試して見直すことができます。抽象的な相性点数より、実際の行動を確かめる方が役立ちます。',
+   '命式が似ていても、二人にはそれぞれ独立した意思があります。安全、同意、公平さ、実際の行動を優先して、どのような関係を築くか決めましょう。'
+  ]
+ }
+};
+
 function intlPremiumLocale(locale){
  if(locale!=='en'&&locale!=='ja')throw Error('Unsupported international locale');
  return INTL_PREMIUM[locale];
@@ -1640,6 +1724,8 @@ function internationalPersonalReport(chart,locale,options={}){
   text:[
    local.personalLead[i],
    intlPremiumInterpolation(local.personalFacts[i],facts),
+   i===0?local.master[me]:null,
+   INTL_REPORT_EXPANSION[locale].personal[i],
    local.personalAction[i],
    i===10?(locale==='ja'?'注：出生時刻と適用する大運計算方法を検証するまでは、具体的な大運開始日を算出しません。':'Note: no precise ten-year starting dates are generated until the birth record and daewoon convention are verified.'):null,
    i===16?local.note:null
@@ -1685,6 +1771,7 @@ function internationalCompatibilityReport(chartPair,locale){
  const sections=local.compatTitles.map((title,i)=>({
   title:(locale==='ja'?'第'+(i+1)+'章 · ':String(i+1).padStart(2,'0')+' · ')+title,
   text:[local.compatLead[i],mainFacts[i],
+   INTL_REPORT_EXPANSION[locale].compatibility[i],
    i===3?((locale==='ja'?'この鑑定で選んだ関係は「':'The selected relationship for this report is ')+name+(locale==='ja'?'」です。':'. ')+scenes):null,
    local.compatQuestions[i],
    i===15?local.note:null
