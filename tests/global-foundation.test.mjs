@@ -35,8 +35,11 @@ test('locales contain distinct Day Master, Ten Gods and contextual reading conte
   assert.equal(LABELS[l].masters.length,10);
   assert.equal(LABELS[l].themes.length,10);
   assert.equal(LABELS[l].gods.length,10);
-  assert.ok(LABELS[l].masters.every(row=>row.length===3&&row.every(x=>x.length>25)));
-  assert.ok(LABELS[l].themes.every(t=>t.length>45));
+  // Japanese conveys the same meaning in fewer written characters than English.
+  const minSentenceLength=l==='ja'?15:25;
+  const minThemeLength=l==='ja'?29:45;
+  assert.ok(LABELS[l].masters.every(row=>row.length===3&&row.every(x=>x.length>minSentenceLength)));
+  assert.ok(LABELS[l].themes.every(t=>t.length>minThemeLength));
  }
  assert.notEqual(LABELS.en.masters[0][0],LABELS.ja.masters[0][0]);
 });
