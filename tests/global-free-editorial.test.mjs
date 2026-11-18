@@ -26,7 +26,7 @@ test('localized free editorial has four distinct, chart-grounded stories and twe
    assert.ok(report.months.every(m=>m.title.length>10&&m.detail.length>60));
    assert.equal(new Set(report.months.map(m=>m.title)).size,12);
    const text=[report.intro,report.monthlyIntro,...report.stories.flatMap(s=>s.paragraphs),...report.months.map(m=>m.detail)].join(' ');
-   assert.doesNotMatch(text,/undefined|NaN|\\{(?:strong|quiet|high|low)\\}/);
+   assert.doesNotMatch(text,/undefined|NaN|\{(?:strong|quiet|high|low)\}/);
    assert.match(text,/丁|2027/);
    if(i%6===0)assert.ok(chart.hour===null);
   }
@@ -58,12 +58,12 @@ test('international preview remains private to search and unable to initiate pur
  for(const locale of ['en','ja']){
   const page=read(locale+'.html');
   assert.match(page,/name="robots" content="noindex,nofollow"/);
-  assert.match(page,/\\/global-free-editorial\\.js/);
-  assert.match(page,/\\/global-saju\\.js/);
+  assert.match(page,/\/global-free-editorial\.js/);
+  assert.match(page,/\/global-saju\.js/);
   assert.ok(page.indexOf('/global-free-editorial.js')<page.indexOf('/global-saju.js'));
-  assert.doesNotMatch(page,/api\\/create-checkout|checkout-form/);
+  assert.doesNotMatch(page,/api\/create-checkout|checkout-form/);
  }
- assert.match(renderer,/SajuGlobalEditorial\\?\\.build/);
- assert.match(renderer,/document\\.createElement\\('details'\\)/);
- assert.doesNotMatch(module,/fetch\\(|localStorage|sessionStorage|create-checkout|internationalPersonalReport|internationalCompatibilityReport/);
+ assert.match(renderer,/SajuGlobalEditorial\?\.build/);
+ assert.match(renderer,/document\.createElement\('details'\)/);
+ assert.doesNotMatch(module,/fetch\(|localStorage|sessionStorage|create-checkout|internationalPersonalReport|internationalCompatibilityReport/);
 });
