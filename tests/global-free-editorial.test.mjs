@@ -22,8 +22,8 @@ test('localized free editorial has four distinct, chart-grounded stories and twe
    assert.equal(report.months.length,12);
    assert.equal(new Set(report.stories.map(s=>s.title)).size,4);
    assert.ok(report.stories.every(s=>s.paragraphs.length===2));
-   assert.ok(report.stories.every(s=>s.paragraphs.every(p=>p.length>40)));
-   assert.ok(report.months.every(m=>m.title.length>10&&m.detail.length>60));
+   assert.ok(report.stories.every(s=>s.paragraphs.every(p=>p.length>(locale==='ja'?22:40))));
+   assert.ok(report.months.every(m=>m.title.length>10&&m.detail.length>(locale==='ja'?42:60)));
    assert.equal(new Set(report.months.map(m=>m.title)).size,12);
    const text=[report.intro,report.monthlyIntro,...report.stories.flatMap(s=>s.paragraphs),...report.months.map(m=>m.detail)].join(' ');
    assert.doesNotMatch(text,/undefined|NaN|\{(?:strong|quiet|high|low)\}/);
