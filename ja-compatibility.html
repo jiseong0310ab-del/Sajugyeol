@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>韓国式・四柱 相性 | 二人の命式を読む — SAJUGYEOL</title><meta name="description" content="韓国で親しまれてきた四柱の相性を日本語で体験。二人の出生地と時間帯、五つの関係の種類を反映した無料プレビュー。">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#07151c"><meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="/global-ui.css"><link rel="stylesheet" href="/global-compatibility.css">
+<script defer src="/global-calendar-data.js"></script><script defer src="/global-saju.js"></script><script defer src="/global-compatibility.js"></script>
+</head><body><div class="global-shell"><header class="global-header">
+<span class="global-logo">命 SAJUGYEOL 四柱結</span><nav class="global-nav" aria-label="言語">
+<a href="/" lang="ko">KR</a><a href="/en-compatibility.html" lang="en" >EN</a>
+<a href="/ja-compatibility.html" lang="ja" aria-current="page">日本語</a></nav></header>
+<main>
+<section class="global-hero"><p class="global-overline">KOREAN SAJU · 二人の命式</p><h1>二つの命式から始まる、一つの対話。</h1>
+<p class="global-lead">韓国式・四柱の相性は二人の関係に点数をつけるものではありません。命式の象徴を比較して、お互いの実際の経験を話し合うきっかけにしましょう。</p><div class="global-tags"><span>相性の点数なし</span><span>五つの関係に対応</span><span>二人の出生地を反映</span></div>
+<p class="pair-back"><a href="/ja.html">個人の四柱に戻る</a></p></section>
+<section class="global-section"><p class="global-eyebrow">TWO BIRTH CHARTS · 四柱</p><h2>二人の最初の章を開く</h2><p class="global-intro">関係の種類と、二人それぞれの出生地・現地の生年月日・時刻を入力してください。計算はブラウザー内だけで行い、入力内容をサーバーに送信しません。</p>
+<form id="pair-form" novalidate>
+<div class="global-grid two pair-options"><label class="global-field" for="pair-relation"><span>二人の関係</span>
+<select class="global-control" id="pair-relation"><option value="couple">恋人・交際中</option><option value="married">夫婦</option><option value="friend">友人</option><option value="family">家族</option><option value="colleague">職場・同僚</option></select></label>
+<label class="global-field" for="pair-method"><span>日柱・時柱の計算方式</span>
+<select class="global-control" id="pair-method"><option value="clock">韓国語版と同じ現地の時計時刻</option><option value="solar">真太陽時の近似補正</option></select></label></div>
+<div class="pair-person-grid"><fieldset class="pair-person global-fieldset"><legend>一人目の出生情報</legend>
+<div class="global-grid">
+<label class="global-field"><span>年</span><input class="global-control" type="number" id="pa-year" inputmode="numeric" required min="1900" max="2027" value="2004"></label>
+<label class="global-field"><span>月</span><input class="global-control" type="number" id="pa-month" inputmode="numeric" required min="1" max="12" value="3"></label>
+<label class="global-field"><span>日</span><input class="global-control" type="number" id="pa-day" inputmode="numeric" required min="1" max="31" value="10"></label>
+</div>
+<div class="global-form-row"><label class="global-field" for="pa-city"><span>生まれた都市</span></label>
+<select class="global-control" id="pa-city"><option value="">都市を選択</option><option value="other">その他・時間帯と経度を入力</option></select></div>
+<div id="pa-other" class="global-form-row" hidden><div class="global-grid two">
+<label class="global-field"><span>IANAタイムゾーン</span><input class="global-control" id="pa-zone" type="text" spellcheck="false" placeholder="America/Denver"></label>
+<label class="global-field"><span>経度（−180〜+180）</span><input class="global-control" id="pa-longitude" type="number" step="any" min="-180" max="180" inputmode="decimal" placeholder="-104.99"></label>
+</div></div>
+<div class="global-form-row"><div class="global-field"><span>現地の出生時刻</span></div><div class="global-grid two">
+<label class="global-field"><span>時</span><input class="global-control" id="pa-hour" type="number" inputmode="numeric" required min="0" max="23" value="9"></label>
+<label class="global-field"><span>分</span><input class="global-control" id="pa-minute" type="number" inputmode="numeric" required min="0" max="59" value="30"></label>
+</div><label class="global-inline-check"><input id="pa-unknown" type="checkbox">出生時刻が分からない</label></div>
+<div class="global-form-row"><label class="global-field" for="pa-fold"><span>夏時間で時刻が重なる場合</span></label>
+<select class="global-control" id="pa-fold"><option value="0">前半の時刻</option><option value="1">後半の時刻</option></select></div>
+</fieldset>
+<fieldset class="pair-person global-fieldset"><legend>二人目の出生情報</legend>
+<div class="global-grid">
+<label class="global-field"><span>年</span><input class="global-control" type="number" id="pb-year" inputmode="numeric" required min="1900" max="2027" value="2006"></label>
+<label class="global-field"><span>月</span><input class="global-control" type="number" id="pb-month" inputmode="numeric" required min="1" max="12" value="7"></label>
+<label class="global-field"><span>日</span><input class="global-control" type="number" id="pb-day" inputmode="numeric" required min="1" max="31" value="12"></label>
+</div>
+<div class="global-form-row"><label class="global-field" for="pb-city"><span>生まれた都市</span></label>
+<select class="global-control" id="pb-city"><option value="">都市を選択</option><option value="other">その他・時間帯と経度を入力</option></select></div>
+<div id="pb-other" class="global-form-row" hidden><div class="global-grid two">
+<label class="global-field"><span>IANAタイムゾーン</span><input class="global-control" id="pb-zone" type="text" spellcheck="false" placeholder="America/Denver"></label>
+<label class="global-field"><span>経度（−180〜+180）</span><input class="global-control" id="pb-longitude" type="number" step="any" min="-180" max="180" inputmode="decimal" placeholder="-104.99"></label>
+</div></div>
+<div class="global-form-row"><div class="global-field"><span>現地の出生時刻</span></div><div class="global-grid two">
+<label class="global-field"><span>時</span><input class="global-control" id="pb-hour" type="number" inputmode="numeric" required min="0" max="23" value="16"></label>
+<label class="global-field"><span>分</span><input class="global-control" id="pb-minute" type="number" inputmode="numeric" required min="0" max="59" value="0"></label>
+</div><label class="global-inline-check"><input id="pb-unknown" type="checkbox">出生時刻が分からない</label></div>
+<div class="global-form-row"><label class="global-field" for="pb-fold"><span>夏時間で時刻が重なる場合</span></label>
+<select class="global-control" id="pb-fold"><option value="0">前半の時刻</option><option value="1">後半の時刻</option></select></div>
+</fieldset></div>
+<button type="submit" class="global-submit">韓国式・相性を無料で読む →</button><p class="global-help">出生日の現地の時計を基準にします。年柱・月柱は節入り、日柱・時柱は選択した方式を使用します。流派により異なる場合があります。</p>
+<p id="pair-error" class="global-alert" role="alert" aria-live="polite"></p></form>
+</section>
+<section id="pair-result" class="global-section global-results" aria-live="polite" hidden>
+<p class="global-eyebrow">FREE RELATIONSHIP READING</p><h2>二人の無料相性の読み方</h2>
+<div id="pair-charts"></div><div id="pair-reading"></div>
+<div id="pair-notes" class="global-notes"></div>
+<button class="global-share" id="pair-share" type="button">韓国式・相性の体験を共有</button>
+<div class="pair-premium global-note-section"><h2>全16章の有料版で読むこと</h2><p>日本語の有料相性鑑定書と海外決済は、現在検修・連携中です。まだ購入はできません。</p><ol id="pair-premium-toc"></ol><p class="global-help">このプレビューでは課金しません。決済情報の入力は求めません。</p></div>
+</section>
+</main><footer class="global-footer">東アジアの四柱推命とつながる韓国式サジュの象徴的な読み物です。相手の本心を判断する道具や、科学的な相性診断ではありません。</footer></div></body></html>
