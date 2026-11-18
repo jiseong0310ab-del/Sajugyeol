@@ -15,14 +15,14 @@
 <section class="global-section"><p class="global-eyebrow">TWO BIRTH CHARTS · 四柱</p><h2>Read the first chapter together</h2><p class="global-intro">Select a relationship and each person's local birth date, time and place. The calculation runs entirely on your device; no names, dates or birthplaces are sent to our server.</p>
 <form id="pair-form" novalidate>
 <div class="global-grid two pair-options"><label class="global-field" for="pair-relation"><span>What is the relationship?</span>
-<select class="global-control" id="pair-relation"><option value="couple">Dating / romance</option><option value="married">Marriage</option><option value="friend">Friendship</option><option value="family">Family</option><option value="colleague">Colleagues</option></select></label>
+<select class="global-control" id="pair-relation" required><option value="">Select your relationship</option><option value="couple">Dating / romance</option><option value="married">Marriage</option><option value="friend">Friendship</option><option value="family">Family</option><option value="colleague">Colleagues</option></select></label>
 <label class="global-field" for="pair-method"><span>Day/hour calculation method</span>
 <select class="global-control" id="pair-method"><option value="clock">Korean-style recorded local time</option><option value="solar">Approximate apparent solar time</option></select></label></div>
 <div class="pair-person-grid"><fieldset class="pair-person global-fieldset"><legend>Person A · birth information</legend>
 <div class="global-grid">
-<label class="global-field"><span>Year</span><input class="global-control" type="number" id="pa-year" inputmode="numeric" required min="1900" max="2027" value="2004"></label>
-<label class="global-field"><span>Month</span><input class="global-control" type="number" id="pa-month" inputmode="numeric" required min="1" max="12" value="3"></label>
-<label class="global-field"><span>Day</span><input class="global-control" type="number" id="pa-day" inputmode="numeric" required min="1" max="31" value="10"></label>
+<label class="global-field"><span>Year</span><input class="global-control" type="number" id="pa-year" inputmode="numeric" required min="1900" max="2027" placeholder="2004"></label>
+<label class="global-field"><span>Month</span><input class="global-control" type="number" id="pa-month" inputmode="numeric" required min="1" max="12" placeholder="3"></label>
+<label class="global-field"><span>Day</span><input class="global-control" type="number" id="pa-day" inputmode="numeric" required min="1" max="31" placeholder="10"></label>
 </div>
 <div class="global-form-row"><label class="global-field" for="pa-city"><span>Birth city</span></label>
 <select class="global-control" id="pa-city"><option value="">Choose a city</option><option value="other">Other city / custom time zone</option></select></div>
@@ -31,17 +31,17 @@
 <label class="global-field"><span>Longitude (−180 to +180)</span><input class="global-control" id="pa-longitude" type="number" step="any" min="-180" max="180" inputmode="decimal" placeholder="-104.99"></label>
 </div></div>
 <div class="global-form-row"><div class="global-field"><span>Local birth time</span></div><div class="global-grid two">
-<label class="global-field"><span>Hour</span><input class="global-control" id="pa-hour" type="number" inputmode="numeric" required min="0" max="23" value="9"></label>
-<label class="global-field"><span>Minute</span><input class="global-control" id="pa-minute" type="number" inputmode="numeric" required min="0" max="59" value="30"></label>
+<label class="global-field"><span>Hour</span><input class="global-control" id="pa-hour" type="number" inputmode="numeric" required min="0" max="23" placeholder="9"></label>
+<label class="global-field"><span>Minute</span><input class="global-control" id="pa-minute" type="number" inputmode="numeric" required min="0" max="59" placeholder="30"></label>
 </div><label class="global-inline-check"><input id="pa-unknown" type="checkbox">I don't know this birth time</label></div>
 <div class="global-form-row"><label class="global-field" for="pa-fold"><span>Repeated clock time (DST)</span></label>
 <select class="global-control" id="pa-fold"><option value="0">First occurrence</option><option value="1">Second occurrence</option></select></div>
 </fieldset>
 <fieldset class="pair-person global-fieldset"><legend>Person B · birth information</legend>
 <div class="global-grid">
-<label class="global-field"><span>Year</span><input class="global-control" type="number" id="pb-year" inputmode="numeric" required min="1900" max="2027" value="2006"></label>
-<label class="global-field"><span>Month</span><input class="global-control" type="number" id="pb-month" inputmode="numeric" required min="1" max="12" value="7"></label>
-<label class="global-field"><span>Day</span><input class="global-control" type="number" id="pb-day" inputmode="numeric" required min="1" max="31" value="12"></label>
+<label class="global-field"><span>Year</span><input class="global-control" type="number" id="pb-year" inputmode="numeric" required min="1900" max="2027" placeholder="2006"></label>
+<label class="global-field"><span>Month</span><input class="global-control" type="number" id="pb-month" inputmode="numeric" required min="1" max="12" placeholder="7"></label>
+<label class="global-field"><span>Day</span><input class="global-control" type="number" id="pb-day" inputmode="numeric" required min="1" max="31" placeholder="12"></label>
 </div>
 <div class="global-form-row"><label class="global-field" for="pb-city"><span>Birth city</span></label>
 <select class="global-control" id="pb-city"><option value="">Choose a city</option><option value="other">Other city / custom time zone</option></select></div>
@@ -50,8 +50,8 @@
 <label class="global-field"><span>Longitude (−180 to +180)</span><input class="global-control" id="pb-longitude" type="number" step="any" min="-180" max="180" inputmode="decimal" placeholder="-104.99"></label>
 </div></div>
 <div class="global-form-row"><div class="global-field"><span>Local birth time</span></div><div class="global-grid two">
-<label class="global-field"><span>Hour</span><input class="global-control" id="pb-hour" type="number" inputmode="numeric" required min="0" max="23" value="16"></label>
-<label class="global-field"><span>Minute</span><input class="global-control" id="pb-minute" type="number" inputmode="numeric" required min="0" max="59" value="0"></label>
+<label class="global-field"><span>Hour</span><input class="global-control" id="pb-hour" type="number" inputmode="numeric" required min="0" max="23" placeholder="16"></label>
+<label class="global-field"><span>Minute</span><input class="global-control" id="pb-minute" type="number" inputmode="numeric" required min="0" max="59" placeholder="0"></label>
 </div><label class="global-inline-check"><input id="pb-unknown" type="checkbox">I don't know this birth time</label></div>
 <div class="global-form-row"><label class="global-field" for="pb-fold"><span>Repeated clock time (DST)</span></label>
 <select class="global-control" id="pb-fold"><option value="0">First occurrence</option><option value="1">Second occurrence</option></select></div>
