@@ -19,6 +19,7 @@ const UI={
   clock:'Korean-style local clock convention',solar:'Approximate apparent solar time',
   calculate:'Read our Saju compatibility →',invalid:'Enter valid birth dates, times and birthplaces for both people.',
   timezoneError:'Check the time zone and longitude for the chosen birthplace.',
+  relationError:'Select the relationship between the two people.',
   gap:'One of the local birth times did not exist due to a historic clock change. Check the birth record.',
   result:'Your two Four Pillars',firstTitle:'First person',secondTitle:'Second person',
   born:'Day Master',view:'Two ways of viewing each other',boundary:'Day-branch relationship',
@@ -67,12 +68,13 @@ const UI={
   clock:'韓国版と同じ時計時刻の方式',solar:'真太陽時の近似補正',
   calculate:'二人の韓国式・相性を無料で読む →',invalid:'二人の生年月日・出生時刻・出生地を確認してください。',
   timezoneError:'出生地の時間帯と経度を確認してください。',
+  relationError:'二人の関係の種類を選択してください。',
   gap:'時刻の切り替えで存在しない出生時刻が含まれています。記録を確かめてください。',
   result:'二人の四柱命式',firstTitle:'一人目',secondTitle:'二人目',
   born:'日干',view:'お互いから見る二つの視点',boundary:'日支の関係',
   everyday:'月支の関係',elements:'五行の比較',
   question:'この関係で話し合いたいこと',preview:'有料・相性鑑定書で読む内容',
-  premium:'16章の日本語有料相性鑑定書は現在検修中です。海外向け決済はまだ利用できません。',
+  premium:'16章の日本語有料相性鑑定書は現在編集中です。海外向け決済はまだ利用できません。',
   evidence:'年柱・月柱・日柱・時柱は出生情報がある範囲だけ比較します。不明な時柱は推測しません。',
   note:'東アジアの四柱推命とつながる韓国式サジュの象徴的な読み物です。科学的な相性点数や、相手の本心の証明ではありません。',
   dayText:'一人目の日干は{one}、二人目は{two}です。この違いから、どちらが正しいかを決めることはできません。',
@@ -141,6 +143,7 @@ function formData(prefix){
   zone=option[1];longitude=option[2];
  }
  const unknownHour=$(prefix+'-unknown').checked;
+ if(!unknownHour&&(!$(prefix+'-hour').value.trim()||!$(prefix+'-minute').value.trim()))throw Error('INVALID_TIME');
  const birth={y:Number($(prefix+'-year').value),m:Number($(prefix+'-month').value),d:Number($(prefix+'-day').value),
   h:unknownHour?null:Number($(prefix+'-hour').value),mi:unknownHour?null:Number($(prefix+'-minute').value),
   unknownHour,fold:Number($(prefix+'-fold').value)||0,zone,longitude,
@@ -189,12 +192,12 @@ function render(a,b){
  for(let i=0;i<t.chapters.length;i++)toc.append(create('li',null,String(i+1).padStart(2,'0')+' · '+t.chapters[i]));
  out.hidden=false;out.scrollIntoView({behavior:'smooth',block:'start'});
 }
-function initializePerson(prefix,defaultCity){
+function initializePerson(prefix){
  const city=$(prefix+'-city');
  for(const [name,zone] of core.CITIES){
   const option=document.createElement('option');option.value=name;option.textContent=name+' · '+zone;city.append(option);
  }
- city.value=defaultCity;
+ city.value='';
  const updateCity=()=>{$(prefix+'-other').hidden=city.value!=='other';};
  city.addEventListener('change',updateCity);updateCity();
  const timeUnknown=$(prefix+'-unknown');
@@ -206,14 +209,15 @@ function initializePerson(prefix,defaultCity){
 }
 function init(){
  const form=$('pair-form');if(!form)return;
- initializePerson('pa','Seoul');initializePerson('pb','Tokyo');
+ initializePerson('pa');initializePerson('pb');
  form.addEventListener('input',()=>{$('pair-result').hidden=true;});
  form.addEventListener('change',()=>{$('pair-result').hidden=true;});
  form.addEventListener('submit',event=>{
   event.preventDefault();$('pair-error').textContent='';
   try{render(formData('pa'),formData('pb'));}
   catch(err){$('pair-result').hidden=true;
-   $('pair-error').textContent=err.message==='NONEXISTENT_LOCAL_TIME'?t.gap:
+   $('pair-error').textContent=err.message==='INVALID_RELATIONSHIP'?t.relationError:
+    err.message==='NONEXISTENT_LOCAL_TIME'?t.gap:
     err.message==='INVALID_TIMEZONE'||err.message==='INVALID_LONGITUDE'||err.message==='MISSING_CITY'?t.timezoneError:t.invalid;}
  });
  const share=$('pair-share');
