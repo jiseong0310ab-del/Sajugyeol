@@ -135,3 +135,24 @@ test('all international manuscripts remain server-side until international payme
  assert.match(src,/privateStaticPaths=new Set\([^\n]*GLOBAL_LAUNCH_PLAN\.md/);
  assert.match(src,/ENABLE_ADMIN_PREVIEW!=='true'/);
 });
+
+test('owner review page remains noindex, does not persist credentials, and renders safe text',()=>{
+ const html=read('global-owner-review.html'),js=read('global-owner-review.js');
+ assert.match(html,/name="robots" content="noindex,nofollow,noarchive"/);
+ assert.match(html,/id="review-key"[^>]*type="password"/);
+ assert.match(html,/id="review-concern"/);
+ assert.match(html,/id="review-product"/);
+ assert.match(html,/id="review-relationship"/);
+ assert.match(html,/id="review-person-b"[^>]*hidden/);
+ assert.match(html,/global-calendar-data\.js/);
+ assert.match(html,/global-saju\.js/);
+ assert.match(html,/global-owner-review\.js/);
+ assert.match(js,/el\.disabled=!pair/);
+ assert.match(js,/\$\('review-key'\)\.value=''/);
+ assert.match(js,/X-Sajugyeol-Preview-Key/);
+ assert.match(js,/section\.text|section\.title/);
+ assert.match(js,/\.textContent=/);
+ assert.doesNotMatch(js,/\.innerHTML\s*=/);
+ assert.doesNotMatch(js,/(?:localStorage|sessionStorage)\.(?:getItem|setItem)/);
+ assert.doesNotMatch(html,/api\/create-checkout|PAYAPP_REQUEST_KEY/);
+});
