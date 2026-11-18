@@ -35,6 +35,7 @@
 </div><p class="global-help">一覧にない都市はIANAタイムゾーン（例：Asia/Tokyo）とおおよその経度を入力してください。出生地は太陽時の補正に使用します。</p></div>
 <div id="dst-choice" hidden style="margin-top:15px"><label class="global-field" for="dst-fold"><span>夏時間の変更で同じ出生時刻が二度あった場合</span></label><select id="dst-fold" class="global-control"><option value="0">前半（時計を戻す前）</option><option value="1">後半（時計を戻した後）</option></select></div>
 </fieldset></div>
+<div class="global-form-row"><label class="global-field" for="chart-method"><span>日柱・時柱の計算方式</span></label><select class="global-control" id="chart-method"><option value="clock">韓国語版と同じ方法・現地の標準時</option><option value="solar">真太陽時の近似補正・経度を反映</option></select><p class="global-help">韓国語版では時計時刻方式を使用します。採用する流派によって結果が異なる場合があります。</p></div>
 <button class="global-submit" type="submit">韓国式・四柱を無料で読む →</button>
 <p id="global-error" class="global-alert" role="alert" aria-live="polite"></p>
 <p class="global-help">出生年は1900〜2027年。過去のタイムゾーン規則と真太陽時の近似補正を使用します。節入りや深夜の境界では流派によって命式が異なる場合があります。</p>
