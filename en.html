@@ -35,6 +35,7 @@
 </div><p class="global-help">For a city not listed, enter its IANA time zone (e.g. America/Denver) and approximate longitude. Birthplace matters for solar time.</p></div>
 <div id="dst-choice" hidden style="margin-top:15px"><label class="global-field" for="dst-fold"><span>If your birth time occurred twice due to a DST clock change</span></label><select id="dst-fold" class="global-control"><option value="0">First occurrence (before clocks move back)</option><option value="1">Second occurrence (after clocks move back)</option></select></div>
 </fieldset></div>
+<div class="global-form-row"><label class="global-field" for="chart-method"><span>Day and hour calculation convention</span></label><select class="global-control" id="chart-method"><option value="clock">Korean site method — local date, adjusted clock time</option><option value="solar">Apparent solar time — birthplace longitude correction</option></select><p class="global-help">The Korean site uses the clock-time method. Different traditional schools can calculate different hour or day pillars.</p></div>
 <button class="global-submit" type="submit">Read my Korean Saju →</button>
 <p id="global-error" class="global-alert" role="alert" aria-live="polite"></p>
 <p class="global-help">Birth-year coverage: 1900–2027. Local time is converted using historical IANA rules and a true-solar-time approximation. Seasonal-boundary and late-night cases can differ by school.</p>
