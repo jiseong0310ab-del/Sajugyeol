@@ -1685,7 +1685,7 @@ function internationalCompatibilityReport(chartPair,locale){
  const sections=local.compatTitles.map((title,i)=>({
   title:(locale==='ja'?'第'+(i+1)+'章 · ':String(i+1).padStart(2,'0')+' · ')+title,
   text:[local.compatLead[i],mainFacts[i],
-   i===3?((locale==='ja'?'この鑑定で選んだ関係は「':'The selected relationship for this report is ')+name+(locale==='ja'?'」です。':' . ')+scenes):null,
+   i===3?((locale==='ja'?'この鑑定で選んだ関係は「':'The selected relationship for this report is ')+name+(locale==='ja'?'」です。':'. ')+scenes):null,
    local.compatQuestions[i],
    i===15?local.note:null
   ].filter(Boolean).join('\n\n')
