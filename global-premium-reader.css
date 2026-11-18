@@ -1,0 +1,68 @@
+/* SAJUGYEOL owner-only international premium manuscript presentation.
+ * Intended to become a shared customer reader only after payment authorization.
+ */
+.premium-reader{color:#eadfcb;min-width:0}
+.premium-cover{padding:34px clamp(19px,4vw,40px);border:1px solid #90764e;border-radius:18px;background:radial-gradient(circle at 80% 4%,#5a452c 0,transparent 45%),linear-gradient(140deg,#162d34,#0b1b22)}
+.premium-overline{color:#e3ba72;font-size:11px;font-weight:800;letter-spacing:.16em;margin:0 0 16px}
+.premium-cover-title{font:700 clamp(24px,4vw,38px)/1.4 Georgia,"Noto Serif JP","Yu Mincho",serif;color:#f8dba3;margin:0 0 11px;overflow-wrap:anywhere}
+.premium-cover-subtitle{color:#dfd8c9;font-size:15px;line-height:1.9;margin:0 0 20px;overflow-wrap:anywhere}
+.premium-cover-meta{display:flex;gap:8px;flex-wrap:wrap}
+.premium-cover-meta span{border:1px solid #9c845f;border-radius:999px;color:#f0dbb9;padding:4px 11px;font-size:12px}
+.premium-answers{margin:23px 0;border:1px solid #735e44;border-radius:15px;background:#0b2027;padding:22px}
+.premium-answers h4,.premium-toc-heading{color:#eed4a3;font-size:18px;line-height:1.5;margin:0 0 16px}
+.premium-answer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.premium-answer{border:1px solid #665640;border-radius:10px;padding:14px;background:#152a30}
+.premium-answer h5{font-size:14px;color:#f7dba9;line-height:1.5;margin:0 0 8px;overflow-wrap:anywhere}
+.premium-answer p{font-size:13px;line-height:1.9;color:#dfdfd6;margin:0;overflow-wrap:anywhere}
+.premium-reader-controls{display:flex;gap:9px;flex-wrap:wrap;margin:19px 0}
+.premium-reader-action{border:1px solid #ab9366;border-radius:999px;background:#142831;color:#f1d9ad;min-height:44px;padding:8px 15px;font-size:13px;font-weight:800}
+.premium-reader-action:hover,.premium-toc-button:hover{background:#354033}
+.premium-reader-action:focus-visible,.premium-toc-button:focus-visible{outline:3px solid #f6cc7e;outline-offset:2px}
+.premium-reader-layout{display:grid;grid-template-columns:minmax(190px,240px) minmax(0,1fr);align-items:start;gap:19px}
+.premium-reader-nav{position:sticky;top:16px;max-height:min(72vh,750px);overflow:auto;overscroll-behavior:contain;padding:18px 12px;border:1px solid #66563f;border-radius:14px;background:#0d2027}
+.premium-toc-heading{font-size:15px;padding:0 6px;margin-bottom:10px}
+.premium-reader-toc{list-style:none;padding:0;margin:0;display:grid;gap:5px}
+.premium-reader-toc li{min-width:0}
+.premium-toc-button{width:100%;border:1px solid transparent;border-radius:9px;padding:10px 11px;color:#d5d2c6;background:transparent;text-align:left;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.premium-toc-button[aria-current="true"]{background:#393025;border-color:#b69562;color:#f5dbac;font-weight:800}
+.premium-reader-chapters{min-width:0}
+.premium-chapter{padding:clamp(21px,3vw,34px);background:#10252e;border:1px solid #776145;border-radius:15px;margin-bottom:16px;scroll-margin-top:18px}
+.premium-chapter[hidden]{display:none!important}
+.premium-chapter-number{display:inline-block;font-size:12px;letter-spacing:.07em;color:#dbbb83;margin-bottom:11px}
+.premium-chapter-title{font:700 clamp(20px,3.2vw,27px)/1.5 Georgia,"Noto Serif JP","Yu Mincho",serif;color:#f2d49a;margin:0 0 22px;overflow-wrap:anywhere}
+.premium-chapter-prose p{font-size:15px;line-height:2.05;color:#e8e1d3;margin:0 0 18px;overflow-wrap:anywhere;white-space:pre-line}
+.premium-chapter-prose p:last-child{margin-bottom:0}
+.premium-reader-disclaimer{font-size:12px;line-height:1.8;color:#b8bfb7;border-top:1px solid #63553d;padding-top:14px}
+@media(max-width:720px){
+ .premium-reader-layout{grid-template-columns:minmax(0,1fr)}
+ .premium-reader-nav{position:relative;top:auto;max-height:200px}
+ .premium-reader-toc{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ .premium-answer-grid{grid-template-columns:minmax(0,1fr)}
+ .premium-cover{padding:23px 17px}
+ .premium-answers{padding:18px 14px}
+ .premium-chapter{padding:19px 15px}
+ .premium-chapter-prose p{font-size:15px;line-height:1.98}
+}
+@media(max-width:390px){
+ .premium-reader-toc{grid-template-columns:minmax(0,1fr)}
+ .premium-reader-action{flex:1 1 auto}
+}
+@media print{
+ @page{size:auto;margin:16mm}
+ html,body{background:#fff!important;color:#111!important}
+ .premium-reader{color:#111}
+ .premium-cover{background:#fff!important;border:0;border-bottom:1px solid #bbb;border-radius:0;padding:0 0 15px}
+ .premium-overline,.premium-cover-title,.premium-cover-subtitle,.premium-cover-meta span{color:#111!important}
+ .premium-cover-meta span{border-color:#aaa}
+ .premium-reader-controls,.premium-reader-nav{display:none!important}
+ .premium-reader-layout{display:block}
+ .premium-chapter[hidden],.premium-chapter{display:block!important;background:#fff!important;border:0;border-bottom:1px solid #ccc;border-radius:0;margin:0;padding:16px 0;break-inside:auto}
+ .premium-chapter-title{color:#111!important}
+ .premium-chapter-number,.premium-chapter-prose p,.premium-reader-disclaimer{color:#111!important}
+ .premium-chapter-prose p{font-size:11pt;line-height:1.65}
+ .premium-answers{border:0;background:#fff;margin:18px 0;padding:0}
+ .premium-answers h4,.premium-answer h5{color:#111!important}
+ .premium-answer-grid{display:block}
+ .premium-answer{background:#fff!important;border:0;border-bottom:1px solid #ccc;border-radius:0;padding:9px 0;break-inside:avoid}
+ .premium-answer p{color:#111!important}
+}
