@@ -31,7 +31,10 @@ const LABELS={
   missing:'Choose a birthplace or enter its time zone and longitude.',invalid:'Enter a valid Gregorian birth date between 1900 and 2027.',time:'Enter a valid birth hour (0–23) and minute (0–59).',
   timezone:'Use a valid IANA time zone (for example, America/Denver).',longitude:'Longitude must be between −180 and +180 degrees.',
   nonexistent:'This local clock time did not exist because of a historic clock change. Check the birth record.',ambiguous:'Your local birth time occurred twice due to a daylight-saving clock change. Choose the first or second occurrence below.',
-  ready:'Your Korean Saju chart',note:'Chart method: seasonal solar terms in UTC; birth-place historical IANA time zone and daylight saving; longitude plus approximate equation of time for the day and hour pillars. Near boundaries, different Saju schools may calculate a different chart.',
+  ready:'Your Korean Saju chart',note:'Year and month use UTC solar-term timestamps and historic birthplace time zone rules. Day and hour follow the selected convention.',
+  methodLabel:'Day and hour calculation',clockMode:'Korean site method — recorded local date, DST-adjusted time',solarMode:'Apparent solar time — longitude and equation of time',
+  clockNote:'Korean birth charts match the existing Korean Sajugyeol clock-time convention. Other time zones use estimated historical DST corrections.',
+  solarNote:'This approximate solar-time convention may produce a different day/hour pillar from the Korean clock-time method.',
   hourUnknown:'Unknown',year:'Year pillar',month:'Month pillar',day:'Day pillar',hour:'Hour pillar',dayMaster:'Your Day Master',
   strength:'A strength to explore',caution:'A pattern to question',social:'The role others may see',root:'A different inner lens',
   life:'A practical reading',work:'Work and decisions',relationships:'People and expectations',annual:'2027 at a glance',action:'Try this in the next seven days',
@@ -76,7 +79,10 @@ const LABELS={
   missing:'出生地を選ぶか、タイムゾーンと経度を入力してください。',invalid:'1900〜2027年の有効な西暦生年月日を入力してください。',time:'出生時刻を0〜23時、0〜59分で入力してください。',
   timezone:'有効なIANAタイムゾーンを入力してください（例：Asia/Tokyo）。',longitude:'経度は−180〜+180度の範囲で入力してください。',
   nonexistent:'その時刻は当時の時刻制度の変更により存在しません。出生記録を確認してください。',ambiguous:'夏時間の切り替えにより同じ時刻が二度ありました。下の選択欄で前半・後半を指定してください。',
-  ready:'韓国式・四柱の命式',note:'計算方式：UTCの節入り時刻、出生地の過去の時間帯・夏時間、経度と均時差の近似補正を使用。日柱・時柱の境界では流派によって異なる場合があります。',
+  ready:'韓国式・四柱の命式',note:'年柱・月柱はUTCの節入りと出生地の過去の時間帯から求めます。日柱・時柱は選択した計算方式を使用します。',
+  methodLabel:'日柱・時柱の計算方式',clockMode:'韓国版と同じ方式・現地の日付と夏時間補正',solarMode:'真太陽時の近似補正・経度と均時差',
+  clockNote:'韓国での出生には韓国語版と同じ時計時刻の方式を適用します。海外の歴史的な夏時間補正は近似です。',
+  solarNote:'真太陽時の近似補正では、韓国版と日柱・時柱が異なることがあります。',
   hourUnknown:'時刻不明',year:'年柱',month:'月柱',day:'日柱',hour:'時柱',dayMaster:'あなたの日干',
   strength:'活かせる長所',caution:'見直したい習慣',social:'周囲に見せる役割',root:'内面のもう一つの視点',
   life:'日々に活かす解釈',work:'仕事と選択',relationships:'人との期待',annual:'2027年の読み方',action:'今週の小さな実験',
@@ -154,7 +160,8 @@ const relation=(a,b)=>{
  return has(harmonies)?'harmony':has(clashes)?'clash':a===b?'same':'neutral';
 };
 function calculate(birth){
- const {y,m,d,h,mi,zone,longitude,fold=0,unknownHour=false}=birth;
+ const {y,m,d,h,mi,zone,longitude,fold=0,unknownHour=false,method='clock'}=birth;
+ if(method!=='clock'&&method!=='solar')throw Error('INVALID_METHOD');
  const birthday=new Date(Date.UTC(y,m-1,d));
  if(!assertNumber(y,1900,2027)||!assertNumber(m,1,12)||!assertNumber(d,1,31)||
   birthday.getUTCFullYear()!==y||birthday.getUTCMonth()!==m-1||birthday.getUTCDate()!==d)throw Error('INVALID_DATE');
@@ -175,9 +182,24 @@ function calculate(birth){
  if(!nearest)throw Error('UNSUPPORTED_YEAR');
  const seq=mod(nearest.index-2,12),month={s:mod((ys%5)*2+2+seq,10),b:mod(seq+2,12)};
  const correction=longitude*4+approximateEquationOfTime(instant),apparent=new Date(instant+correction*60000);
- const dn=Math.round((Date.UTC(apparent.getUTCFullYear(),apparent.getUTCMonth(),apparent.getUTCDate())-Date.UTC(2000,0,1))/86400000);
+ let refDate=apparent,minute=apparent.getUTCHours()*60+apparent.getUTCMinutes(),dstMinutes=0;
+ if(method==='clock'){
+  // Preserves the existing Korean Sajugyeol clock-time convention in Asia/Seoul.
+  // Outside Korea, standard-time difference is estimated from January/July.
+  refDate=new Date(Date.UTC(y,m-1,d));
+  if(zone==='Asia/Seoul'&&Array.isArray(window.SAJU_GLOBAL_KOREA_TZ)){
+   const records=window.SAJU_GLOBAL_KOREA_TZ;let lo=0,hi=records.length-1;
+   while(lo<hi){const mid=Math.ceil((lo+hi)/2);if(records[mid][0]*1000<=instant)lo=mid;else hi=mid-1;}
+   dstMinutes=records[lo][2]/60;
+  }else{
+   const offset=at=>clockMillis(getZoneParts(at,zone))-at;
+   const jan=Date.UTC(y,0,15,12),jul=Date.UTC(y,6,15,12);
+   dstMinutes=Math.max(0,Math.round((offset(instant)-Math.min(offset(jan),offset(jul)))/60000));
+  }
+  minute=unknownHour?720:mod(h*60+mi-dstMinutes,1440);
+ }
+ const dn=Math.round((Date.UTC(refDate.getUTCFullYear(),refDate.getUTCMonth(),refDate.getUTCDate())-Date.UTC(2000,0,1))/86400000);
  const day={s:mod(4+dn,10),b:mod(6+dn,12)};
- const minute=apparent.getUTCHours()*60+apparent.getUTCMinutes();
  const hb=mod(Math.floor((minute+60)/120),12);
  const hour=unknownHour?null:{s:mod(day.s%5*2+hb,10),b:hb};
  const distance=Math.abs(instant-nearest.ms);
@@ -185,11 +207,11 @@ function calculate(birth){
  const boundary=Math.min(distance,next===undefined?Infinity:next-instant)<36*3600000 ||
   minute<90||minute>22*60+30;
  return {year:{s:ys,b:yb},month,day,hour,zone,longitude,instant,apparent:apparent.toISOString(),
-  civilAmbiguous:civil.ambiguous,fold,correctionMinutes:correction,nearBoundary:boundary,unknownHour,
+  civilAmbiguous:civil.ambiguous,fold,method,dstMinutes,correctionMinutes:correction,nearBoundary:boundary,unknownHour,
   monthGod:tenGod(day.s,month.s),branchGod:tenGod(day.s,ROOTS[day.b]),
   yearGod2027:tenGod(day.s,3),yearRootGod2027:tenGod(day.s,ROOTS[7]),yearRelation2027:relation(day.b,7)};
 }
-function localText(locale){return LABELS[locale]==='undefined'?LABELS.en:(LABELS[locale]||LABELS.en);}
+function localText(locale){return LABELS[locale]||LABELS.en;}
 function paragraphSection(container,title,paragraphs){
  const section=document.createElement('section');section.className='global-reading-section';
  const h=document.createElement('h3');h.textContent=title;section.append(h);
@@ -219,6 +241,7 @@ function renderReading(out,locale){
  paragraphSection(reading,t.action,[master[2],t.warning]);
  const addNote=(content)=>{const p=document.createElement('p');p.textContent=content;notes.append(p);};
  addNote(t.note);
+ addNote(out.method==='solar'?t.solarNote:t.clockNote);
  if(out.unknownHour)addNote(t.unknown);
  if(out.civilAmbiguous)addNote(t.overlap+(out.fold===0?t.first:t.second)+t.instance);
  if(out.nearBoundary)addNote(t.boundary);
@@ -243,7 +266,7 @@ function init(){
    const fold=Number($('dst-fold').value||0);
    const out=calculate({y:Number($('birth-year').value),m:Number($('birth-month').value),
     d:Number($('birth-day').value),h:Number($('birth-hour').value),mi:Number($('birth-minute').value),
-    unknownHour:$('time-unknown').checked,zone,longitude,fold});
+    unknownHour:$('time-unknown').checked,zone,longitude,fold,method:$('chart-method').value});
    $('dst-choice').hidden=!out.civilAmbiguous;
    renderReading(out,locale);
   }catch(err){
