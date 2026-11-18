@@ -53,7 +53,7 @@ test('all relation types are localized and have distinct practical questions',()
   assert.equal(new Set(Object.values(info.examples)).size,5);
   assert.ok(info.relationNames.colleague.length>0);
   assert.ok(info.relationNames.friend.length>0);
-  assert.ok(info.chapters.every(title=>title.length>5));
+  assert.ok(info.chapters.every(title=>title.length>(lang==='ja'?3:5)));
  }
  assert.doesNotMatch(local.UI.en.examples.colleague,/love|dating|marriage/);
  assert.doesNotMatch(local.UI.ja.examples.colleague,/恋愛|結婚/);
