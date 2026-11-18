@@ -1853,6 +1853,24 @@ export default {
     try{return json({...internationalPersonalReport(pillars,data.locale,{concern:data?.concern}),preview:true});}
     catch{return deny('국제 개인 원고 생성에 실패했습니다.',500);}
    }
+   // G2 international manuscripts are owner-only until a verified international checkout exists.
+   // Never treat a browser-supplied birth chart as a paid, server-verified receipt.
+   if(data?.locale==='en'||data?.locale==='ja'){
+    const locale=data.locale;
+    if(data?.kind==='personal'){
+     const pillars=cleanPillars(data?.pillars);
+     if(!pillars)return deny('Invalid international chart.',400);
+     try{return json({...internationalPersonalReport(pillars,locale,data?.profile||{}),preview:true});}
+     catch{return deny('International manuscript generation failed.',500);}
+    }
+    if(data?.kind==='compatibility'){
+     const input=data?.pair,first=cleanPillars(input?.a),second=cleanPillars(input?.b);
+     if(!first||!second||!COMPAT_RELATION_TYPES.has(input?.relationshipType))return deny('Invalid international compatibility input.',400);
+     try{return json({...internationalCompatibilityReport({a:first,b:second,relationshipType:input.relationshipType},locale),preview:true});}
+     catch{return deny('International compatibility generation failed.',500);}
+    }
+    return deny('Unsupported international preview product.',400);
+   }
    const pillars=cleanPillars(data?.pillars);
    if(!pillars)return deny('먼저 무료 명식을 생성해 주세요.');
    const profile=normalizeProfile(data?.profile,pillars);
