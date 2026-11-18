@@ -55,14 +55,13 @@ test('compatibility produces 16 native-language chapters for five relationship t
    assert.equal(r.methodology.relationshipType,relationshipType);
    assert.ok(r.sections.every(s=>s.title.length>5&&s.text.length>80));
    assert.doesNotMatch(manuscript,/undefined|NaN|\{(?:year|month|day|root)[A-Za-z]*\}/);
-   const scene=locale==='en'?{
-    couple:'In dating, a delayed reply',married:'In marriage, finances',
-    friend:'In friendship, closeness',family:'In families, concern',colleague:'At work, responsibility'
-   }[relationshipType]:{
-    couple:'交際中は、返信が遅い',married:'夫婦では家計、休息',friend:'友人どうしでも',
-    family:'家族の心配が干渉',colleague:'職場では担当業務'
-   }[relationshipType];
-   assert.equal(manuscript.split(scene).length-1,1,locale+' '+relationshipType+' repeated scenario');
+   const marker=locale==='ja'?'関係の具体例：「':'A practical example for ';
+   const examples=r.sections.map(section=>{
+    const excerpt=section.text.split(marker)[1];
+    assert.ok(excerpt,locale+' '+relationshipType+' missing concrete chapter example');
+    return excerpt.split('\n\n')[0];
+   });
+   assert.equal(new Set(examples).size,16,locale+' '+relationshipType+' reused a chapter example');
    if(relationshipType==='colleague')assert.doesNotMatch(manuscript,/家事の分担|delayed reply can mean/);
    if(!a.hour||!b.hour)assert.match(r.sections[11].text,locale==='ja'?/時柱同士の比較は行いません/:/No hour-to-hour interpretation is invented/);
   }
