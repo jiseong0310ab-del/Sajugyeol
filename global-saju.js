@@ -35,6 +35,7 @@ const LABELS={
   methodLabel:'Day and hour calculation',clockMode:'Korean site method — recorded local date, DST-adjusted time',solarMode:'Apparent solar time — longitude and equation of time',
   clockNote:'Korean birth charts match the existing Korean Sajugyeol clock-time convention. Other time zones use estimated historical DST corrections.',
   solarNote:'This approximate solar-time convention may produce a different day/hour pillar from the Korean clock-time method.',
+  balance:'Five-element overview',balanceNote:'Counts use the visible Heavenly Stem and the principal hidden Stem in each recorded pillar. They are not a score, diagnosis, or prediction.',monthNote:'The month pillar is associated with social roles and your environment. Compare its outward stem and the principal hidden stem rather than assuming they mean the same thing.',
   hourUnknown:'Unknown',year:'Year pillar',month:'Month pillar',day:'Day pillar',hour:'Hour pillar',dayMaster:'Your Day Master',
   strength:'A strength to explore',caution:'A pattern to question',social:'The role others may see',root:'A different inner lens',
   life:'A practical reading',work:'Work and decisions',relationships:'People and expectations',annual:'2027 at a glance',action:'Try this in the next seven days',
@@ -83,6 +84,7 @@ const LABELS={
   methodLabel:'日柱・時柱の計算方式',clockMode:'韓国版と同じ方式・現地の日付と夏時間補正',solarMode:'真太陽時の近似補正・経度と均時差',
   clockNote:'韓国での出生には韓国語版と同じ時計時刻の方式を適用します。海外の歴史的な夏時間補正は近似です。',
   solarNote:'真太陽時の近似補正では、韓国版と日柱・時柱が異なることがあります。',
+  balance:'五行の構成',balanceNote:'各柱の天干と地支の本気を数えたものです。点数や吉凶、科学的な診断ではありません。',monthNote:'月柱は社会的な役割や周囲の環境の象徴です。月干と月支の本気の違いを実際の経験と照らしてみましょう。',
   hourUnknown:'時刻不明',year:'年柱',month:'月柱',day:'日柱',hour:'時柱',dayMaster:'あなたの日干',
   strength:'活かせる長所',caution:'見直したい習慣',social:'周囲に見せる役割',root:'内面のもう一つの視点',
   life:'日々に活かす解釈',work:'仕事と選択',relationships:'人との期待',annual:'2027年の読み方',action:'今週の小さな実験',
@@ -232,8 +234,14 @@ function renderReading(out,locale){
  const master=t.masters[out.day.s],outer=t.gods[out.monthGod],inner=t.gods[out.branchGod];
  paragraphSection(reading,t.dayMaster+' · '+t.stems[out.day.s],[master[0]]);
  paragraphSection(reading,t.strength+' / '+t.caution,[master[1],t.life+': '+t.elements[out.day.s]+' · '+t.stems[out.day.s]]);
- paragraphSection(reading,t.social+' · '+outer,[t.themes[out.monthGod]]);
- paragraphSection(reading,t.root+' · '+inner,[t.themes[out.branchGod],t.pair]);
+ paragraphSection(reading,t.social+' · '+outer,[t.themes[out.monthGod],t.monthNote]);
+ const stems=[out.year,out.month,out.day,out.hour].filter(Boolean);
+ const counts=[0,0,0,0,0];
+ for(const p of stems){counts[Math.floor(p.s/2)]++;counts[Math.floor(ROOTS[p.b]/2)]++;}
+ const balance=counts.map((count,i)=>t.elements[i*2]+': '+count).join(' · ');
+ paragraphSection(reading,t.balance,[balance,t.balanceNote]);
+ paragraphSection(reading,t.work+' / '+t.relationships,[t.themes[out.monthGod],t.themes[out.branchGod],t.pair]);
+ paragraphSection(reading,t.root+' · '+inner,[t.themes[out.branchGod]]);
  paragraphSection(reading,t.annual+' · 丁未 / 2027',[t['2027'],t.gods[out.yearGod2027]+' / '+t.gods[out.yearRootGod2027]+' · '+(
   out.yearRelation2027==='harmony'?(locale==='ja'?'日支とは六合の関係です。ただし実際の出来事は保証しません。':'A traditional six-harmony relation touches the day branch; it does not guarantee events.'):
   out.yearRelation2027==='clash'?(locale==='ja'?'日支とは六冲の関係です。特定の争いや出来事の予告ではありません。':'A traditional six-clash touches the day branch; it does not predict conflict.'):
@@ -256,6 +264,12 @@ function init(){
  city.addEventListener('change',onCity);onCity();
  const onTime=()=>{const absent=$('time-unknown').checked;$('birth-hour').disabled=absent;$('birth-minute').disabled=absent;};
  $('time-unknown').addEventListener('change',onTime);onTime();
+ // Editing birth details must not leave a previously calculated chart visible.
+ form.addEventListener('input',()=>{$('global-results').hidden=true;});
+ form.addEventListener('change',event=>{
+  $('global-results').hidden=true;
+  if(event.target!==$('dst-fold'))$('dst-choice').hidden=true;
+ });
  form.addEventListener('submit',event=>{
   event.preventDefault();error.textContent='';
   try{
