@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Korean Saju — Discover Your Four Pillars | SAJUGYEOL Preview</title><meta name="description" content="Explore a Korean Saju birth chart with your place of birth, time zone and solar-time calculation. Free English Four Pillars experience.">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#07151c">
+<link rel="stylesheet" href="/global-ui.css">
+<script defer src="/global-calendar-data.js"></script><script defer src="/global-saju.js"></script></head>
+<body><div class="global-shell">
+<header class="global-header"><span class="global-logo">命 SAJUGYEOL 四柱結</span>
+<nav class="global-nav" aria-label="Language"><a href="/" lang="ko">KR</a><a href="/en.html" lang="en" aria-current="page">EN</a><a href="/ja.html" lang="ja" >日本語</a></nav></header>
+<main>
+<section class="global-hero"><p class="global-overline">KOREAN SAJU · FOUR PILLARS</p><h1>Eight characters. One story only you can explore.</h1>
+<p class="global-lead">Discover Korean Saju: Korea’s way of reading the Four Pillars, a tradition shared across East Asia. Explore your birth chart through symbols, personal reflection, and questions worth asking.</p>
+<div class="global-tags"><span>Free birth chart</span><span>Historical time zones</span><span>No account required</span></div></section>
+<section class="global-section" aria-labelledby="global-form-title">
+<p class="global-eyebrow">YOUR BIRTH · YOUR CHART</p><h2 id="global-form-title">Begin with your birth chart</h2><p class="global-intro">Use the date and time on your birth record. The chart is calculated in your browser; no birth details are sent to our server.</p>
+<form id="global-form" novalidate>
+<fieldset class="global-fieldset"><legend>Your birth date · Gregorian calendar</legend>
+<div class="global-grid">
+<label class="global-field"><span>Year</span><input class="global-control" id="birth-year" type="number" inputmode="numeric" min="1900" max="2027" placeholder="2000" required></label>
+<label class="global-field"><span>Month</span><input class="global-control" id="birth-month" type="number" inputmode="numeric" min="1" max="12" placeholder="1–12" required></label>
+<label class="global-field"><span>Day</span><input class="global-control" id="birth-day" type="number" inputmode="numeric" min="1" max="31" placeholder="1–31" required></label>
+</div></fieldset>
+<div class="global-form-row"><fieldset class="global-fieldset"><legend>Birth time · local clock</legend>
+<div class="global-grid two">
+<label class="global-field"><span>Hour</span><input class="global-control" id="birth-hour" type="number" inputmode="numeric" min="0" max="23" value="12" required></label>
+<label class="global-field"><span>Minute</span><input class="global-control" id="birth-minute" type="number" inputmode="numeric" min="0" max="59" value="0" required></label>
+</div><label class="global-inline-check"><input id="time-unknown" type="checkbox">I don't know my birth time</label>
+</fieldset></div>
+<div class="global-form-row"><fieldset class="global-fieldset"><legend>Birthplace</legend>
+<label class="global-field" for="birth-city"><span>City of birth</span></label>
+<select id="birth-city" class="global-control" required><option value="">Select your birth city</option><option value="other">Other city / custom coordinates</option></select>
+<div id="global-other-place" hidden><div class="global-grid two" style="margin-top:12px">
+<label class="global-field"><span>IANA time zone</span><input class="global-control" id="birth-zone" type="text" placeholder="America/Denver" autocomplete="off" spellcheck="false"></label>
+<label class="global-field"><span>Longitude (degrees east positive)</span><input class="global-control" id="birth-longitude" type="number" min="-180" max="180" step="any" inputmode="decimal" placeholder="-104.99"></label>
+</div><p class="global-help">For a city not listed, enter its IANA time zone (e.g. America/Denver) and approximate longitude. Birthplace matters for solar time.</p></div>
+<div id="dst-choice" hidden style="margin-top:15px"><label class="global-field" for="dst-fold"><span>If your birth time occurred twice due to a DST clock change</span></label><select id="dst-fold" class="global-control"><option value="0">First occurrence (before clocks move back)</option><option value="1">Second occurrence (after clocks move back)</option></select></div>
+</fieldset></div>
+<div class="global-form-row"><label class="global-field" for="chart-method"><span>Day and hour calculation convention</span></label><select class="global-control" id="chart-method"><option value="clock">Korean site method — local date, adjusted clock time</option><option value="solar">Apparent solar time — birthplace longitude correction</option></select><p class="global-help">The Korean site uses the clock-time method. Different traditional schools can calculate different hour or day pillars.</p></div>
+<button class="global-submit" type="submit">Read my Korean Saju →</button>
+<p id="global-error" class="global-alert" role="alert" aria-live="polite"></p>
+<p class="global-help">Birth-year coverage: 1900–2027. Local time is converted using historical IANA rules and a true-solar-time approximation. Seasonal-boundary and late-night cases can differ by school.</p>
+</form></section>
+<section class="global-section global-results" id="global-results" aria-live="polite" hidden>
+<p class="global-eyebrow">YOUR FOUR PILLARS · 四柱</p><h2>Your Four Pillars</h2><p class="global-intro">A free introduction to the Day Master, ten relationships and your four traditional pillars, explained without invented life events.</p>
+<div id="global-pillars" class="global-pillars"></div><div id="global-reading"></div>
+<div id="global-notes" class="global-notes"></div>
+<button id="global-share" type="button" class="global-share">Share this experience</button>
+</section>
+<section class="global-note-section"><h2>What the eight characters can—and cannot—tell</h2><p>The year, month, day and hour pillars consist of ten Heavenly Stems and twelve Earthly Branches. The Day Master is the Heavenly Stem of your birth day. Traditional Korean Saju reads their relationships as cultural symbols rather than objective measurements of personality.</p><p>The system belongs to a wider East Asian Four Pillars tradition known as BaZi in Chinese and Shichū Suimei in Japanese. SAJUGYEOL presents an editorial Korean Saju interpretation, not a claim that Korea invented the method.</p></section>
+<section class="global-note-section"><p class="global-eyebrow">INTERNATIONAL PRODUCT PREVIEW</p><h2>About the full-length reading</h2><p>Korean paid readings currently contain longer narrative chapters. The English paid edition and internationally accessible checkout are still under development; this preview does not sell or unlock a paid report. We won’t ask for your card details here.</p><p class="global-help">Feel free to share the page. Your birth information is not included in the shared link.</p></section>
+</main><footer class="global-footer">Korean Saju · Traditional culture and self-reflection. Not a scientific assessment or guarantee of outcomes. English experience is an early product preview.</footer></div></body></html>
