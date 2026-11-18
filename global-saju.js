@@ -234,6 +234,14 @@ function renderReading(out,locale){
  const master=t.masters[out.day.s],outer=t.gods[out.monthGod],inner=t.gods[out.branchGod];
  paragraphSection(reading,t.dayMaster+' · '+t.stems[out.day.s],[master[0]]);
  paragraphSection(reading,t.strength+' / '+t.caution,[master[1],t.life+': '+t.elements[out.day.s]+' · '+t.stems[out.day.s]]);
+ const editorial=window.SajuGlobalEditorial?.build(out,locale);
+ if(editorial){
+  const intro=document.createElement('p');intro.className='global-editorial-kicker';intro.textContent=editorial.intro;reading.append(intro);
+  for(const story of editorial.stories){
+   paragraphSection(reading,story.title,story.paragraphs);
+   reading.lastElementChild.classList.add('global-story-section');
+  }
+ }
  paragraphSection(reading,t.social+' · '+outer,[t.themes[out.monthGod],t.monthNote]);
  const stems=[out.year,out.month,out.day,out.hour].filter(Boolean);
  const counts=[0,0,0,0,0];
@@ -246,6 +254,20 @@ function renderReading(out,locale){
   out.yearRelation2027==='harmony'?(locale==='ja'?'日支とは六合の関係です。ただし実際の出来事は保証しません。':'A traditional six-harmony relation touches the day branch; it does not guarantee events.'):
   out.yearRelation2027==='clash'?(locale==='ja'?'日支とは六冲の関係です。特定の争いや出来事の予告ではありません。':'A traditional six-clash touches the day branch; it does not predict conflict.'):
   (locale==='ja'?'日支との間に代表的な六合・六冲は確認されません。':'No major six-harmony or six-clash with the day branch.'))]);
+ if(editorial){
+  const panel=document.createElement('section');panel.className='global-monthly-section';
+  const title=document.createElement('h3');title.textContent=editorial.monthlyTitle;panel.append(title);
+  const caption=document.createElement('p');caption.textContent=editorial.monthlyIntro;caption.className='global-monthly-intro';panel.append(caption);
+  const grid=document.createElement('div');grid.className='global-monthly-grid';
+  for(const [i,month] of editorial.months.entries()){
+   const item=document.createElement('details');item.className='global-month';
+   if(i===0)item.open=true;
+   const summary=document.createElement('summary');summary.textContent=month.title;
+   const body=document.createElement('p');body.textContent=month.detail;
+   item.append(summary,body);grid.append(item);
+  }
+  panel.append(grid);reading.append(panel);
+ }
  paragraphSection(reading,t.action,[master[2],t.warning]);
  const addNote=(content)=>{const p=document.createElement('p');p.textContent=content;notes.append(p);};
  addNote(t.note);
