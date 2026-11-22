@@ -343,3 +343,43 @@ export function quote(id,currency='USD'){const p=id===allPass.id?allPass:findCat
 export function covers(entitlements,categoryId){return Boolean(findCategory(categoryId)&&Array.isArray(entitlements)&&(entitlements.includes(categoryId)||entitlements.includes(allPass.id)));}
 export function questionCategory(id){return categories.find(c=>c.questions.some(q=>q.id===id))?.id??null;}
 export function checkoutDecision(entitlements,id){if(!quote(id))return 'invalid';if(id===allPass.id)return categories.every(c=>covers(entitlements,c.id))?'owned':'upgrade';return covers(entitlements,id)?'owned':'new';}
+
+// ── Ownership and pricing for one buyer (shared by the browser and the server) ──
+// A purchase is tied to the birth chart it was bought for. chartKey identifies a chart by its
+// pillars, birth year and sex; it is derived data, not a secret.
+export function chartKey(c){
+ if(!c?.year||!c?.month||!c?.day)return null;
+ const p=x=>x?x.s+'.'+x.b:'-';
+ return [c.year,c.month,c.day,c.hour].map(p).join('/')+'/'+(c.meta?.birthYear??'')+'/'+(c.meta?.sex||'-');
+}
+export const MIN_CHECKOUT_KRW=1000;
+// orders: the buyer's paid orders [{orderId, product, amount, currency, aKey, bKey}].
+// Returns {owned, order} when this chart (pair) already has the product, otherwise the price to pay:
+// the complete pass is offered as an upgrade, minus what was already paid for the same chart.
+export function purchaseQuote(product,orders,aKey,bKey=null,currency='KRW'){
+ const base=quote(product,currency);if(!base||!aKey)return null;
+ const mine=(orders||[]).filter(o=>o.aKey===aKey);
+ const covers=(o,id)=>{
+  if(o.product!==allPass.id&&o.product!==id)return false;
+  if(id!=='relationships')return true;
+  return o.product===allPass.id?(!o.bKey||!bKey||o.bKey===bKey):o.bKey===bKey;
+ };
+ if(product!==allPass.id){const order=mine.find(o=>covers(o,product));return order?{owned:true,order}:{owned:false,...base,fullAmount:base.amount,credit:0,creditOrders:[]};}
+ const pass=mine.find(o=>o.product===allPass.id);
+ if(pass)return {owned:true,order:pass};
+ const paid=mine.filter(o=>o.product!==allPass.id&&o.currency===currency);
+ const ownedIds=new Set(paid.map(o=>o.product));
+ const remaining=categories.filter(c=>!ownedIds.has(c.id)).reduce((n,c)=>n+(currency==='KRW'?c.priceKrw:c.price),0);
+ if(remaining===0)return {owned:true,order:paid[0]};
+ const credit=paid.reduce((n,o)=>n+o.amount,0),floor=currency==='KRW'?MIN_CHECKOUT_KRW:100;
+ const amount=Math.max(floor,Math.min(base.amount-credit,remaining));
+ return {owned:false,productId:product,currency,amount,fullAmount:base.amount,credit:base.amount-amount,creditOrders:paid.map(o=>o.orderId)};
+}
+// One correction of the birth details is allowed within 24 hours of payment, for the same person:
+// the birth year may move by at most one (solar/lunar or typing slips), the product stays the same.
+export const CORRECTION_HOURS=24;
+export function correctionAllowed(order,chart){
+ if(!order?.correctable||!chart?.meta)return false;
+ const y=chart.meta.birthYear;
+ return Number.isInteger(y)&&Number.isInteger(order.birthYear)&&Math.abs(y-order.birthYear)<=1;
+}

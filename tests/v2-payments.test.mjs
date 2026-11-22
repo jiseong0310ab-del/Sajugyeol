@@ -157,3 +157,69 @@ test('payments module stays private and secrets never live in the repository',()
  for(const secret of ['PAYAPP_LINKKEY','PAYAPP_LINKVAL','PAYAPP_REQUEST_KEY','ENTITLEMENT_SECRET'])assert.doesNotMatch(config,new RegExp(secret));
  assert.match(read('schema.sql'),/CREATE TABLE IF NOT EXISTS v2_orders/);
 });
+
+test('purchase policy: per-chart ownership, no duplicates, upgrade credit, one correction within 24 hours',{skip:!DatabaseSync&&'node:sqlite unavailable'},async()=>{
+ const db=d1(),e=env(db),calls=[],realFetch=globalThis.fetch;globalThis.fetch=payappStub(calls);
+ const checkout=(product,a,cookie,b=null)=>worker.fetch(post('/api/v2/checkout',{product,locale:'ko',phone:'01012345678',a,b},cookie?{cookie}:{}),e);
+ const pay=async(res,cookie)=>{const out=await res.json(),form=calls.at(-1);form.set('mul',String(1000+calls.length));
+  assert.equal(await (await worker.fetch(feedback(e,form,'4'),e)).text(),'SUCCESS');
+  const claimed=await worker.fetch(post('/api/v2/claim',{orderId:out.orderId,claim:out.claim},cookie?{cookie}:{}),e);
+  return {orderId:out.orderId,form,cookie:cookieOf(claimed)};};
+ const other={...chart,day:{s:7,b:7},meta:{...chart.meta,birthYear:1991}};
+ const stranger={...partner,meta:{...partner.meta,birthYear:1999}};
+ try{
+  const love=await pay(await checkout('love',chart));
+  let res=await checkout('love',chart,love.cookie);
+  assert.equal(res.status,409,'same chart, same collection');assert.equal((await res.json()).error,'already_owned');
+  res=await checkout('love',stranger,love.cookie);
+  assert.equal(res.status,200,'another person can be bought for');
+  // Complete pass as an upgrade: 59,000 - 19,900 already paid for this chart.
+  res=await checkout('all-access',chart,love.cookie);assert.equal(res.status,200);
+  assert.equal(calls.at(-1).get('price'),'39100');assert.equal(calls.at(-1).get('var2'),'MILSEO_all-access_39100');
+  const pass=await pay(res,love.cookie);
+  const stored=JSON.parse(db.raw.prepare('SELECT chart FROM v2_orders WHERE order_id=?').get(pass.orderId).chart);
+  assert.deepEqual(stored.upgrade,{credit:19900,from:[love.orderId]});
+  assert.equal((await checkout('all-access',chart,pass.cookie)).status,409);
+  assert.equal((await checkout('wealth',chart,pass.cookie)).status,409,'the pass already covers wealth for this chart');
+  // A stranger's chart pays the full price, even in the same browser.
+  assert.equal((await checkout('all-access',stranger,pass.cookie)).status,200);assert.equal(calls.at(-1).get('price'),'59000');
+
+  // Correction: once, within 24 hours, same person.
+  const ent=await (await worker.fetch(new Request(root+'/api/v2/entitlements',{headers:{cookie:pass.cookie}}),e)).json();
+  const loveOrder=ent.orders.find(o=>o.orderId===love.orderId);
+  assert.equal(loveOrder.correctable,true);assert.equal(loveOrder.aKey.split('/').at(-2),'1990');
+  const fix=(orderId,a,cookie)=>worker.fetch(post('/api/v2/correct',{orderId,a},{cookie}),e);
+  assert.equal((await (await fix(love.orderId,stranger,pass.cookie)).json()).error,'correction_person');
+  assert.equal((await (await fix(love.orderId,chart,pass.cookie)).json()).error,'correction_same');
+  res=await fix(love.orderId,other,pass.cookie);assert.equal(res.status,200);
+  assert.equal((await res.json()).order.birthYear,1991);
+  assert.equal((await (await fix(love.orderId,{...other,day:{s:5,b:5}},pass.cookie)).json()).error,'already_corrected');
+  const paid=await (await worker.fetch(post('/api/v2/reading',{orderId:love.orderId,collection:'love',locale:'ko'},{cookie:pass.cookie}),e)).json();
+  assert.equal(paid.order.a.birthYear,1991,'the paid reading follows the corrected chart');
+  assert.deepEqual(paid.order.a.day,other.day);
+  // After 24 hours the correction window is closed.
+  db.raw.prepare("UPDATE v2_orders SET paid_at=datetime('now','-2 days') WHERE order_id=?").run(pass.orderId);
+  assert.equal((await (await fix(pass.orderId,other,pass.cookie)).json()).error,'correction_closed');
+  // Without the cookie nothing can be corrected.
+  assert.equal((await fix(pass.orderId,other,'')).status,403);
+ }finally{globalThis.fetch=realFetch;}
+});
+
+test('price helpers: per-chart ownership and upgrade pricing are shared by browser and server',async()=>{
+ const {purchaseQuote,chartKey,correctionAllowed}=await import('../v2/catalog.mjs');
+ const A=chartKey(chart),B=chartKey(partner);
+ assert.equal(purchaseQuote('love',[],A).amount,19900);
+ const paid=[{orderId:'1',product:'love',amount:19900,currency:'KRW',aKey:A,bKey:null},{orderId:'2',product:'relationships',amount:24900,currency:'KRW',aKey:A,bKey:B},{orderId:'3',product:'wealth',amount:19900,currency:'KRW',aKey:A,bKey:null}];
+ assert.equal(purchaseQuote('love',paid,A).owned,true);
+ assert.equal(purchaseQuote('love',paid,B).owned,false);
+ assert.equal(purchaseQuote('relationships',paid,A,B).owned,true);
+ assert.equal(purchaseQuote('relationships',paid,A,chartKey({...partner,day:{s:3,b:3}})).owned,false,'another partner is another purchase');
+ const up=purchaseQuote('all-access',paid,A);
+ assert.equal(up.amount,1000,'already paid more than the pass: the minimum upgrade charge');
+ assert.ok(up.amount+up.credit===59000);
+ const all=[...paid,...['career','self','future'].map((id,i)=>({orderId:'x'+i,product:id,amount:19900,currency:'KRW',aKey:A}))];
+ assert.equal(purchaseQuote('all-access',all,A).owned,true,'all six owned individually');
+ assert.equal(correctionAllowed({correctable:true,birthYear:1990},{meta:{birthYear:1991}}),true);
+ assert.equal(correctionAllowed({correctable:true,birthYear:1990},{meta:{birthYear:1993}}),false);
+ assert.equal(correctionAllowed({correctable:false,birthYear:1990},{meta:{birthYear:1990}}),false);
+});

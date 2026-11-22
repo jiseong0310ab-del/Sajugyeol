@@ -9,7 +9,7 @@
 // PAYAPP_REQUEST_KEY, ENTITLEMENT_SECRET (32+ characters; never rotate it after launch: rotating it
 // signs every buyer out and changes the recovery codes shown to them).
 // Gates: ENABLE_PAYMENTS="true" and LEGAL_READY="true" (seller notice published) before checkout opens.
-import {categories,allPass,findCategory,quote} from '../v2/catalog.mjs';
+import {categories,allPass,findCategory,chartKey,purchaseQuote,CORRECTION_HOURS} from '../v2/catalog.mjs';
 import {validChart} from '../v2/saju-core.mjs';
 import {paidCollection,supportsPaidLocale} from './premium-engine.mjs';
 
@@ -122,10 +122,17 @@ const productTitle=id=>id===allPass.id?allPass.title.ko:findCategory(id)?.title.
 const priceTag=(product,amount)=>'MILSEO_'+product+'_'+amount;
 const coversCollection=(product,collection)=>product===allPass.id||product===collection;
 
+const ORDER_COLUMNS='order_id,product,status,amount,currency,paid_at,chart';
+const paidAtMs=v=>v?Date.parse(String(v).replace(' ','T')+'Z'):NaN;
+// What the browser may know about a paid order: never the claim or recovery secrets.
 function publicOrder(row){
  let chart=null;try{chart=JSON.parse(row.chart)}catch{}
  const who=p=>p?{day:{s:p.day.s,b:p.day.b},birthYear:p.meta?.birthYear??null}:null;
- return {orderId:row.order_id,product:row.product,collections:row.product===allPass.id?categories.map(c=>c.id):[row.product],a:who(chart?.a),b:who(chart?.b)};
+ const paid=paidAtMs(row.paid_at);
+ return {orderId:row.order_id,product:row.product,collections:row.product===allPass.id?categories.map(c=>c.id):[row.product],
+  amount:row.amount,currency:row.currency,aKey:chartKey(chart?.a),bKey:chartKey(chart?.b),a:who(chart?.a),b:who(chart?.b),
+  birthYear:chart?.a?.meta?.birthYear??null,corrected:Boolean(chart?.corrected),
+  correctable:row.status==='paid'&&!chart?.corrected&&Number.isFinite(paid)&&Date.now()-paid<CORRECTION_HOURS*3600000};
 }
 
 async function checkout(request,env,url){
@@ -143,14 +150,21 @@ async function checkout(request,env,url){
  const locale=LOCALES.has(data.locale)?data.locale:'ko';
  const requested=String(data.requestId||'').toLowerCase();
  const orderId=UUID.test(requested)?requested:crypto.randomUUID();
- const amount=quote(product,'KRW').amount;
+ // Price for this buyer and this chart: an already owned product is refused, and the complete pass
+ // is charged as an upgrade minus what this browser already paid for the same chart.
+ let owned=[];
+ try{owned=(await paidOrders(request,env)).rows.map(publicOrder);}catch{return fail('storage_unavailable',503);}
+ const pq=purchaseQuote(product,owned,chartKey(a),b?chartKey(b):null,'KRW');
+ if(!pq)return fail('chart_required');
+ if(pq.owned)return json({error:'already_owned',order:pq.order},409);
+ const amount=pq.amount;
  const claim=randomHex(32),code=await recoveryCode(entitlementSecret(env),orderId);
  try{
   await ensureSchema(env.DB);
   const existing=await env.DB.prepare('SELECT status FROM v2_orders WHERE order_id=?').bind(orderId).first();
   if(existing)return fail(existing.status==='cancelled'?'order_cancelled':'order_in_progress',409);
   await env.DB.prepare('INSERT INTO v2_orders (order_id,product,locale,currency,amount,claim_hash,recovery_hash,chart) VALUES (?,?,?,?,?,?,?,?)')
-   .bind(orderId,product,locale,'KRW',amount,await sha256('claim:'+claim),await recoveryHash(code),JSON.stringify({a,b:product==='relationships'||product===allPass.id?b:null})).run();
+   .bind(orderId,product,locale,'KRW',amount,await sha256('claim:'+claim),await recoveryHash(code),JSON.stringify({a,b:product==='relationships'||product===allPass.id?b:null,...(pq.credit?{upgrade:{credit:pq.credit,from:pq.creditOrders}}:{})})).run();
  }catch(e){console.error('v2_checkout_storage',e?.message);return fail('storage_unavailable',503);}
  const abandon=async()=>{try{await env.DB.prepare("UPDATE v2_orders SET status='cancelled',updated_at=datetime('now') WHERE order_id=? AND status='pending' AND mul_no IS NULL").bind(orderId).run();}catch{}};
  const form=new URLSearchParams({cmd:'payrequest',userid:env.PAYAPP_USERID,goodname:'사주밀서 '+productTitle(product)+' 심층 감정서',price:String(amount),recvphone:phone,
@@ -212,7 +226,7 @@ async function claimOrder(request,env,url){
  const orderId=String(data.orderId||'').toLowerCase(),claim=String(data.claim||'');
  if(!UUID.test(orderId)||!/^[0-9a-f]{64}$/.test(claim))return fail('order_not_found',404);
  let row;
- try{await ensureSchema(env.DB);row=await env.DB.prepare('SELECT order_id,product,status,claim_hash,chart FROM v2_orders WHERE order_id=?').bind(orderId).first();}
+ try{await ensureSchema(env.DB);row=await env.DB.prepare('SELECT '+ORDER_COLUMNS+',claim_hash FROM v2_orders WHERE order_id=?').bind(orderId).first();}
  catch{return fail('storage_unavailable',503)}
  if(!row||!equalSecret(await sha256('claim:'+claim),row.claim_hash))return fail('order_not_found',404);
  if(row.status!=='paid')return json({status:row.status});
@@ -228,7 +242,7 @@ async function recover(request,env,url){
  const code=normalizeCode(data.code);
  if(code.length!==12||[...code].some(ch=>!RECOVERY_ALPHABET.includes(ch)))return fail('code_invalid');
  let row;
- try{await ensureSchema(env.DB);row=await env.DB.prepare('SELECT order_id,product,status,chart FROM v2_orders WHERE recovery_hash=?').bind(await recoveryHash(code)).first();}
+ try{await ensureSchema(env.DB);row=await env.DB.prepare('SELECT '+ORDER_COLUMNS+' FROM v2_orders WHERE recovery_hash=?').bind(await recoveryHash(code)).first();}
  catch{return fail('storage_unavailable',503)}
  if(!row||row.status!=='paid')return fail('code_invalid',404);
  const ids=[...(await cookieOrders(request,env)).filter(x=>x!==row.order_id),row.order_id];
@@ -237,10 +251,10 @@ async function recover(request,env,url){
 
 // Valid paid orders from the cookie. Revoked or unknown ids are dropped from the cookie on the way out.
 async function paidOrders(request,env){
- const ids=await cookieOrders(request,env);
+ const ids=entitlementSecret(env)?await cookieOrders(request,env):[];
  if(!ids.length)return {ids,rows:[]};
  await ensureSchema(env.DB);
- const {results=[]}=await env.DB.prepare('SELECT order_id,product,status,chart FROM v2_orders WHERE order_id IN ('+ids.map(()=>'?').join(',')+')').bind(...ids).all();
+ const {results=[]}=await env.DB.prepare('SELECT '+ORDER_COLUMNS+' FROM v2_orders WHERE order_id IN ('+ids.map(()=>'?').join(',')+')').bind(...ids).all();
  const rows=ids.map(id=>results.find(r=>r.order_id===id)).filter(r=>r&&r.status==='paid');
  return {ids,rows};
 }
@@ -280,6 +294,32 @@ async function reading(request,env,url,terms){
  return json({...out,order:publicOrder({...row,chart:JSON.stringify(chart)}),hourKnown:{a:Boolean(chart.a.hour),b:chart.b?Boolean(chart.b.hour):null}});
 }
 
+// One correction within 24 hours of payment: the buyer typed the birth details wrong.
+// Same product, same person (birth year within one year), only once; the paid reading follows the new chart.
+async function correct(request,env,url){
+ if(!entitlementReady(env))return fail('payments_unavailable',503);
+ if(!sameOrigin(request,url))return fail('forbidden_origin',403);
+ const data=await readJson(request);if(!data)return fail('bad_request');
+ const orderId=String(data.orderId||'').toLowerCase();
+ let row;
+ try{row=(await paidOrders(request,env)).rows.find(r=>r.order_id===orderId);}catch{return fail('storage_unavailable',503)}
+ if(!row)return fail('not_entitled',403);
+ const order=publicOrder(row);
+ if(!order.correctable)return fail(order.corrected?'already_corrected':'correction_closed',409);
+ let chart;try{chart=JSON.parse(row.chart)}catch{return fail('storage_unavailable',503)}
+ const a=cleanPerson(data.a),b=chart.b?cleanPerson(data.b??chart.b):null;
+ if(!a||(chart.b&&!b))return fail('chart_required');
+ const near=(x,y)=>Math.abs(x.meta.birthYear-y.meta.birthYear)<=1;
+ if(!near(a,chart.a)||(chart.b&&!near(b,chart.b)))return fail('correction_person',409);
+ if(chartKey(a)===chartKey(chart.a)&&(!chart.b||chartKey(b)===chartKey(chart.b)))return fail('correction_same',409);
+ const next={...chart,a,b:chart.b?b:null,corrected:true,correctedFrom:{a:chartKey(chart.a),b:chart.b?chartKey(chart.b):null}};
+ try{
+  const r=await env.DB.prepare("UPDATE v2_orders SET chart=?,updated_at=datetime('now') WHERE order_id=? AND status='paid' AND json_extract(chart,'$.corrected') IS NULL").bind(JSON.stringify(next),orderId).run();
+  if(r?.meta?.changes===0)return fail('already_corrected',409);
+ }catch{return fail('storage_unavailable',503)}
+ return json({status:'corrected',order:publicOrder({...row,chart:JSON.stringify(next)})});
+}
+
 export async function handleV2(request,env,{terms=null}={}){
  const url=new URL(request.url),path=url.pathname,method=request.method;
  try{
@@ -290,6 +330,7 @@ export async function handleV2(request,env,{terms=null}={}){
   if(path==='/api/v2/recover'&&method==='POST')return await recover(request,env,url);
   if(path==='/api/v2/entitlements'&&method==='GET')return await entitlements(request,env,url);
   if(path==='/api/v2/reading'&&method==='POST')return await reading(request,env,url,terms);
+  if(path==='/api/v2/correct'&&method==='POST')return await correct(request,env,url);
   return fail('not_found',404);
  }catch(e){console.error('v2_api_error',path,e?.message);return fail('server_error',500);}
 }
