@@ -28,3 +28,59 @@ footer{margin-top:54px;border-top:1px solid var(--line);padding:24px 0 0;font-si
 
 /* Japanese has no word spaces: keep-all would stop headings from wrapping on phones. */
 html[lang=ja] *{word-break:normal;line-break:strict}
+/* Rich free reading */
+.reading-opening{font-size:15px;line-height:1.85;color:var(--muted);margin:0 0 14px}
+.reading-headline{font:600 clamp(19px,3vw,23px)/1.5 var(--serif);color:var(--green);margin:0 0 22px;word-break:keep-all;letter-spacing:-.02em}
+.reading-chapter{position:relative;border-top:1px dashed var(--line);padding:20px 0 8px}
+.reading-chapter h5,.reading-teaser h5,.paid-topic h5{font:600 18px/1.45 var(--serif);color:var(--ink);margin:0 0 10px}
+.chapter-number{display:inline-block;font:600 11px/1 system-ui;letter-spacing:.14em;color:var(--gold);margin-bottom:6px}
+.reading-teaser{margin-top:22px;background:var(--white);border:1px solid #e0d6c2;border-radius:14px;padding:20px}
+.teaser-body{max-height:9.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
+.locked-chapters h5{font-size:15px!important;margin-top:6px!important}
+.locked-chapters ul{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:7px}
+.locked-chapters li{font-size:14px;color:var(--ink);padding:10px 12px 10px 34px;background:#f1ece1;border-radius:8px;position:relative}
+.locked-chapters li:before{content:"密";position:absolute;left:11px;top:9px;font:600 13px var(--serif);color:var(--gold)}
+/* Purchase, payment status, owned readings */
+.buy-button{width:100%;margin-top:12px}
+.buy-button:disabled{opacity:.55;cursor:not-allowed}
+.pay-form{margin-top:12px;display:grid;gap:6px}
+.pay-form input[type=tel]{min-height:46px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fff}
+.agree{display:flex;gap:9px;align-items:flex-start;font-size:13px;color:var(--ink);padding:6px 0}
+.agree input{margin-top:4px;width:18px;height:18px;flex:none}
+.pay-error{font-size:13px;color:#9b4b40;margin:6px 0 0}
+.restore{margin-top:12px;font-size:13px}
+.restore summary{cursor:pointer;color:var(--green);font-weight:600;padding:8px 0}
+.restore input{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;letter-spacing:.12em;text-transform:uppercase}
+.pay-status{margin:16px 0;background:var(--white);border:1px solid #d9c9a6;border-radius:16px;padding:22px}
+.pay-status h3{font:600 22px/1.35 var(--serif);margin-bottom:8px}
+.recovery-code{font:600 26px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em;color:var(--ink);background:#f1ece1;border-radius:10px;padding:14px;text-align:center;margin:6px 0 10px}
+.owned-banner{margin:18px 0;background:#e8eee4;border:1px solid #cbd8c9;border-radius:14px;padding:18px}
+.owned-banner h3{font:600 19px/1.4 var(--serif);margin-bottom:8px}
+.owned-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid #cbd8c9;padding-top:10px}
+.owned-row span{font-size:14px;color:var(--ink)}
+/* Paid reading */
+.paid-reading{margin:20px 0;background:var(--white);border:1px solid #e0d6c2;border-radius:18px;padding:26px}
+.paid-head h3{font:600 clamp(24px,4vw,32px)/1.3 var(--serif);margin-bottom:6px}
+.paid-subject{font-size:14px;color:var(--gold);font-weight:600}
+.paid-toc{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:16px 0 6px}
+.paid-toc h4{font-size:13px;color:var(--muted);margin-bottom:6px}
+.paid-toc ol{margin:0;padding-left:20px;display:grid;gap:2px}
+.toc-link{background:none;border:0;padding:6px 0;text-align:left;color:var(--green);font-size:14px;min-height:36px}
+.paid-topic{border-top:1px solid var(--line);padding:26px 0 8px;scroll-margin-top:16px}
+.paid-topic h4{font:600 clamp(21px,3.4vw,26px)/1.35 var(--serif);margin:2px 0 10px;word-break:keep-all}
+.paid-topic h5{margin-top:18px!important}
+/* Seller notice */
+.legal{margin-top:10px;font-size:12px}
+.legal summary{cursor:pointer;color:var(--green);padding:8px 0}
+.legal h4{font-size:13px;margin:12px 0 4px;color:var(--ink)}
+.legal p{font-size:12px;line-height:1.7}
+@media(max-width:760px){.paid-reading{padding:18px;border-radius:14px}.reading-teaser{padding:16px}.recovery-code{font-size:21px}}
+@media print{.site-header,#home,#back,.detail-hero,#topic-picker,#form-stage,#purchase-panel,#other-collections,.owned-banner,.pay-status,footer,.print-reading,.paid-toc{display:none!important}.paid-reading{border:0;padding:0}body:has(.paid-reading:not([hidden])) #result{display:none!important}}
+html[lang=ko] .reading-body,html[lang=ko] .reading-opening,html[lang=ko] .paid-reading p,html[lang=ko] .pay-status p{word-break:keep-all}
+.portrait-list{display:grid;gap:12px;margin:4px 0 22px}
+.portrait-card{background:linear-gradient(135deg,#213c38,#2d4d47);color:#f4ecdb;border-radius:16px;padding:20px 20px 10px;position:relative;overflow:hidden}
+.portrait-card:after{content:"命";position:absolute;right:14px;top:6px;font:600 64px/1 var(--serif);color:#ffffff12}
+.portrait-card .eyebrow{color:#d7b985}
+.portrait-card h5{font:600 19px/1.4 var(--serif);color:#fff6e3;margin:0 0 10px;word-break:keep-all}
+.portrait-card .reading-body{color:#e8e1d0;font-size:15.5px;line-height:1.9}
+@media print{.portrait-card{background:none;color:#111;border:1px solid #ccc}.portrait-card h5,.portrait-card .reading-body{color:#111}}

@@ -25,7 +25,11 @@ test('sex only feeds the traditional luck direction; birth inputs stay in memory
  assert.match(app,/sex=sexValue==='female'\|\|sexValue==='male'\?sexValue:null/);
  assert.match(app,/startYears:dir\?startYearsFromTerms\(chart\.instant,window\.SAJU_GLOBAL_TERMS,dir\):null/);
  assert.equal((app.match(/\['calendar','year','month','day','hour','minute','unknown','sex','zone','fold'\]/g)||[]).length,2,'remember and restore keep the new fields');
- assert.doesNotMatch(app,/localStorage|sessionStorage|document\.cookie/);
+ assert.doesNotMatch(app,/sessionStorage|document\.cookie/);
+ // The only browser storage is the pending payment claim (order id + claim token), never birth data.
+ assert.deepEqual([...new Set(app.match(/keep\('[^']+'/g))],["keep('milseo_pending'"]);
+ assert.match(app,/keep\('milseo_pending',\{orderId:res\.data\.orderId,claim:res\.data\.claim,collection:selected,at:Date\.now\(\)\}\)/);
+ assert.equal((app.match(/localStorage\./g)||[]).length,3,'only the three storage helpers touch localStorage');
 });
 
 test('Japanese headings may wrap on phones',()=>{

@@ -157,6 +157,15 @@ export function shinsal(chart){
  return out;
 }
 
+// Strongest relation between two branches (e.g. two people's day branches): clash > punishment > resentment > harmony.
+export function branchPair(a,b){
+ if(pairIn(a,b,BRANCH_CLASH))return 'clash';
+ if(pairIn(a,b,BRANCH_PUNISH)||(a===b&&SELF_PUNISH.includes(a)))return 'punishment';
+ if(pairIn(a,b,BRANCH_RESENT))return 'resentment';
+ if(pairIn(a,b,BRANCH_HARMONY))return 'harmony';
+ return null;
+}
+
 // 삼재 by the year branch's trine: 申子辰→寅卯辰, 巳酉丑→亥子丑, 寅午戌→申酉戌, 亥卯未→巳午未.
 const SAMJAE_START={water:2,metal:11,fire:8,wood:5};
 export function samjae(natalYearBranch,year){
