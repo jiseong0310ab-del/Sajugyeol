@@ -87,3 +87,41 @@ test('owner preview rejects oversized bodies from the stream, not after bufferin
   headers:{'Content-Type':'application/json','X-Sajugyeol-Preview-Key':'k'.repeat(40)},body:'x'.repeat(5000)}),env);
  assert.equal(response.status,413);
 });
+
+async function captureLogs(run){
+ const lines=[],warn=console.warn,log=console.log;
+ console.warn=(...a)=>lines.push(a.join(' '));console.log=(...a)=>lines.push(a.join(' '));
+ try{const response=await run();return {response,lines,events:lines.map(x=>{try{return JSON.parse(x);}catch{return null;}}).filter(Boolean)};}
+ finally{console.warn=warn;console.log=log;}
+}
+function feedbackRequest(fields){
+ return new Request(root+'/api/payapp-feedback',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(fields)});
+}
+
+test('rejected PayApp notifications log a reason and field names, never secret or personal values',async()=>{
+ const env={...readyEnv,DB:{prepare(){throw Error('must not query');}}};
+ // PayApp format different from the assumed one: no responsedate/hash.
+ const missing=await captureLogs(()=>handler.fetch(feedbackRequest({userid:'seller',linkkey:'link-key',linkval:'link-value',recvphone:'01012341234',var1:'x',mul_no:'1',price:'10000',pay_state:'4'}),env));
+ assert.equal(missing.response.status,403);
+ assert.equal(await missing.response.text(),'FAIL');
+ const event=missing.events.find(e=>e.event==='payapp_feedback_rejected');
+ assert.equal(event.reason,'missing_responsedate');
+ assert.deepEqual(event.fields,['linkkey','linkval','mul_no','pay_state','price','recvphone','userid','var1']);
+ // Wrong keys inside a valid time window.
+ const stamp=new Date(Date.now()+9*3600000).toISOString().replace(/[-:T.Z]/g,'').slice(0,14);
+ const wrong=await captureLogs(()=>handler.fetch(feedbackRequest({userid:'seller',linkkey:'attacker-key',linkval:'attacker-val',responsedate:stamp,hash:'0'.repeat(64)}),env));
+ assert.equal(wrong.events[0].reason,'linkkey_or_linkval_mismatch');
+ const allText=[...missing.lines,...wrong.lines].join('\n');
+ for(const secret of ['link-key','link-value','request-key','attacker-key','attacker-val','01012341234'])assert.ok(!allText.includes(secret),'log leaked '+secret);
+});
+
+test('an applied PayApp notification logs the order transition for day-one support',async()=>{
+ const orderId='12345678-1234-4234-9234-123456789012';
+ const row={order_id:orderId,status:'pending',amount:10000,mul_no:'456',last_event_at:null};
+ const env={...readyEnv,DB:{prepare(sql){return {bind(){return {async first(){return row;},async run(){return {success:true};}};}};}}};
+ const stamp=new Date(Date.now()+9*3600000).toISOString().replace(/[-:T.Z]/g,'').slice(0,14);
+ const hash=createHash('sha256').update('seller'+stamp+'request-key').digest('hex');
+ const {response,events}=await captureLogs(()=>handler.fetch(feedbackRequest({userid:'seller',linkkey:'link-key',linkval:'link-value',responsedate:stamp,hash,var1:orderId,var2:'SAJUGYEOL_10000',mul_no:'456',price:'10000',pay_state:'4'}),env));
+ assert.equal(await response.text(),'SUCCESS');
+ assert.deepEqual(events.find(e=>e.event==='payapp_feedback_accepted'),{event:'payapp_feedback_accepted',action:'applied',orderId,mul:'456',state:'4',from:'pending',to:'paid'});
+});

@@ -11,6 +11,32 @@
 - **운영자가 직접 할 일:** 새 도메인 구입 후 Worker에 Custom Domain 연결 → `canonical`·`sitemap.xml`·`robots.txt`의 `sajugyeol.dark-smoke-6a9b.workers.dev` 교체, 새 고객 문의 메일 개설 후 `sajugyeol1@gmail.com` 교체, Search Console에 새 도메인 등록, (선택) GitHub 저장소 이름 변경, 상표 출원 검토(45류).
 - 함께 고친 기존 버그: 영어·일본어 궁합 폼에서 legend의 float 때문에 생년월일 입력 칸 그리드가 0px로 접혀 연·월·일 입력이 사실상 보이지 않던 문제(모든 화면 폭)를 `clear:both`로 수정했습니다.
 
+## 유료 개시 당일 런북 (PayApp)
+
+**전제:** PayApp 관리자 화면에서 계정이 실결제 가능한 상태여야 합니다. 그렇지 않으면 아래 순서를 시작하지 않습니다.
+
+1. **연동키 재발급:** 예전에 노출된 적이 있으므로 PayApp에서 연동 KEY/VALUE를 새로 발급받습니다. Cloudflare `Worker sajugyeol → Settings → Variables and Secrets`에 `PAYAPP_USERID`, `PAYAPP_LINKKEY`, `PAYAPP_LINKVAL`, `PAYAPP_REQUEST_KEY`를 **Secret**으로 저장합니다.
+2. **주문 테이블 생성:** D1 `sajugyeol-orders` 콘솔에서 `schema.sql`을 1회 실행합니다. 이후 `/api/health`는 결제 스위치를 켜기 전까지 계속 `paymentReady:false`입니다.
+3. **고지 확인:** `index.html`의 `#purchase-policy`에 판매자 소재지(주소)와 사업자등록번호(발급 후)를 추가합니다. 통신판매업 신고 대상이면 신고번호도 넣습니다.
+4. **스위치 켜기:** `ENABLE_PAYMENTS=true`, `LEGAL_READY=true`를 Variable로 저장합니다.
+5. **본인 결제 시험:** `Logs → Real-time logs`를 열어 둔 상태에서 본인 명식으로 10,000원을 결제합니다.
+   - `payapp_feedback_accepted` / `action: applied` 로그가 보이고 보고서가 자동으로 열리면 성공입니다.
+   - `payapp_feedback_rejected` 로그가 보이면 `reason`과 `fields`(PayApp이 보낸 필드 **이름** 목록)를 개발자에게 전달합니다. 예: `missing_responsedate`면 PayApp 통보 형식이 코드의 가정(`responsedate`/`hash`)과 다르다는 뜻입니다. 로그에는 키 값이나 전화번호가 남지 않습니다.
+6. **취소 시험:** PayApp 관리자에서 시험 결제를 취소하고, 같은 보고서가 다시 열리지 않는지(402) 확인합니다.
+
+**통보가 실패했을 때 수동 열람 처리 (D1 콘솔)** — PayApp 관리자에서 해당 결제번호가 **결제완료**인지 먼저 확인합니다.
+
+```sql
+-- 결제 요청은 됐지만 아직 paid가 아닌 주문 (토큰은 조회하지 않음)
+SELECT order_id, status, amount, mul_no, created_at FROM orders
+ WHERE status = 'pending' AND mul_no IS NOT NULL ORDER BY created_at DESC LIMIT 20;
+-- PayApp에서 결제완료를 확인한 결제번호만
+UPDATE orders SET status = 'paid', paid_at = datetime('now'), updated_at = datetime('now')
+ WHERE mul_no = '결제번호' AND status = 'pending';
+```
+
+구매자 화면이 상태 확인을 멈췄다면 같은 브라우저에서 같은 출생정보를 다시 입력합니다. 그러면 "구매한 17개 장 다시 열기"가 나타납니다. 이후 PayApp 통보가 정상 도착하더라도 같은 주문에 같은 상태를 다시 기록할 뿐이라 안전합니다.
+
 ## 2026-11-22 운영 안정성 보강
 
 - **결제 요청 남용 방지:** `/api/create-checkout`에 IP별 Rate Limiting 바인딩(`CHECKOUT_LIMITER`). 초과 시 D1·PayApp을 건드리기 전에 429를 반환합니다.

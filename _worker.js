@@ -2147,32 +2147,47 @@ export default {
    return json({url:pay.href,orderId,token:secret});
   }
   if(path==='/api/payapp-feedback' && request.method==='POST'){
-   if(!env.DB||!env.PAYAPP_USERID||!env.PAYAPP_LINKKEY||!env.PAYAPP_LINKVAL||!env.PAYAPP_REQUEST_KEY)return plain('FAIL',503);
-   const input=await readBoundedBody(request,16384);if(input.tooLarge)return plain('FAIL',413);
-   let p;try{p=new URLSearchParams(input.text)}catch{return plain('FAIL',400)}
+   // Day-one diagnostics: every outcome logs a reason code plus the NAMES of the fields PayApp sent
+   // (never values: linkkey/linkval are secrets, recvphone is personal data). Watch them in
+   // Cloudflare → Workers → sajugyeol → Logs (real-time) during the first live payment.
+   // The response body stays a uniform FAIL/SUCCESS, so callers learn nothing from the reason.
+   let fieldNames=[];
+   const reject=(reason,status,extra={})=>{console.warn(JSON.stringify({event:'payapp_feedback_rejected',reason,status,fields:fieldNames,...extra}));return plain('FAIL',status);};
+   const accept=(action,extra={})=>{console.log(JSON.stringify({event:'payapp_feedback_accepted',action,...extra}));return plain('SUCCESS');};
+   if(!env.DB||!env.PAYAPP_USERID||!env.PAYAPP_LINKKEY||!env.PAYAPP_LINKVAL||!env.PAYAPP_REQUEST_KEY)return reject('server_not_configured',503);
+   const input=await readBoundedBody(request,16384);if(input.tooLarge)return reject('body_too_large',413);
+   let p;try{p=new URLSearchParams(input.text)}catch{return reject('unparseable_body',400)}
+   fieldNames=[...new Set(p.keys())].sort().slice(0,80);
    const uid=p.get('userid')||'',key=p.get('linkkey')||'',val=p.get('linkval')||'',stamp=p.get('responsedate')||'',sig=p.get('hash')||'';
    const at=timestampSeoul(stamp);
    // 결제 요청 자체와 결제 완료 통보는 별개. 한국 표준시로 ±20분 허용.
-   if(!at||Math.abs(Date.now()-at)>20*60000)return plain('FAIL',403);
+   if(!at)return reject(stamp?'bad_responsedate_format':'missing_responsedate',403);
+   if(Math.abs(Date.now()-at)>20*60000)return reject('responsedate_outside_window',403,{skewMinutes:Math.round((Date.now()-at)/60000)});
+   if(!equalSecret(uid,env.PAYAPP_USERID))return reject('userid_mismatch',403);
+   if(!equalSecret(key,env.PAYAPP_LINKKEY)||!equalSecret(val,env.PAYAPP_LINKVAL))return reject('linkkey_or_linkval_mismatch',403);
+   if(!sig)return reject('missing_hash',403);
    const calc=await sha256(uid+stamp+env.PAYAPP_REQUEST_KEY);
-   if(!equalSecret(uid,env.PAYAPP_USERID)||!equalSecret(key,env.PAYAPP_LINKKEY)||!equalSecret(val,env.PAYAPP_LINKVAL)||!equalSecret(sig.toLowerCase(),calc))return plain('FAIL',403);
+   if(!equalSecret(sig.toLowerCase(),calc))return reject('hash_mismatch',403);
    const orderId=p.get('var1')||'',mul=p.get('mul_no')||'',price=p.get('price')||'',state=p.get('pay_state')||'';
    const validPriceTag=(price==='10000'&&p.get('var2')==='SAJUGYEOL_10000')||(price==='9900'&&p.get('var2')==='SAJUGYEOL_9900')||(price==='12900'&&p.get('var2')==='SAJUGYEOL_12900');
-   if(!/^[a-z0-9-]{36}$/i.test(orderId)||!/^\d+$/.test(mul)||!validPriceTag)return plain('FAIL',400);
+   if(!/^[a-z0-9-]{36}$/i.test(orderId)||!/^\d+$/.test(mul))return reject('bad_var1_or_mul_no',400);
+   if(!validPriceTag)return reject('price_or_var2_mismatch',400,{price,var2:p.get('var2')||''});
    let row;
-   try{row=await env.DB.prepare('SELECT order_id,status,amount,mul_no,last_event_at FROM orders WHERE order_id=?').bind(orderId).first();}catch{return plain('FAIL',503)}
-   if(!row||String(row.amount)!==price||row.mul_no!==mul)return plain('FAIL',400);
+   try{row=await env.DB.prepare('SELECT order_id,status,amount,mul_no,last_event_at FROM orders WHERE order_id=?').bind(orderId).first();}catch{return reject('db_lookup_failed',503,{orderId})}
+   if(!row)return reject('order_not_found',400,{orderId});
+   if(String(row.amount)!==price||row.mul_no!==mul)return reject('order_amount_or_mul_no_mismatch',400,{orderId,mul});
    const next=state==='4'?'paid':(['9','64','70','71','8','32'].includes(state)?'cancelled':null);
+   const facts={orderId,mul,state,from:row.status,to:next};
    // 동일/오래된 이벤트는 멱등 처리; 이전 결제 완료를 취소한 뒤 오래된 승인 통보로 재열람되는 사고 방지.
    // 같은 초에 승인과 취소가 함께 오면 도착 순서를 알 수 없으므로 취소를 우선한다(열람권 회수 쪽이 안전).
    const sameSecondCancel=next==='cancelled'&&row.status!=='cancelled'&&String(stamp)===row.last_event_at;
-   if(row.last_event_at&&String(stamp)<=row.last_event_at&&!sameSecondCancel)return plain('SUCCESS');
-   if(!next)return plain('SUCCESS');
+   if(row.last_event_at&&String(stamp)<=row.last_event_at&&!sameSecondCancel)return accept('duplicate_or_older_event',facts);
+   if(!next)return accept('state_not_tracked',facts);
    // 취소된 주문이 뒤늦은 이전 승인으로 다시 열리지 않도록 기존 상태 확인
-   if(row.status==='cancelled'&&next==='paid')return plain('SUCCESS');
+   if(row.status==='cancelled'&&next==='paid')return accept('paid_after_cancel_ignored',facts);
    try{await env.DB.prepare("UPDATE orders SET status=?,last_event_at=?,updated_at=datetime('now'),paid_at=CASE WHEN ?='paid' THEN datetime('now') ELSE paid_at END WHERE order_id=? AND mul_no=? AND (last_event_at IS NULL OR last_event_at < ? OR (?='cancelled' AND last_event_at = ? AND status <> 'cancelled'))")
-      .bind(next,stamp,next,orderId,mul,stamp,next,stamp).run();}catch{return plain('FAIL',503)}
-   return plain('SUCCESS');
+      .bind(next,stamp,next,orderId,mul,stamp,next,stamp).run();}catch{return reject('db_update_failed',503,{orderId})}
+   return accept('applied',facts);
   }
   if(path==='/api/report' && request.method==='GET'){
    if(!env.DB)return deny('데이터베이스가 연결되지 않았습니다.',503);
