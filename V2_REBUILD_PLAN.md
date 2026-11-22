@@ -27,3 +27,6 @@ Status: private development branch; no production checkout or entitlement claim.
 
 ## All collection drafts
 32/32 editorial drafts in three languages; non-love chapters contain free chart anchor, unique scenario, second chart comparison, limitations and practical exercise. Annual solar-month and ten annual-year tables are explicit (not personal Daewoon). These are short editorial foundations, not final $15–20 commercial quality. Payment and identity remain disabled; production preview is free only.
+
+## Production free-preview rollout
+- Main homepage receives a clearly labeled 2.0 free preview link, with /v2/ noindex and no actual v2 checkout. Legacy report and checkout remain unchanged. Owner route uses existing ENABLE_ADMIN_PREVIEW and ADMIN_PREVIEW_KEY via /api/admin-preview, with admin_preview=1 on /v2/; no data is persisted. Production publication of the beta does not authorize merchant activation or replacement of legacy flows. Verify Cloudflare deployment separately.

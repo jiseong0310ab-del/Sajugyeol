@@ -2022,8 +2022,8 @@ export default {
   const url=new URL(request.url),path=url.pathname;
   // Never serve repository-only configuration, schema, or launch notes as static assets.
   // These files are not needed by browsers and can disclose implementation details.
-  const privateStaticPaths=new Set(['/schema.sql','/wrangler.jsonc','/package.json','/README.md','/LAUNCH_READINESS.md','/GLOBAL_LAUNCH_PLAN.md']);
-  if(privateStaticPaths.has(path)||path==='/tests'||path.startsWith('/tests/'))return plain('Not Found',404);
+  const privateStaticPaths=new Set(['/schema.sql','/wrangler.jsonc','/package.json','/README.md','/LAUNCH_READINESS.md','/GLOBAL_LAUNCH_PLAN.md','/V2_REBUILD_PLAN.md']);
+  if(privateStaticPaths.has(path)||path==='/tests'||path.startsWith('/tests/')||path==='/server-v2'||path.startsWith('/server-v2/'))return plain('Not Found',404);
   // Google Search Console requires the verification file at its exact .html URL.
   // Serve it before the static asset router's automatic .html to extensionless redirect.
   if(path==='/google4c25c28936d41843.html' && (request.method==='GET'||request.method==='HEAD')){
@@ -2045,6 +2045,15 @@ export default {
    raw=input.text;
    let data;
    try{data=JSON.parse(raw)}catch{return deny('잘못된 입력 형식입니다.')}
+   // V2 uses the existing owner-only gate; no D1 write or customer entitlement.
+   if(data?.product==='v2-collection'){
+    const id=data.collection,locale=data.locale;
+    if(!['love','relationships','wealth','career','self','future'].includes(id)||!['ko','en','ja'].includes(locale))return deny('지원하지 않는 분야 또는 언어입니다.');
+    const a=cleanPillars(data.pillars),b=id==='relationships'?cleanPillars(data.pair?.b):null;
+    if(!a||id==='relationships'&&!b)return deny('명식 입력을 확인해 주세요.');
+    try{const {buildCollectionDraft}=await import('./server-v2/collection-report.mjs');return json({...buildCollectionDraft(id,a,b,locale),preview:true});}
+    catch{return deny('분야별 원고 생성에 실패했습니다.',500);}
+   }
    // International manuscripts are never offered through a public payment/report endpoint.
    // Only the preexisting, secret-gated owner preview may generate them.
    if(data?.locale!==undefined){
