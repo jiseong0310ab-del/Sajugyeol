@@ -437,19 +437,19 @@ const DATA={
  "decade": [
   "decadeMix",
   [
-   "향후 10개 세운에서 육합·동일 지지 표시가 상대적으로 많이 나타나요. 편안함과 익숙함을 되돌아보는 상징적 질문으로 활용할 수 있어요.",
-   "향후 10개 세운에서 육충 표시가 더 두드러져요. 변화가 예정됐다는 뜻은 아니며 계획을 재검토하는 상징으로 활용해 보세요.",
-   "향후 10개 세운에는 여러 관계가 섞여 있어요. 특정 해의 길흉 점수 대신 각 해의 전통적 관계를 비교해 보세요."
+   "향후 10년 중 처음 세 해에서 먼저 나타나는 합충·동일 지지 표식은 육합 또는 동일 지지예요. 편안함과 익숙함을 돌아보는 상징으로 활용해 보세요.",
+   "향후 10년 중 처음 세 해에서 먼저 나타나는 합충·동일 지지 표식은 육충이에요. 예정된 사건이 아니라 계획을 재검토하는 상징으로 활용해 보세요.",
+   "향후 10년 중 처음 세 해에는 대표 육합·육충·동일 지지 표식이 없어요. 길흉 점수 대신 각 해의 전통적 십성 관계를 비교해 보세요."
   ],
   [
-   "Harmony or matching markers are more frequent in the next ten annual symbols. Use them as prompts about comfort and familiarity.",
-   "Clash markers are more frequent in the next ten annual symbols. This does not schedule an event; use it to reflect on adapting plans.",
-   "The next ten annual symbols show mixed relations. Compare the traditional markers rather than scoring years as lucky or unlucky."
+   "In the first three years of the ten-year window, the earliest notable branch marker is harmony or a match. Use it as a prompt about comfort and familiarity.",
+   "In the first three years of the ten-year window, the earliest notable branch marker is a clash. This is not a scheduled event; use it to reflect on adapting plans.",
+   "No simple harmony, clash or matching marker appears in the first three years of the ten-year window. Compare the annual stem relations rather than scoring years as lucky or unlucky."
   ],
   [
-   "今後10年の年運の象徴では六合・同支が比較的多く見られます。安心や慣れを振り返る問いにしましょう。",
-   "今後10年の年運の象徴では六冲が目立ちます。出来事の予告ではなく、計画を見直す手がかりにしましょう。",
-   "今後10年の年運には複数の関係があります。吉凶点数ではなく、伝統的な関係を比べましょう。"
+   "今後10年の最初の3年に現れる最初の主要な支の関係は六合または同支です。安心や慣れを振り返る問いにしましょう。",
+   "今後10年の最初の3年に現れる最初の主要な支の関係は六冲です。出来事の予告ではなく、計画を見直す手がかりにしましょう。",
+   "今後10年の最初の3年には単純な六合・六冲・同支がありません。吉凶の点数ではなく、年の天干の関係を比べましょう。"
   ]
  ],
  "lifetime": [
@@ -489,8 +489,8 @@ function getFacts(a,b,core,t){
  stem('annualGroup',t.annual,3,a.day.s);relation('natalRelation',t.month+' / '+t.day,a.month,a.day);relation('annualRelation',t.annual,a.day,{b:7});
  const ps=[a.year,a.month,a.day,...(a.hour?[a.hour]:[])],visible=[a.year.s,a.month.s,...(a.hour?[a.hour.s]:[])],roots=ps.map(p=>ROOT[p.b]),n=[...visible,...roots].filter(s=>group(core.tenGod(a.day.s,s))===2).length;
  set('wealth',n===0?0:n===1?1:2,t.wealth+' '+n+'/'+(visible.length+roots.length)+(a.hour?'':' · '+t.unknown));
- const series=annualRows(a,core,t),harm=series.filter(x=>x.relation==='same'||x.relation==='harmony').length,clash=series.filter(x=>x.relation==='clash').length;
- set('decadeMix',harm>clash?0:clash>harm?1:2,t.decade+' · '+series.slice(0,3).map(x=>x.year+' '+x.sign+' '+x.label).join(' / ')+' · '+t.cycle);
+ const series=annualRows(a,core,t),first=series.slice(0,3).find(x=>x.relation!=='neutral');
+ set('decadeMix',first?relIndex(first.relation):2,t.decade+' · '+series.slice(0,3).map(x=>x.year+' '+x.sign+' '+x.label).join(' / ')+' · '+t.cycle);
  if(b){relation('pairDay',t.pairDay,a.day,b.day);relation('pairMonth',t.pairMonth,a.month,b.month);stem('aToB',t.forward,b.day.s,a.day.s);stem('bToA',t.reverse,a.day.s,b.day.s);const diff=mod(Math.floor(b.day.s/2)-Math.floor(a.day.s/2),5);set('pairElement',diff===0?0:diff===1||diff===4?1:2,t.element+' '+STEM[a.day.s]+' ↔ '+STEM[b.day.s]+' · '+t.direction);}
  return out;
 }
