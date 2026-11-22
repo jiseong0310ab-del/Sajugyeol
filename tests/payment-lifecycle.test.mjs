@@ -31,7 +31,9 @@ function fakeDatabase(){
     const row=rows.get(args[1]);if(row?.status===args[2])row.mul_no=args[0];
    }else if(sql.includes('last_event_at=?')){
     const row=rows.get(args[3]);
-    if(row?.mul_no===args[4]&&(!row.last_event_at||row.last_event_at<args[5])){
+    const newer=!row?.last_event_at||row.last_event_at<args[5];
+    const sameSecondCancel=args[6]==='cancelled'&&row?.last_event_at===args[7]&&row?.status!=='cancelled';
+    if(row?.mul_no===args[4]&&(newer||sameSecondCancel)){
      row.status=args[0];row.last_event_at=args[1];
     }
    }else if(sql.includes("status='cancelled'")){
@@ -79,10 +81,14 @@ test('simulated PayApp lifecycle: purchase, confirmed unlock, cancellation lock,
   assert.equal(unlocked.status,200);
   assert.equal((await unlocked.json()).sections.length,16);
 
+  // Approval and cancellation in the same second: arrival order is unknown, so cancellation wins.
   const cancelled=await handler.fetch(payappFeedback(firstId,'456','9',stamp),env);
   assert.equal(cancelled.status,200);
-  // A same-second cancellation is considered a duplicate by the timestamp guard.
-  // Generate the next valid second to verify the expected revocation path.
+  assert.equal(rows.get(firstId).status,'cancelled','A same-second cancellation must revoke access');
+  assert.equal((await lookup()).status,402,'Cancelled orders must lose access');
+  // A replayed same-second approval must not reopen the cancelled order.
+  assert.equal(await (await handler.fetch(payappFeedback(firstId,'456','4',stamp),env)).text(),'SUCCESS');
+  assert.equal(rows.get(firstId).status,'cancelled');
   const nextStamp=new Date(Date.now()+9*3600000+1000).toISOString().replace(/[-:T.Z]/g,'').slice(0,14);
   assert.equal((await handler.fetch(payappFeedback(firstId,'456','9',nextStamp),env)).status,200);
   assert.equal(rows.get(firstId).status,'cancelled');

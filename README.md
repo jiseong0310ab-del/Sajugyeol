@@ -1,8 +1,25 @@
-# 사주결 — PayApp 결제 연동을 위한 GitHub 배포 준비본
+# 사주밀서 四柱密書 (구 사주결) — PayApp 결제 연동을 위한 GitHub 배포 준비본
 
 **상태: 실제 가맹점 연결과 라이브 테스트 전. 결제 비활성화가 기본값입니다.**
 
 출시 전 남은 확인 항목과 무료 공개/유료 판매의 분리 기준은 [`LAUNCH_READINESS.md`](./LAUNCH_READINESS.md)를 참조하세요.
+
+## 2026-11-22 브랜드 변경: 사주결 → 사주밀서
+
+- **바뀐 것 (고객에게 보이는 이름):** 모든 페이지 제목·로고·푸터·OG 태그·공유 문구·안내문, PayApp 상품명(`사주밀서 프리미엄 종합 감정서 17개 장`, `사주밀서 두 사람의 심층 합혼서 16개 장`), 영어 `SAJU MILSEO` / `Saju Milseo`, 일본어 `四柱密書`. 받침이 없어진 만큼 조사도 는/가/를로 고쳤습니다.
+- **일부러 그대로 둔 것 (내부 식별자):** PayApp 통보 태그 `SAJUGYEOL_10000`, 브라우저 저장 키 `sajugyeol_*`, 구매 식별 해시 접두어 `sajugyeol-person-v1`, 헤더 `X-Sajugyeol-Preview-Key`, Worker 이름 `sajugyeol`, D1 `sajugyeol-orders`. 바꾸면 이미 저장된 구매 기록·결제 통보·현재 URL이 끊깁니다. 테스트(`tests/brand-and-layout.test.mjs`)가 이를 고정합니다.
+- **운영자가 직접 할 일:** 새 도메인 구입 후 Worker에 Custom Domain 연결 → `canonical`·`sitemap.xml`·`robots.txt`의 `sajugyeol.dark-smoke-6a9b.workers.dev` 교체, 새 고객 문의 메일 개설 후 `sajugyeol1@gmail.com` 교체, Search Console에 새 도메인 등록, (선택) GitHub 저장소 이름 변경, 상표 출원 검토(45류).
+- 함께 고친 기존 버그: 영어·일본어 궁합 폼에서 legend의 float 때문에 생년월일 입력 칸 그리드가 0px로 접혀 연·월·일 입력이 사실상 보이지 않던 문제(모든 화면 폭)를 `clear:both`로 수정했습니다.
+
+## 2026-11-22 운영 안정성 보강
+
+- **결제 요청 남용 방지:** `/api/create-checkout`에 IP별 Rate Limiting 바인딩(`CHECKOUT_LIMITER`). 초과 시 D1·PayApp을 건드리기 전에 429를 반환합니다.
+- **같은 초의 승인·취소:** 도착 순서를 알 수 없으므로 취소를 우선해 열람권을 회수합니다. 같은 초의 승인 통보가 다시 와도 취소된 주문은 열리지 않습니다.
+- **통보 처리 중 DB 오류:** 주문 조회 실패 시 런타임 500 대신 `FAIL`(503)을 반환해 PayApp 재통보를 받을 수 있게 했습니다.
+- **미결제 주문 자동 삭제:** 매일 Cron으로 결제되지 않은 90일 경과 주문을 삭제합니다(위 배포 절 참조). 개인정보 안내에 같은 기준을 적었습니다.
+- **관리자 미리보기:** 요청 본문을 스트림에서 4KB로 제한합니다.
+- **미확인 사항:** PayApp 통보의 `responsedate`/`hash` 형식, 그리고 `responsedate`가 재통보마다 갱신되는지는 실계정 통보 원문으로 확인해야 합니다. 서명이 `userid+responsedate`만 덮는다면 ±20분 시간창이 유일한 재전송 방어이므로 넓히지 않았습니다.
+- **개인정보 성격:** 주문 행의 출생연도+네 기둥만으로 생일이 약 2시간 범위까지 특정되므로, 주문 DB 전체를 출생정보로 취급합니다. `subjectKey`에 브라우저별 salt를 넣는 방안은 결제 후 다른 브라우저(인앱→외부 브라우저)로 복귀했을 때의 구매 인식을 깨뜨려 적용하지 않았습니다.
 
 ## 2026-11-15 출시 안전성 점검
 
@@ -32,14 +49,17 @@
 **품질 상태:** 브라우저/서버의 코드 문법과 여러 명식 예시/시간미상/관심사별 보고서 생성을 점검했습니다.
 실제 페이앱 승인 거래, 결제 취소, 클라우드 실배포와 모든 출생연도 경계의 완전한 검증은 아직 끝나지 않았습니다.
 
-## GitHub/Cloudflare 자동 배포
+## GitHub/Cloudflare 자동 배포 (Workers + 정적 자산)
 
-1. GitHub에 `sajugyeol`이라는 **private** 저장소를 만든 뒤 파일을 저장소 루트에 업로드합니다.
-2. Cloudflare `Workers & Pages → Create application → Pages → Connect to Git`에서 저장소를 선택합니다. 기존 Direct Upload 프로젝트는 Git 연결로 전환할 수 없어서 새 프로젝트가 필요합니다.
-3. 빌드 명령을 쓰지 않고(비워두기), 빌드 출력 디렉터리를 `.`로 설정합니다. `_worker.js`는 Pages Advanced Mode에서 동작합니다.
-4. Cloudflare `Storage & databases → D1`에서 DB를 만들고, D1 콘솔에서 `schema.sql`을 실행합니다.
-5. Pages 프로젝트 `Settings → Bindings`에서 D1 binding을 **DB** 이름으로 연결하고 재배포합니다.
-6. Pages 프로젝트 `Settings → Variables and Secrets`에서 아래 값을 등록합니다. API/비밀키는 **Secret**으로 저장하며 GitHub에 넣지 않습니다.
+현재 배포 형태는 **Cloudflare Workers + Static Assets**입니다 (`wrangler.jsonc`의 `main`·`assets`, 주소 `*.workers.dev`). 예전 Pages Advanced Mode 안내는 더 이상 사용하지 않습니다.
+
+1. GitHub **private** 저장소의 루트에 파일을 둡니다. 빌드 단계는 없습니다.
+2. Cloudflare `Workers & Pages → Worker sajugyeol → Settings → Build`에서 GitHub 저장소를 연결합니다(Workers Builds). 빌드 명령은 비워두고 배포 명령은 기본값 `npx wrangler deploy`를 사용합니다. `main` 브랜치에 병합되면 자동 배포됩니다.
+3. `wrangler.jsonc`가 다음을 선언하므로 대시보드에서 따로 연결하지 않습니다.
+   - D1 `sajugyeol-orders` → 바인딩 이름 **DB**. 테이블은 자동 생성되지 않으므로 D1 콘솔에서 `schema.sql`을 1회 실행합니다(또는 `npx wrangler d1 execute sajugyeol-orders --remote --file=schema.sql`).
+   - Rate Limiting 바인딩 **CHECKOUT_LIMITER**: `POST /api/create-checkout`을 IP당 60초 8회로 제한(Cloudflare 위치별 근사치). 바인딩이 없거나 오류가 나면 제한 없이 통과합니다.
+   - Cron `17 18 * * *` (매일 03:17 KST): `paid_at`이 없는 대기·미결제 취소 주문을 생성 90일 후 삭제합니다. 결제 완료·환불 주문은 거래 기록으로 남깁니다. 기간은 `_worker.js`의 `UNPAID_ORDER_RETENTION_DAYS`이며, 바꾸면 `index.html` 개인정보 안내 문구도 함께 고칩니다.
+4. `Worker → Settings → Variables and Secrets`에서 아래 값을 등록합니다. API/비밀키는 **Secret**으로 저장하며 GitHub에 넣지 않습니다. `keep_vars: true`이므로 배포가 대시보드 변수를 지우지 않습니다.
 
 | 변수명 | 설명 |
 |---|---|
@@ -135,7 +155,7 @@
 ### B. 결제 서비스 실행 확인
 1. `/api/health`에서 `dbBound`, `ordersTableReady`, `storageReady`가 true인 것은 D1 준비 확인입니다. `paymentReady=true`는 구성값이 있다는 뜻이며 PG의 실제 승인 성공을 보증하지 않습니다.
 2. 페이앱 심사·정산 자격, 실판매 법적 고지, 이전 노출된 인증키의 재발급이 완료되면 `ENABLE_PAYMENTS=true`, `LEGAL_READY=true`를 적용합니다. 미완료 시 false로 유지합니다.
-3. 테스트/실결제는 사주결 사이트에서 무료 명식을 계산한 후 **10,000원 결제하기** → 휴대전화번호 입력 → 결제창 진입 순서로 확인합니다. 외부 결제창 URL까지 도달한 단계는 **결제 요청 성공**일 뿐, 실제 승인 성공이 아닙니다.
+3. 테스트/실결제는 사주밀서 사이트에서 무료 명식을 계산한 후 **10,000원 결제하기** → 휴대전화번호 입력 → 결제창 진입 순서로 확인합니다. 외부 결제창 URL까지 도달한 단계는 **결제 요청 성공**일 뿐, 실제 승인 성공이 아닙니다.
 4. 페이앱 측에서 사전 승인된 테스트 결제나 허용된 실거래를 수행했으면 결제 완료 통보로 D1 orders가 `paid`가 되는지 확인합니다.
 5. 해당 구매자 브라우저에서 전체 17개 장과 목차가 자동으로 표시되는지 확인합니다. 환불·취소 시 접근이 차단되는지도 확인합니다.
 6. D1 주문 조회(구매 토큰은 출력하지 말 것): `SELECT order_id,status,amount,mul_no,created_at,paid_at FROM orders ORDER BY created_at DESC LIMIT 5;`

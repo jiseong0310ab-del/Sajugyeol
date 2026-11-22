@@ -1,4 +1,4 @@
-/* SAJUGYEOL: international, browser-side Four Pillars preview.
+/* SAJU MILSEO: international, browser-side Four Pillars preview.
  * UTC solar terms shared with the Korean calculator. Birth-place historical IANA
  * rules, longitude and approximate equation-of-time correction are explicit.
  * Convention: apparent solar day starts at midnight. Schools vary; at 23:00
@@ -33,7 +33,7 @@ const LABELS={
   nonexistent:'This local clock time did not exist because of a historic clock change. Check the birth record.',ambiguous:'Your local birth time occurred twice due to a daylight-saving clock change. Choose the first or second occurrence below.',
   ready:'Your Korean Saju chart',note:'Year and month use UTC solar-term timestamps and historic birthplace time zone rules. Day and hour follow the selected convention.',
   methodLabel:'Day and hour calculation',clockMode:'Korean site method — recorded local date, DST-adjusted time',solarMode:'Apparent solar time — longitude and equation of time',
-  clockNote:'Korean birth charts match the existing Korean Sajugyeol clock-time convention. Other time zones use estimated historical DST corrections.',
+  clockNote:'Korean birth charts match the existing Korean Saju Milseo clock-time convention. Other time zones use estimated historical DST corrections.',
   solarNote:'This approximate solar-time convention may produce a different day/hour pillar from the Korean clock-time method.',
   balance:'Five-element overview',balanceNote:'Counts use the visible Heavenly Stem and the principal hidden Stem in each recorded pillar. They are not a score, diagnosis, or prediction.',monthNote:'The month pillar is associated with social roles and your environment. Compare its outward stem and the principal hidden stem rather than assuming they mean the same thing.',
   hourUnknown:'Unknown',year:'Year pillar',month:'Month pillar',day:'Day pillar',hour:'Hour pillar',dayMaster:'Your Day Master',
@@ -189,7 +189,7 @@ function calculate(birth){
  const apparent=correction===null?null:new Date(instant+correction*60000);
  let refDate=apparent||new Date(instant),minute=apparent?apparent.getUTCHours()*60+apparent.getUTCMinutes():720,dstMinutes=0;
  if(method==='clock'){
-  // Preserves the existing Korean Sajugyeol clock-time convention in Asia/Seoul.
+  // Preserves the existing Korean Saju Milseo clock-time convention in Asia/Seoul.
   // Outside Korea, standard-time difference is estimated from January/July.
   refDate=new Date(Date.UTC(y,m-1,d));
   if(zone==='Asia/Seoul'&&Array.isArray(window.SAJU_GLOBAL_KOREA_TZ)){

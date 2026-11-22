@@ -1,4 +1,4 @@
-/* Sajugyeol international experience — deliberately isolated from the Korean checkout. */
+/* Saju Milseo international experience — deliberately isolated from the Korean checkout. */
 :root{color-scheme:dark;--ink:#f6ecd9;--muted:#b6bab3;--gold:#e2bc75;--line:#786348;--bg:#07151c;--panel:#102832;--paper:#efe0c7;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP","Apple SD Gothic Neo",sans-serif}
 *,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 75% 0,#263638 0,#07151c 540px);color:var(--ink);font:16px/1.8 var(--sans)}
 a{color:inherit}button,input,select{font:inherit}button{cursor:pointer}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f6cc7e;outline-offset:3px}
