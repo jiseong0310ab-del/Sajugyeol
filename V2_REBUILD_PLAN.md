@@ -24,3 +24,6 @@ Status: private development branch; no production checkout or entitlement claim.
 
 ## Love editorial milestone
 - Server-only love collection draft: six chapters, core interpretation, behavioral signals, practical exercise and chart evidence per chapter; five-year symbolic annual timeline for marriage and next relationship. Three locales. The module is excluded from public static assets. It is not connected to a customer or admin route yet and is not an access-control implementation. Other five collections still need paid drafts; all drafts need editorial and browser QA before sale.
+
+## All collection drafts
+32/32 editorial drafts in three languages; non-love chapters contain free chart anchor, unique scenario, second chart comparison, limitations and practical exercise. Annual solar-month and ten annual-year tables are explicit (not personal Daewoon). These are short editorial foundations, not final $15–20 commercial quality. Payment and identity remain disabled; production preview is free only.
