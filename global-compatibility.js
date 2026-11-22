@@ -190,6 +190,13 @@ function render(a,b){
  }
  const toc=$('pair-premium-toc');toc.replaceChildren();
  for(let i=0;i<t.chapters.length;i++)toc.append(create('li',null,String(i+1).padStart(2,'0')+' · '+t.chapters[i]));
+ const checkout=$('pair-checkout');
+ if(checkout){
+  checkout.replaceChildren(); // a recalculated pair must never reuse the previous pair's buy panel
+  const pick=c=>c?{s:c.s,b:c.b}:null,chart=c=>({year:pick(c.year),month:pick(c.month),day:pick(c.day),hour:pick(c.hour)});
+  window.SajuGlobalCheckout?.attach({locale:lang,kind:'compatibility',container:checkout,
+   getRequest:()=>({product:'compatibility',pair:{a:chart(a),b:chart(b),relationshipType:type}})});
+ }
  out.hidden=false;out.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function initializePerson(prefix){

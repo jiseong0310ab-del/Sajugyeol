@@ -2014,6 +2014,75 @@ async function purgeStaleUnpaidOrders(env){
   .bind('-'+UNPAID_ORDER_RETENTION_DAYS+' days').run();
  return result?.meta?.changes??0;
 }
+// ── International paid reports (EN/JA) via Gumroad license keys ─────────────────────────────
+// Gumroad is merchant of record: it takes the card payment, handles overseas VAT/sales tax and
+// emails the buyer a license key. We never see card data or e-mail addresses. A key is verified
+// server-side on EVERY unlock (refunds/chargebacks revoke access), bound to the first chart it
+// opens, and stored only as a one-way hash. One product/price covers either report type.
+const GLOBAL_PRICE_USD=12;
+const GLOBAL_LICENSE_TABLE="CREATE TABLE IF NOT EXISTS global_licenses (license_hash TEXT PRIMARY KEY, sale_id TEXT, product TEXT NOT NULL CHECK(product IN ('personal','compatibility')), input TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','revoked')), created_at TEXT NOT NULL DEFAULT (datetime('now')), last_opened_at TEXT)";
+const GLOBAL_UNLOCK_MESSAGES={
+ en:{off:'International checkout is not available right now.',origin:'Request not allowed.',busy:'Too many attempts. Please wait a minute and try again.',
+  size:'Request too large.',bad:'Invalid request.',key:'Please paste the license key from your Gumroad receipt.',
+  invalid:'This license key was not found for the Saju Milseo report. Please copy it again from your Gumroad receipt.',
+  refunded:'This purchase was refunded or disputed, so the report can no longer be opened.',
+  unreachable:'We could not reach Gumroad to verify your key. Please try again in a moment.',
+  chart:'Calculate your chart on this page first, then enter your key to open the report for that chart.',
+  storage:'Your key is valid, but we could not open the report right now. Please try again shortly.',generate:'The report could not be generated. Please contact us.'},
+ ja:{off:'現在、海外向けの購入はご利用いただけません。',origin:'許可されていないリクエストです。',busy:'試行回数が多すぎます。1分ほど待ってからもう一度お試しください。',
+  size:'リクエストが大きすぎます。',bad:'リクエストが正しくありません。',key:'Gumroadの領収メールにあるライセンスキーを貼り付けてください。',
+  invalid:'このライセンスキーは四柱密書の鑑定書として確認できませんでした。Gumroadの領収メールから再度コピーしてください。',
+  refunded:'このご購入は返金または異議申し立て済みのため、鑑定書を開くことはできません。',
+  unreachable:'Gumroadでキーを確認できませんでした。少し時間をおいて再度お試しください。',
+  chart:'先にこのページで命式を計算してから、キーを入力してください。その命式の鑑定書が開きます。',
+  storage:'キーは有効ですが、現在鑑定書を開けません。しばらくしてから再度お試しください。',generate:'鑑定書を作成できませんでした。お問い合わせください。'}
+};
+function globalSaleConfig(env){
+ let buyUrl=null;
+ try{
+  const u=new URL(String(env.GUMROAD_PRODUCT_URL||''));
+  if(u.protocol==='https:'&&(u.hostname==='gumroad.com'||u.hostname.endsWith('.gumroad.com')))buyUrl=u.href;
+ }catch{}
+ const productId=typeof env.GUMROAD_PRODUCT_ID==='string'&&/^[A-Za-z0-9_=-]{4,80}$/.test(env.GUMROAD_PRODUCT_ID)?env.GUMROAD_PRODUCT_ID:null;
+ return {enabled:Boolean(env.ENABLE_GLOBAL_PAYMENTS==='true'&&env.DB&&buyUrl&&productId),buyUrl,productId};
+}
+async function verifyGumroadLicense(productId,licenseKey){
+ let response;
+ try{
+  response=await fetch('https://api.gumroad.com/v2/licenses/verify',{method:'POST',
+   headers:{'Content-Type':'application/x-www-form-urlencoded'},
+   body:new URLSearchParams({product_id:productId,license_key:licenseKey,increment_uses_count:'false'}).toString()});
+ }catch{return {state:'unreachable'};}
+ let data=null;try{data=await response.json();}catch{}
+ if(response.status===404||(response.status<500&&data?.success===false))return {state:'invalid'};
+ if(!response.ok||data?.success!==true||!data.purchase||typeof data.purchase!=='object')return {state:'unreachable'};
+ const p=data.purchase,saleId=String(p.sale_id||p.id||'').slice(0,64)||null;
+ if(p.product_id&&p.product_id!==productId)return {state:'invalid'};
+ if(p.refunded===true||p.chargebacked===true||(p.disputed===true&&p.dispute_won!==true))return {state:'revoked',saleId};
+ return {state:'valid',saleId};
+}
+function globalUnlockInput(data){
+ if(data?.product==='personal'){
+  const pillars=cleanPillars(data.pillars);
+  const concern=['general','career','money','relationships','family','later'].includes(data.concern)?data.concern:'general';
+  return pillars?{product:'personal',input:{pillars,concern}}:null;
+ }
+ if(data?.product==='compatibility'){
+  const a=cleanPillars(data.pair?.a),b=cleanPillars(data.pair?.b),relationshipType=data.pair?.relationshipType;
+  return a&&b&&COMPAT_RELATION_TYPES.has(relationshipType)?{product:'compatibility',input:{a,b,relationshipType}}:null;
+ }
+ return null;
+}
+function globalReportFor(product,input,locale){
+ if(product==='compatibility'){
+  const a=cleanPillars(input?.a),b=cleanPillars(input?.b);
+  if(!a||!b||!COMPAT_RELATION_TYPES.has(input?.relationshipType))throw Error('BAD_STORED_INPUT');
+  return internationalCompatibilityReport({a,b,relationshipType:input.relationshipType},locale);
+ }
+ const pillars=cleanPillars(input?.pillars);
+ if(!pillars)throw Error('BAD_STORED_INPUT');
+ return internationalPersonalReport(pillars,locale,{concern:input.concern});
+}
 export default {
  async scheduled(controller,env,ctx){
   ctx.waitUntil(purgeStaleUnpaidOrders(env).catch(()=>0));
@@ -2045,8 +2114,8 @@ export default {
    raw=input.text;
    let data;
    try{data=JSON.parse(raw)}catch{return deny('잘못된 입력 형식입니다.')}
-   // International manuscripts are never offered through a public payment/report endpoint.
-   // Only the preexisting, secret-gated owner preview may generate them.
+   // International manuscripts are served only here (secret-gated owner preview) and through
+   // /api/global-unlock after a Gumroad license key is verified server-side.
    if(data?.locale!==undefined){
     if(data.locale!=='en'&&data.locale!=='ja')return deny('지원하지 않는 검수 언어입니다.');
     if(data.product==='compatibility'){
@@ -2206,6 +2275,62 @@ export default {
    p=cleanPillars(p);
    if(!p)return deny('보고서 명식 입력 정보 오류',503);
    return json({...report(p,pro),subjectKey:typeof pro?.subjectKey==='string'?pro.subjectKey:null});
+  }
+  if(path==='/api/global-config' && request.method==='GET'){
+   const cfg=globalSaleConfig(env);
+   return json({enabled:cfg.enabled,priceUsd:GLOBAL_PRICE_USD,buyUrl:cfg.enabled?cfg.buyUrl:null});
+  }
+  if(path==='/api/global-unlock' && request.method==='POST'){
+   const cfg=globalSaleConfig(env);
+   const lang=url.searchParams.get('lang')==='ja'?'ja':'en';
+   let m=GLOBAL_UNLOCK_MESSAGES[lang];
+   if(!cfg.enabled)return deny(m.off,503);
+   const origin=request.headers.get('origin');if(origin&&origin!==url.origin)return deny(m.origin,403);
+   // Same per-IP limiter as Korean checkout: every attempt costs a Gumroad API call.
+   if(env.CHECKOUT_LIMITER){
+    let limited=false;
+    try{limited=!(await env.CHECKOUT_LIMITER.limit({key:'unlock:'+(request.headers.get('cf-connecting-ip')||'unknown')})).success;}catch{}
+    if(limited)return deny(m.busy,429);
+   }
+   const body=await readBoundedBody(request,8192);if(body.tooLarge)return deny(m.size,413);
+   let data;try{data=JSON.parse(body.text)}catch{return deny(m.bad)}
+   const locale=data?.locale==='ja'?'ja':data?.locale==='en'?'en':null;
+   if(!locale)return deny(m.bad);
+   m=GLOBAL_UNLOCK_MESSAGES[locale];
+   const licenseKey=String(data?.licenseKey||'').trim();
+   if(!/^[A-Za-z0-9-]{8,64}$/.test(licenseKey))return deny(m.key);
+   const verdict=await verifyGumroadLicense(cfg.productId,licenseKey);
+   if(verdict.state==='unreachable')return deny(m.unreachable,502);
+   if(verdict.state==='invalid')return deny(m.invalid,404);
+   const db=env.DB,hash=await sha256('gumroad-license-v1|'+licenseKey.toUpperCase());
+   // The table is created on first use, so enabling global sales needs no manual migration.
+   const withTable=async fn=>{
+    try{return await fn();}
+    catch(e){if(!/no such table/i.test(String(e?.message||e)))throw e;await db.prepare(GLOBAL_LICENSE_TABLE).run();return await fn();}
+   };
+   const selectRow=()=>db.prepare('SELECT product,input,status FROM global_licenses WHERE license_hash=?').bind(hash).first();
+   if(verdict.state==='revoked'){
+    try{await withTable(()=>db.prepare("UPDATE global_licenses SET status='revoked' WHERE license_hash=?").bind(hash).run());}catch{}
+    return deny(m.refunded,403);
+   }
+   const submitted=globalUnlockInput(data);
+   let row;
+   try{
+    row=await withTable(selectRow);
+    if(!row){
+     if(!submitted)return deny(m.chart);
+     await db.prepare('INSERT INTO global_licenses (license_hash,sale_id,product,input) VALUES (?,?,?,?) ON CONFLICT(license_hash) DO NOTHING')
+      .bind(hash,verdict.saleId,submitted.product,JSON.stringify(submitted.input)).run();
+     row=await selectRow(); // re-read: a concurrent first unlock may have bound the key first
+    }
+   }catch{return deny(m.storage,503)}
+   if(!row)return deny(m.storage,503);
+   if(row.status!=='active')return deny(m.refunded,403);
+   let stored;try{stored=JSON.parse(row.input);}catch{return deny(m.storage,503)}
+   try{await db.prepare("UPDATE global_licenses SET last_opened_at=datetime('now') WHERE license_hash=?").bind(hash).run();}catch{}
+   let report;try{report=globalReportFor(row.product,stored,locale);}catch{return deny(m.generate,500)}
+   const matchesThisChart=Boolean(submitted&&submitted.product===row.product&&JSON.stringify(submitted.input)===JSON.stringify(stored));
+   return json({...report,purchased:true,product:row.product,matchesThisChart});
   }
   if(path.startsWith('/api/'))return deny('지원하지 않는 API입니다.',404);
   return env.ASSETS.fetch(request);

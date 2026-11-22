@@ -1,7 +1,7 @@
 /* SAJU MILSEO international premium manuscript reader.
  * Client-side presentation only: this module NEVER fetches manuscripts, stores keys,
- * unlocks content, or initiates payment. Owner review is the only caller until a
- * separately reviewed server-authorized international purchase flow exists.
+ * unlocks content, or initiates payment. Callers: the owner review page (preview:true)
+ * and global-checkout.js after the server verified a Gumroad license (purchased:true).
  */
 (()=>{
 'use strict';
@@ -11,6 +11,7 @@ const MESSAGES={
   copy:'Copy manuscript',copied:'Copied',copyFailed:'Copy unavailable',
   print:'Print / Save PDF',answers:'Questions answered in this reading',
   complete:'Complete manuscript',known:'Recorded pillars',unavailable:'Not for sale · Owner preview only',
+  purchasedTag:'YOUR SAJU MILSEO READING',purchasedMeta:'One-time purchase · license verified',
   disclaimer:'Traditional Korean Saju is symbolic cultural interpretation, not scientific diagnosis or a guarantee of life events.'
  },
  ja:{
@@ -18,6 +19,7 @@ const MESSAGES={
   copy:'本文をコピー',copied:'コピーしました',copyFailed:'コピーできませんでした',
   print:'印刷・PDF保存',answers:'この鑑定文で考える問い',
   complete:'鑑定原稿の全文',known:'確認できた柱',unavailable:'販売前・管理者のみ閲覧可能',
+  purchasedTag:'あなたの四柱密書 鑑定書',purchasedMeta:'一回購入 · ライセンス確認済み',
   disclaimer:'韓国式四柱（サジュ）は文化的・象徴的な読み解きです。科学的な診断や将来の出来事の保証ではありません。'
  }
 };
@@ -29,7 +31,7 @@ const element=(tag,cls,content)=>{
 };
 function validate(data){
  const expected=data?.kind==='international-personal'?17:data?.kind==='international-compatibility'?16:0;
- if(!expected||!MESSAGES[data.locale]||data.preview!==true||
+ if(!expected||!MESSAGES[data.locale]||(data.preview!==true&&data.purchased!==true)||
   !Array.isArray(data.sections)||data.sections.length!==expected||
   !data.sections.every(s=>typeof s?.title==='string'&&s.title.trim()&&
                             typeof s?.text==='string'&&s.text.trim()))throw Error('INVALID_MANUSCRIPT');
@@ -55,7 +57,8 @@ function render(data,target){
  target.setAttribute('lang',locale);
  target.classList.add('premium-reader');
  const cover=element('header','premium-cover');
- const eyebrow=element('p','premium-overline',t.review);
+ const purchased=data.purchased===true&&data.preview!==true;
+ const eyebrow=element('p','premium-overline',purchased?t.purchasedTag:t.review);
  const name=element('h3','premium-cover-title',data.title||t.complete);
  const subtitle=element('p','premium-cover-subtitle',data.subtitle||'');
  const meta=element('div','premium-cover-meta');
@@ -63,7 +66,7 @@ function render(data,target){
  if(Number.isInteger(data.methodology?.knownPillars)){
   meta.append(element('span','',t.known+': '+data.methodology.knownPillars+'/4'));
  }
- meta.append(element('span','',t.unavailable));
+ meta.append(element('span','',purchased?t.purchasedMeta:t.unavailable));
  cover.append(eyebrow,name,subtitle,meta);
  target.append(cover);
  if(data.quickAnswers?.length){

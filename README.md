@@ -37,6 +37,32 @@ UPDATE orders SET status = 'paid', paid_at = datetime('now'), updated_at = datet
 
 구매자 화면이 상태 확인을 멈췄다면 같은 브라우저에서 같은 출생정보를 다시 입력합니다. 그러면 "구매한 17개 장 다시 열기"가 나타납니다. 이후 PayApp 통보가 정상 도착하더라도 같은 주문에 같은 상태를 다시 기록할 뿐이라 안전합니다.
 
+## 글로벌 유료 개시 런북 (영어·일본어, Gumroad, $12)
+
+**구조:** Gumroad가 판매자(Merchant of Record)로서 카드·PayPal 결제와 해외 세금을 처리하고, 구매자에게 **라이선스 키**를 메일로 보냅니다. 구매자가 EN/JA 페이지에 키를 붙여 넣으면 서버(`/api/global-unlock`)가 Gumroad API로 키를 검증하고 보고서를 엽니다.
+- 환불·카드 분쟁 여부도 **열 때마다** 다시 확인합니다.
+- 키는 처음 연 명식(개인 17장 또는 궁합 16장)에 고정됩니다. 같은 키로 어느 기기에서든 다시 열 수 있습니다.
+- 저장하는 것은 키의 해시, 명식 기호, 판매 ID뿐입니다. 이메일과 생년월일은 저장하지 않습니다.
+- PayApp·한국어 결제와는 완전히 분리되어 있습니다.
+
+1. **Gumroad 가입**(개인 가능) 후 정산 수단(PayPal 또는 지원되는 은행)을 등록합니다.
+2. **상품 만들기**
+   - 예: "Saju Milseo — Full Korean Saju Report (English / 日本語)", 가격 **$12**, 일회성.
+   - 상품 하나로 개인 또는 궁합 보고서 **하나**가 열립니다.
+   - 설명과 Content에 "구매 후 영수증의 라이선스 키를 사주밀서 EN/JA 페이지에 붙여 넣으면 열립니다"를 적습니다.
+3. 상품 설정에서 **license key 생성**을 켜고, 표시되는 **product ID**를 복사합니다.
+4. Cloudflare `Worker sajugyeol → Settings → Variables and Secrets`에 Variable로 등록합니다. 모두 비밀값은 아닙니다.
+   - `ENABLE_GLOBAL_PAYMENTS=true`
+   - `GUMROAD_PRODUCT_ID=<product ID>`
+   - `GUMROAD_PRODUCT_URL=https://<계정>.gumroad.com/l/<상품주소>` (gumroad.com 주소만 허용)
+5. **테이블:** `global_licenses`는 첫 열람 때 자동 생성됩니다. `schema.sql`에도 같은 정의가 있습니다.
+6. **본인 시험:** `/en.html`에서 명식 계산 → "Buy on Gumroad"로 실제 구매 → 영수증 키 입력 → 17장 열림 확인. 이후 Gumroad에서 환불하고, 같은 키로 다시 열 때 막히는지(403) 확인합니다.
+7. **끄기:** `ENABLE_GLOBAL_PAYMENTS=false`로 바꾸면 EN/JA 페이지가 기존 "판매 전" 안내로 돌아갑니다. 이미 구매한 키도 열리지 않으니 재개 시 고지가 필요합니다.
+
+- 화면 문구의 환불 기준(14일 내 수정 또는 전액 환불)과 문의 메일은 `global-checkout.js`의 `T`·`SUPPORT_EMAIL`에 있습니다.
+- 표시 가격 `$12`는 `_worker.js`의 `GLOBAL_PRICE_USD`이므로 Gumroad 가격과 반드시 같게 맞춥니다.
+- EN/JA 페이지는 아직 `noindex`(검색 비노출)입니다. 검색 공개는 별도 작업입니다.
+
 ## 2026-11-22 운영 안정성 보강
 
 - **결제 요청 남용 방지:** `/api/create-checkout`에 IP별 Rate Limiting 바인딩(`CHECKOUT_LIMITER`). 초과 시 D1·PayApp을 건드리기 전에 429를 반환합니다.

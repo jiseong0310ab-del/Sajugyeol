@@ -99,7 +99,10 @@ test('preview protects payment, birth data and print output scope',()=>{
   const page=read(locale+'.html');
   assert.match(page,/name="robots" content="noindex,nofollow"/);
   assert.match(page,/global-premium-teaser\.js/);
-  assert.doesNotMatch(page,/global-premium-reader\.js|api\/admin-preview|api\/create-checkout/);
+  // Public pages may show a purchased report only through the Gumroad-verified checkout module.
+  assert.match(page,/global-premium-reader\.js/);
+  assert.match(page,/global-checkout\.js/);
+  assert.doesNotMatch(page,/api\/admin-preview|api\/create-checkout|X-Sajugyeol-Preview-Key/);
  }
  assert.match(read('global-premium-reader.css'),/\.premium-chapter\[hidden\],\.premium-chapter\{display:block!important/);
 });

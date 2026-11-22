@@ -1,5 +1,7 @@
 /* Public, chart-aware preview of what the international 17-chapter product covers.
- * Deliberately contains no protected premium paragraphs and no payment requests.
+ * Deliberately contains no protected premium paragraphs and makes no requests itself.
+ * When global sales are enabled, global-checkout.js swaps the "not available" line
+ * for the Gumroad buy panel (see attach() below).
  */
 (()=>{
 'use strict';
@@ -81,6 +83,11 @@ function render(chart,locale,target){
  const locked=document.createElement('p');locked.className='global-paid-unavailable';locked.textContent=out.locked;
  wrap.append(eyebrow,title,subtitle,list,locked);
  target.append(wrap);
+ if(window.SajuGlobalCheckout){
+  const pick=c=>c?{s:c.s,b:c.b}:null;
+  window.SajuGlobalCheckout.attach({locale,kind:'personal',container:wrap,replace:locked,subtitle,eyebrow,
+   getRequest:()=>({product:'personal',pillars:{year:pick(chart.year),month:pick(chart.month),day:pick(chart.day),hour:pick(chart.hour)}})});
+ }
  return wrap;
 }
 window.SajuPremiumTeaser={build,render};

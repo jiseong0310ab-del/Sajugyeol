@@ -65,3 +65,21 @@ a{color:inherit}button,input,select{font:inherit}button{cursor:pointer}a:focus-v
 .global-paid-outline-list p{font-size:13px;color:#dfdbd3;line-height:1.85;margin:4px 0;overflow-wrap:anywhere}
 .global-paid-outline .global-paid-unavailable{margin:20px 0 0;border:1px solid #826b45;border-radius:10px;padding:11px 13px;background:#0c2029;color:#f3dab0!important;font-weight:750}
 @media(max-width:690px){.global-paid-outline{padding:19px 14px}.global-paid-outline-list{gap:10px}}
+/* International paid unlock (global-checkout.js) */
+.global-buy-panel{margin:22px 0 0;padding:20px clamp(14px,3vw,24px);border:1px solid #c9a76a;border-radius:14px;background:#0b1f27}
+.global-buy-panel h4{margin:0 0 6px;font-size:19px;color:#f7dda5}
+.global-buy-price{margin:0 0 12px;font-weight:800;color:#fff3d5}
+.global-buy-steps{margin:0 0 16px;padding:0 0 0 22px;display:grid;gap:6px;color:#d9d5c8;font-size:14px;line-height:1.7}
+.global-buy-button{display:block;text-align:center;min-height:54px;padding:15px 18px;border-radius:999px;border:1px solid #f7dda5;background:linear-gradient(140deg,#f9e8b8,#d8ad62);color:#1b1408;font-weight:850;text-decoration:none}
+.global-buy-button:focus-visible,.global-key-input:focus-visible{outline:3px solid #fff3d5;outline-offset:2px}
+.global-key-form{margin:18px 0 6px}
+.global-key-form .global-field span{display:block;margin:0 0 6px;font-size:13px;color:#e9d29f;font-weight:750}
+.global-key-input{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;text-transform:uppercase}
+.global-key-submit{margin-top:12px;background:#0b1f27;color:#f7dda5}
+.global-purchased-report{margin:26px 0 0}
+.global-reopen h2{margin-top:0}
+@media print{
+ body.has-purchased-report *{visibility:hidden}
+ body.has-purchased-report .global-purchased-report:not([hidden]),body.has-purchased-report .global-purchased-report:not([hidden]) *{visibility:visible}
+ body.has-purchased-report .global-purchased-report:not([hidden]){position:absolute;left:0;top:0;width:100%;margin:0}
+}

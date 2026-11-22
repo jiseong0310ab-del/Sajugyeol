@@ -13,3 +13,16 @@ CREATE TABLE IF NOT EXISTS orders (
   paid_at TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_orders_mul_no ON orders(mul_no);
+
+-- International (EN/JA) paid reports sold through Gumroad license keys.
+-- The Worker also creates this table automatically on the first unlock.
+-- Stores only a one-way hash of the license key and the chart symbols (no birth date, no e-mail).
+CREATE TABLE IF NOT EXISTS global_licenses (
+  license_hash TEXT PRIMARY KEY,
+  sale_id TEXT,
+  product TEXT NOT NULL CHECK(product IN ('personal','compatibility')),
+  input TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','revoked')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  last_opened_at TEXT
+);
