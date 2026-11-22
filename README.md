@@ -1,6 +1,40 @@
 # 사주밀서 四柱密書 (v2)
 
-**상태:** v2가 홈(`/`)입니다. 6개 분야 32개 주제를 3개 언어로 무료 미리보기할 수 있고, 유료 결제와 열람 권한은 아직 구현 전입니다. 설계와 단계는 [`V2_REBUILD_PLAN.md`](./V2_REBUILD_PLAN.md), 원고 설계는 [`V2_CONTENT_RECIPES.md`](./V2_CONTENT_RECIPES.md)에 있습니다.
+**상태:** v2가 홈(`/`)입니다. 6개 분야 32개 주제. 한국어는 명식 기반 무료 풀이(주제마다 3개 장 + 2027 미리보기 + 잠긴 장 목록)와 분야별 유료 심층 감정서가 있고, 국내 결제는 PayApp(원화)로 연결되어 있습니다. 결제 화면은 Cloudflare 설정(아래 "v2 결제 켜기")을 마쳐야 열립니다. 영어·일본어 무료 풀이는 기존 미리보기 문장이며, 해외 결제(USD)는 아직 열지 않았습니다.
+
+## v2 가격
+
+| 상품 | 국내 (PayApp, 원) | 해외 (USD, 표시만) |
+|---|---|---|
+| 사랑과 운명 · 재물 · 일과 적성 · 나 자신 | 19,900 | $19.99 |
+| 관계와 궁합 · 미래의 흐름 | 24,900 | $24.99 |
+| 여섯 분야 전체 | 59,000 | $59.99 |
+
+가격은 `v2/catalog.mjs`의 `priceKrw`(원)과 `price`(USD 센트)에서 바꿉니다. 결제 금액은 서버가 이 표로 정하며 브라우저가 보낸 금액은 쓰지 않습니다.
+
+## v2 결제 켜기 (Cloudflare 대시보드 → Workers → sajugyeol → Settings → Variables and Secrets)
+
+| 이름 | 종류 | 값 |
+|---|---|---|
+| `PAYAPP_USERID` | Secret | 페이앱 판매자 아이디 |
+| `PAYAPP_LINKKEY` | Secret | 페이앱 연동 KEY |
+| `PAYAPP_LINKVAL` | Secret | 페이앱 연동 VALUE |
+| `PAYAPP_REQUEST_KEY` | Secret | 페이앱 결제 통보 검증 KEY |
+| `ENTITLEMENT_SECRET` | Secret | 32자 이상 임의 문자열 (예: `openssl rand -hex 32`). **출시 후 바꾸지 마세요**: 바꾸면 구매자 쿠키와 복구 코드가 모두 무효가 됩니다 |
+| `ENABLE_PAYMENTS` | Text | `true` |
+| `LEGAL_READY` | Text | `true` (판매자 정보·환불 안내를 확인한 뒤) |
+
+- 키는 GitHub나 `wrangler.jsonc`에 넣지 않습니다.
+- D1 `v2_orders` 테이블은 첫 요청 때 자동으로 만들어집니다(`schema.sql`에도 같은 정의가 있음).
+- 페이앱 판매자 관리자에서 따로 설정할 주소는 없습니다. 결제마다 통보 주소(`/api/v2/payapp-feedback`)와 복귀 주소를 함께 보냅니다.
+- 실제 출시 전 1회 시험: 본인 휴대폰으로 19,900원 결제 → 감정서 열림·복구 코드 확인 → 페이앱 관리자에서 결제 취소 → 새로고침 시 열람이 막히는지 확인.
+- 문제 확인: `npx wrangler tail`에서 `v2_payapp_rejected`(페이앱이 거절한 이유가 함께 기록됨), `v2_checkout_storage` 로그를 봅니다.
+
+**결제 흐름:** 무료 풀이 → 가격 보기 → 휴대전화번호·동의 → 페이앱 결제창 → 결제 통보(서명·금액·주문 검증) → 사이트로 돌아오면 결제 확인 → 서명된 HttpOnly 쿠키(`milseo_ent`)에 주문이 기록되고 12자리 복구 코드 표시 → 그 분야(전체권이면 여섯 분야) 감정서 열람. 쿠키를 읽을 때마다 D1의 주문 상태를 다시 확인하므로 결제 취소·환불 통보가 오면 열람이 닫힙니다. 감정서는 결제할 때의 명식으로 고정되고, 전체권으로 궁합 분야를 처음 열 때 상대 명식이 한 번 고정됩니다.
+
+**저장하는 것:** 명식 간지, 대운용 성별·출생연도·대운 시작 나이, 상품·금액·결제 상태, 확인용 해시. 생년월일·출생시각·출생지·이름·휴대전화번호는 저장하지 않습니다.
+
+**아직 필요한 것:** 판매자 주소(전자상거래 표시 의무 항목) — 현재 운영자명·전화·이메일만 표시됩니다.
 
 ## 현재 구조 (2026-11-22 v1 종료 후)
 
@@ -9,8 +43,9 @@
 | `index.html`, `v2/` | v2 홈과 앱(`app.mjs`), 분야·주제 목록(`catalog.mjs`), 무료 미리보기 문장, 디자인과 그림 |
 | `v2/saju-core.mjs` | **공통 계산 모듈**(브라우저와 서버 공용). 십성, 지장간, 12운성, 합충형, 원진, 신살, 삼재, 배우자 별, 오행 분포, 대운, 세운 10년, 2027 월운, 음력 변환. v1과 같은 결과가 나오도록 테스트로 고정 |
 | `global-saju.js`, `global-calendar-data.js`, `lunar-calendar-data.js` | 출생 시각·시간대·절기로 명식 계산, 절기 표, 한국 음력 표(v1에서 옮김) |
-| `server-v2/` | 유료 원고 초안(공개 자산에서 제외). 관리자 미리보기에서만 생성 |
-| `_worker.js` | API. `/api/admin-preview`(관리자 전용), `/api/health`. v1 보고서 생성 함수는 v2 원고의 재료로 그대로 보존 |
+| `v2/reading-engine.mjs`, `v2/content/ko/free.mjs` | 무료 풀이 엔진과 한국어 무료 원고(공개) |
+| `server-v2/` | 유료 원고(`content/ko/paid.mjs`), 분야별 조립(`premium-engine.mjs`), 결제·열람 API(`payments.mjs`). 공개 자산에서 제외 |
+| `_worker.js` | API. `/api/v2/*`(결제·열람, `server-v2/payments.mjs`), `/api/admin-preview`(관리자 전용), `/api/health`. v1 보고서 생성 함수는 v2 원고의 재료로 그대로 보존 |
 | `_redirects` | v1 주소를 v2 홈으로 301 이동 (`/en.html` → `/?lang=en` 등) |
 | `tests/fixtures/v1-korean-pillars.json` | v1 한국 계산기 결과 612건. v2 계산이 똑같은지 매 테스트마다 확인 |
 
@@ -22,8 +57,6 @@
 **v1에서 삭제한 것:**
 - v1 페이지와 스크립트
 - PayApp 결제 요청·통보 API, 유료 보고서 API, 미결제 주문 정리 Cron
-
-PayApp 연동 코드는 git 기록(`4b6386c` 이전)과 로컬 백업 브랜치에 남아 있어, v2 결제를 만들 때 옮겨 쓸 수 있습니다.
 
 검증 명령: `node --test tests/*.test.*`
 

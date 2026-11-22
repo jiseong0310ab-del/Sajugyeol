@@ -1,0 +1,159 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import worker from '../_worker.js';
+
+let DatabaseSync=null;
+try{({DatabaseSync}=await import('node:sqlite'));}catch{}
+
+// Minimal D1 over node:sqlite: prepare().bind().run()/first()/all().
+function d1(){
+ const db=new DatabaseSync(':memory:');
+ const stmt=(sql,args=[])=>({
+  bind:(...next)=>stmt(sql,next),
+  async run(){const r=db.prepare(sql).run(...args);return {success:true,meta:{changes:r.changes}};},
+  async first(){return db.prepare(sql).get(...args)??null;},
+  async all(){return {results:db.prepare(sql).all(...args)};}
+ });
+ return {prepare:sql=>stmt(sql),raw:db};
+}
+const root='https://milseo.test';
+const sha=s=>createHash('sha256').update(s).digest('hex');
+const seoulNow=()=>{const d=new Date(Date.now()+9*3600000);return d.toISOString().replace(/[-:T]/g,'').slice(0,14);};
+const chart={year:{s:6,b:6},month:{s:4,b:2},day:{s:6,b:6},hour:{s:2,b:2},meta:{sex:'female',birthYear:1990,startYears:4.3}};
+const partner={year:{s:8,b:2},month:{s:0,b:2},day:{s:1,b:7},hour:null,meta:{sex:'male',birthYear:1992,startYears:7}};
+const env=db=>({DB:db,PAYAPP_USERID:'seller',PAYAPP_LINKKEY:'k'.repeat(30),PAYAPP_LINKVAL:'v'.repeat(30),PAYAPP_REQUEST_KEY:'r'.repeat(20),ENTITLEMENT_SECRET:'e'.repeat(40),ENABLE_PAYMENTS:'true',LEGAL_READY:'true',ASSETS:{fetch(){return new Response('asset')}}});
+const post=(path,body,headers={})=>new Request(root+path,{method:'POST',headers:{'Content-Type':'application/json',Origin:root,...headers},body:JSON.stringify(body)});
+const cookieOf=res=>(res.headers.get('set-cookie')||'').split(';')[0];
+function payappStub(calls){
+ return async(url,init)=>{
+  assert.equal(url,'https://api.payapp.kr/oapi/v2');
+  const form=new URLSearchParams(init.body);calls.push(form);
+  return new Response('state=1&mul_no='+(1000+calls.length)+'&payurl='+encodeURIComponent('https://payapp.kr/L/abc'+calls.length));
+ };
+}
+function feedback(e,form,state,stamp=seoulNow()){
+ const body=new URLSearchParams({userid:e.PAYAPP_USERID,linkkey:e.PAYAPP_LINKKEY,linkval:e.PAYAPP_LINKVAL,responsedate:stamp,hash:sha(e.PAYAPP_USERID+stamp+e.PAYAPP_REQUEST_KEY),
+  var1:form.get('var1'),var2:form.get('var2'),price:form.get('price'),mul_no:form.get('mul'),pay_state:state});
+ return new Request(root+'/api/v2/payapp-feedback',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString()});
+}
+async function buy(e,calls,product='love',extra={}){
+ const res=await worker.fetch(post('/api/v2/checkout',{product,locale:'ko',phone:'010-1234-5678',a:chart,...extra}),e);
+ assert.equal(res.status,200,await res.clone().text());
+ const out=await res.json(),form=calls.at(-1);form.set('mul',String(1000+calls.length));
+ return {out,form};
+}
+
+test('checkout is closed until payments, legal notice and secrets are all set',async()=>{
+ const db=DatabaseSync?d1():{};
+ for(const change of [{ENABLE_PAYMENTS:'false'},{LEGAL_READY:'false'},{ENTITLEMENT_SECRET:'short'},{PAYAPP_REQUEST_KEY:''}]){
+  const res=await worker.fetch(post('/api/v2/checkout',{product:'love',phone:'01012345678',a:chart}),{...env(db),...change});
+  assert.equal(res.status,503);
+ }
+ const config=await (await worker.fetch(new Request(root+'/api/v2/config'),{...env(db),ENABLE_PAYMENTS:'false'})).json();
+ assert.deepEqual(config.payments,{krw:false,usd:false});
+});
+
+test('Korean checkout: KRW price, PayApp request, verified feedback, cookie access to that collection only',{skip:!DatabaseSync&&'node:sqlite unavailable'},async()=>{
+ const db=d1(),e=env(db),calls=[],realFetch=globalThis.fetch;globalThis.fetch=payappStub(calls);
+ try{
+  assert.equal((await worker.fetch(post('/api/v2/checkout',{product:'love',phone:'01012345678',a:chart},{Origin:'https://evil.test'}),e)).status,403);
+  assert.equal((await worker.fetch(post('/api/v2/checkout',{product:'love',phone:'12345',a:chart}),e)).status,400);
+  assert.equal((await worker.fetch(post('/api/v2/checkout',{product:'relationships',phone:'01012345678',a:chart}),e)).status,400,'compatibility needs two charts');
+  const {out,form}=await buy(e,calls);
+  assert.equal(form.get('price'),'19900');
+  assert.equal(form.get('var2'),'MILSEO_love_19900');
+  assert.equal(form.get('recvphone'),'01012345678');
+  assert.equal(form.get('feedbackurl'),root+'/api/v2/payapp-feedback');
+  assert.match(form.get('returnurl'),new RegExp('^'+root+'/\\?order='+out.orderId+'&claim=[0-9a-f]{64}$'));
+  assert.match(form.get('goodname'),/사랑과 운명/);
+  const stored=db.raw.prepare('SELECT * FROM v2_orders').get();
+  assert.equal(stored.amount,19900);assert.equal(stored.currency,'KRW');
+  assert.doesNotMatch(stored.chart,/1234|5678|phone/,'no phone number stored');
+  assert.notEqual(stored.claim_hash,out.claim,'claim token stored only as a hash');
+
+  // Unpaid: claim reports pending, reading is refused.
+  let res=await worker.fetch(post('/api/v2/claim',{orderId:out.orderId,claim:out.claim}),e);
+  assert.deepEqual(await res.json(),{status:'pending'});
+  // Forged or mismatched feedback is rejected.
+  const bad=new URLSearchParams(form);bad.set('price','100');
+  assert.equal(await (await worker.fetch(feedback(e,bad,'4'),e)).text(),'FAIL');
+  const forged=feedback({...e,PAYAPP_REQUEST_KEY:'wrong'},form,'4');
+  assert.equal((await worker.fetch(forged,e)).status,403);
+  const stale=feedback(e,form,'4','20200101000000');
+  assert.equal((await worker.fetch(stale,e)).status,403);
+  // Real approval.
+  assert.equal(await (await worker.fetch(feedback(e,form,'4'),e)).text(),'SUCCESS');
+  assert.equal(db.raw.prepare('SELECT status FROM v2_orders').get().status,'paid');
+
+  assert.equal((await worker.fetch(post('/api/v2/claim',{orderId:out.orderId,claim:'0'.repeat(64)}),e)).status,404,'wrong claim token');
+  res=await worker.fetch(post('/api/v2/claim',{orderId:out.orderId,claim:out.claim}),e);
+  const claimed=await res.json(),cookie=cookieOf(res);
+  assert.equal(claimed.status,'paid');
+  assert.match(claimed.recoveryCode,/^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+  assert.match(res.headers.get('set-cookie'),/HttpOnly/);assert.match(res.headers.get('set-cookie'),/Secure/);assert.match(res.headers.get('set-cookie'),/Path=\/api\/v2/);
+
+  const ent=await (await worker.fetch(new Request(root+'/api/v2/entitlements',{headers:{cookie}}),e)).json();
+  assert.deepEqual(ent.orders.map(o=>o.collections),[['love']]);
+  res=await worker.fetch(post('/api/v2/reading',{orderId:out.orderId,collection:'love',locale:'ko'},{cookie}),e);
+  assert.equal(res.status,200);
+  const paid=await res.json();
+  assert.equal(paid.collection,'love');assert.equal(paid.topics.length,6);
+  assert.ok(paid.topics.every(t=>t.sections.length>=5));
+  // The cookie opens love only, needs the signature, and the order id alone is not enough.
+  assert.equal((await worker.fetch(post('/api/v2/reading',{orderId:out.orderId,collection:'wealth',locale:'ko'},{cookie}),e)).status,403);
+  assert.equal((await worker.fetch(post('/api/v2/reading',{orderId:out.orderId,collection:'love',locale:'ko'}),e)).status,403);
+  const [name,value]=cookie.split('=');const tampered=name+'='+value.split('.')[0]+'.'+'0'.repeat(64);
+  assert.equal((await worker.fetch(post('/api/v2/reading',{orderId:out.orderId,collection:'love',locale:'ko'},{cookie:tampered}),e)).status,403);
+
+  // Recovery code re-opens the purchase in a fresh browser.
+  assert.equal((await worker.fetch(post('/api/v2/recover',{code:'AAAA-AAAA-AAAA'}),e)).status,404);
+  res=await worker.fetch(post('/api/v2/recover',{code:claimed.recoveryCode.toLowerCase().replace(/-/g,' ')}),e);
+  assert.equal(res.status,200);
+  const fresh=cookieOf(res);
+  assert.equal((await worker.fetch(post('/api/v2/reading',{orderId:out.orderId,collection:'love',locale:'ko'},{cookie:fresh}),e)).status,200);
+
+  // Refund/cancel notice revokes access, and a late approval cannot re-open it.
+  assert.equal(await (await worker.fetch(feedback(e,form,'9',seoulNow()),e)).text(),'SUCCESS');
+  assert.equal(db.raw.prepare('SELECT status FROM v2_orders').get().status,'cancelled');
+  assert.equal(await (await worker.fetch(feedback(e,form,'4',seoulNow()),e)).text(),'SUCCESS');
+  assert.equal(db.raw.prepare('SELECT status FROM v2_orders').get().status,'cancelled');
+  assert.equal((await worker.fetch(post('/api/v2/reading',{orderId:out.orderId,collection:'love',locale:'ko'},{cookie}),e)).status,403);
+  const after=await worker.fetch(new Request(root+'/api/v2/entitlements',{headers:{cookie}}),e);
+  assert.deepEqual((await after.json()).orders,[]);
+  assert.match(after.headers.get('set-cookie')||'',/milseo_ent=/,'revoked ids are dropped from the cookie');
+ }finally{globalThis.fetch=realFetch;}
+});
+
+test('compatibility and complete pass: prices, pair binding and coverage',{skip:!DatabaseSync&&'node:sqlite unavailable'},async()=>{
+ const db=d1(),e=env(db),calls=[],realFetch=globalThis.fetch;globalThis.fetch=payappStub(calls);
+ try{
+  const pair=await buy(e,calls,'relationships',{b:partner});
+  assert.equal(pair.form.get('price'),'24900');
+  const all=await buy(e,calls,'all-access');
+  assert.equal(all.form.get('price'),'59000');
+  for(const x of [pair,all])assert.equal(await (await worker.fetch(feedback(e,x.form,'4'),e)).text(),'SUCCESS');
+  let cookie='';
+  for(const x of [pair,all]){const res=await worker.fetch(post('/api/v2/claim',{orderId:x.out.orderId,claim:x.out.claim},cookie?{cookie}:{}),e);cookie=cookieOf(res);}
+  const ent=await (await worker.fetch(new Request(root+'/api/v2/entitlements',{headers:{cookie}}),e)).json();
+  assert.equal(ent.orders.length,2,'one cookie holds both purchases');
+  const read=(orderId,collection,extra={})=>worker.fetch(post('/api/v2/reading',{orderId,collection,locale:'ko',...extra},{cookie}),e);
+  assert.equal((await read(pair.out.orderId,'relationships')).status,200);
+  assert.equal((await read(pair.out.orderId,'love')).status,403,'compatibility purchase does not open love');
+  for(const id of ['love','wealth','career','self','future'])assert.equal((await read(all.out.orderId,id)).status,200,id);
+  assert.equal((await read(all.out.orderId,'relationships')).status,409,'complete pass asks for the partner once');
+  assert.equal((await read(all.out.orderId,'relationships',{b:partner})).status,200);
+  const other={...partner,day:{s:3,b:3}};
+  const again=await (await read(all.out.orderId,'relationships',{b:other})).json();
+  assert.deepEqual(again.order.b.day,partner.day,'the first partner stays bound');
+ }finally{globalThis.fetch=realFetch;}
+});
+
+test('payments module stays private and secrets never live in the repository',()=>{
+ const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
+ assert.match(read('.assetsignore'),/^server-v2\/\*\*$/m);
+ const config=read('wrangler.jsonc');
+ for(const secret of ['PAYAPP_LINKKEY','PAYAPP_LINKVAL','PAYAPP_REQUEST_KEY','ENTITLEMENT_SECRET'])assert.doesNotMatch(config,new RegExp(secret));
+ assert.match(read('schema.sql'),/CREATE TABLE IF NOT EXISTS v2_orders/);
+});

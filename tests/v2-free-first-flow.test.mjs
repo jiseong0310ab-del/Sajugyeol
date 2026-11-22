@@ -2,6 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import {rea
 import {chartSnapshot,topicInsight,annualPreview} from '../v2/reading-insight.mjs';
 import {DISCOVERY,searchTopics,suggestedTopics} from '../v2/discovery.mjs';
 import {lunarToSolar,luckDirection,startYearsFromTerms} from '../v2/saju-core.mjs';
+import {freeReading,supportsLocale} from '../v2/reading-engine.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 class Node{
  constructor(tag){this.tagName=tag;this.children=[];this.attrs={};this.listeners={};this.dataset={};this.hidden=false;this.value='';this.textContent='';}
@@ -23,12 +24,12 @@ test('functional free-first flow in all locales, price cleared on input change',
  const document={body:root,documentElement:{},getElementById:id=>nodes.get(id)||find(root,id),createElement:t=>new Node(t),createTextNode:s=>{let n=new Node('text');n.textContent=s;return n}};
  const window={scrollTo(){}};new Function('window',read('global-calendar-data.js'))(window);new Function('window','document',read('global-saju.js'))(window,undefined);
  const script=read('v2/app.mjs').replace(/^import .*;\s*$/gm,'');
- const context={document,window,location:{search:'?lang='+locale},URLSearchParams,Intl,categories,allPass,locales,findCategory,collectionPreview,chartSnapshot,topicInsight,annualPreview,DISCOVERY,searchTopics,suggestedTopics,lunarToSolar,luckDirection,startYearsFromTerms};
+ const context={document,window,location:{search:'?lang='+locale},URLSearchParams,Intl,categories,allPass,locales,findCategory,collectionPreview,chartSnapshot,topicInsight,annualPreview,DISCOVERY,searchTopics,suggestedTopics,lunarToSolar,luckDirection,startYearsFromTerms,freeReading,supportsLocale};
  vm.runInNewContext(script,context);
- const grid=nodes.get('category-grid'),panel=nodes.get('purchase-panel');assert.equal(grid.children.length,6);assert.doesNotMatch(visible(grid),/\$\s*\d|14\.99|49\.99/);grid.children[0].click();assert.equal(panel.hidden,true);assert.equal(panel.children.length,0);
+ const grid=nodes.get('category-grid'),panel=nodes.get('purchase-panel');assert.equal(grid.children.length,6);const price=locale==='ko'?/19,900원/:/\$19\.99/,all=locale==='ko'?/59,000원/:/\$59\.99/;assert.doesNotMatch(visible(grid),/\$\s*\d|원/);grid.children[0].click();assert.equal(panel.hidden,true);assert.equal(panel.children.length,0);
  for(const [id,v] of Object.entries({year:'1999',month:'5',day:'24',hour:'12',minute:'0',zone:'Asia/Seoul',fold:'0'}))document.getElementById('a-'+id).value=v;
- nodes.get('questions').children[2].click();nodes.get('reading-form').listeners.submit({preventDefault(){}});assert.equal(nodes.get('result').hidden,false);assert.equal(panel.hidden,false);assert.equal(nodes.get('form-stage').hidden,true);assert.match(visible(nodes.get('result')),new RegExp(categories[0].questions[2].title[locale]));assert.doesNotMatch(visible(panel),/14\.99|49\.99/);
- const toggle=panel.children.find(x=>x.tagName==='button');toggle.click();assert.match(visible(panel),/14\.99/);assert.match(visible(panel),/49\.99/);toggle.click();assert.doesNotMatch(visible(panel),/14\.99|49\.99/);
+ nodes.get('questions').children[2].click();nodes.get('reading-form').listeners.submit({preventDefault(){}});assert.equal(nodes.get('result').hidden,false);assert.equal(panel.hidden,false);assert.equal(nodes.get('form-stage').hidden,true);assert.match(visible(nodes.get('result')),new RegExp(categories[0].questions[2].title[locale]));if(locale==='ko'){const text=visible(nodes.get('result'));assert.match(text,/심층 감정서에서 이어지는 이야기/);assert.match(text,/이어지는 이야기 모두 열기/);assert.ok(text.length>1200,'Korean free reading is a full multi-section reading: '+text.length);}assert.doesNotMatch(visible(panel),price);
+ const toggle=panel.children.find(x=>x.tagName==='button');toggle.click();assert.match(visible(panel),price);assert.match(visible(panel),all);toggle.click();assert.doesNotMatch(visible(panel),price);
  const other=nodes.get('other-list').children[1];other.click();assert.equal(nodes.get('result').hidden,false);assert.equal(nodes.get('form-stage').hidden,true);assert.match(visible(nodes.get('result')),new RegExp(categories[2].questions[0].title[locale]));nodes.get('edit-birth').click();assert.equal(nodes.get('form-stage').hidden,false);assert.equal(nodes.get('result').hidden,true);assert.equal(panel.hidden,true);assert.equal(panel.children.length,0);
  }
 });
