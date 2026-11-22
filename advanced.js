@@ -1,4 +1,4 @@
-// SajuGyeol: explainable 12-unseong / branch relations (traditional classification)
+// Saju Milseo: explainable 12-unseong / branch relations (traditional classification)
 (()=>{'use strict';
 const S=['갑','을','병','정','무','기','경','신','임','계'],B=['자','축','인','묘','진','사','오','미','신','유','술','해'],U=['장생','목욕','관대','건록','제왕','쇠','병','사','묘','절','태','양'],START=[11,6,2,9,2,9,5,0,8,3];
 const PAIRS={육합:[[0,1],[2,11],[3,10],[4,9],[5,8],[6,7]],육충:[[0,6],[1,7],[2,8],[3,9],[4,10],[5,11]]};

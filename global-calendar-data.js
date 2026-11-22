@@ -1,4 +1,4 @@
-/* Shared astronomical solar-term timestamp table from Sajugyeol's existing calculator.
+/* Shared astronomical solar-term timestamp table from Saju Milseo's existing calculator.
  * Each array contains UTC Unix seconds for 12 seasonal Jie boundaries.
  * This is reference data only; selection of local true-solar-time convention
  * is implemented separately. Do not hand-edit these numbers.

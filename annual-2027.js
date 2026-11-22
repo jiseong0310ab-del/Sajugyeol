@@ -1,4 +1,4 @@
-/* 사주결 2027: 일주와 월별 절기 간지를 교차하는 무료 신년 감정. */
+/* 사주밀서 2027: 일주와 월별 절기 간지를 교차하는 무료 신년 감정. */
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -89,7 +89,7 @@
     const label=S[data.s]+B[data.b]+'('+H[data.s]+BH[data.b]+')';
     $('month-sub').textContent=(i+1)+'월 중순 기준 · '+label+' · '+data.boundary+'에 절입 전환';
     $('month-title').textContent=(i+1)+'월 · '+role.name+josa(role.name,'object')+' 읽는 편지';
-    $('month-story').textContent=`${MONTH_SCENES[i]}입니다. 그대의 일간 ${S[p.s]}(${H[p.s]})${josa(S[p.s],'subject')} 이 달의 천간 ${S[data.s]}을 만나면 ${g}, 지지 ${B[data.b]}의 본기를 만나면 ${root}${josa(root,'route')} 분류됩니다. 같은 달이라도 다른 일간에는 다른 이름의 해석이 붙습니다.\n\n[일과 돈에서 읽는 갈림길]\n${role.work} ${role.money} ${g===root?'월간과 지지 본기의 십성이 같으니 한 기준이 반복해 나타나는 장면을 살펴보십시오.':'월간의 십성 '+g+josa(g,'join')+' 지지 본기의 '+root+josa(root,'subject')+' 서로 다르므로, 두 기준 중 어떤 것을 먼저 적용해야 할지 구분해 보십시오.'}\n\n[관계와 마음의 자리]\n${j} ${role.bond}\n\n[12운성과 이번 달에 남길 질문]\n그대의 일간에서 ${B[data.b]}${josa(B[data.b],'topic')} 12운성 ${stage}, 곧 ${PHASE_NOTE[stage]}로 읽힙니다. “${role.ask}”에 직접 답을 적어 보십시오. 답을 쓰기 어렵다면 떠오른 실제 장면을 하나만 적어도 좋습니다.\n\n※ 이 달의 간지는 ${data.boundary} 이후를 기준으로 한 중순의 표식입니다. 절입 전에는 앞선 월주가 적용됩니다. ${data.year===2026?'1월은 입춘 전이므로 정미년이 아니라 병오년의 끝자락입니다. ':''}사주결의 편지는 미래 사건의 발생 여부를 예언하지 않습니다.`;
+    $('month-story').textContent=`${MONTH_SCENES[i]}입니다. 그대의 일간 ${S[p.s]}(${H[p.s]})${josa(S[p.s],'subject')} 이 달의 천간 ${S[data.s]}을 만나면 ${g}, 지지 ${B[data.b]}의 본기를 만나면 ${root}${josa(root,'route')} 분류됩니다. 같은 달이라도 다른 일간에는 다른 이름의 해석이 붙습니다.\n\n[일과 돈에서 읽는 갈림길]\n${role.work} ${role.money} ${g===root?'월간과 지지 본기의 십성이 같으니 한 기준이 반복해 나타나는 장면을 살펴보십시오.':'월간의 십성 '+g+josa(g,'join')+' 지지 본기의 '+root+josa(root,'subject')+' 서로 다르므로, 두 기준 중 어떤 것을 먼저 적용해야 할지 구분해 보십시오.'}\n\n[관계와 마음의 자리]\n${j} ${role.bond}\n\n[12운성과 이번 달에 남길 질문]\n그대의 일간에서 ${B[data.b]}${josa(B[data.b],'topic')} 12운성 ${stage}, 곧 ${PHASE_NOTE[stage]}로 읽힙니다. “${role.ask}”에 직접 답을 적어 보십시오. 답을 쓰기 어렵다면 떠오른 실제 장면을 하나만 적어도 좋습니다.\n\n※ 이 달의 간지는 ${data.boundary} 이후를 기준으로 한 중순의 표식입니다. 절입 전에는 앞선 월주가 적용됩니다. ${data.year===2026?'1월은 입춘 전이므로 정미년이 아니라 병오년의 끝자락입니다. ':''}사주밀서의 편지는 미래 사건의 발생 여부를 예언하지 않습니다.`;
   }
   $('form').addEventListener('submit',e=>{
     e.preventDefault();

@@ -1,4 +1,4 @@
-// SajuGyeol secure paid report gateway for Cloudflare Pages Advanced Mode.
+// Saju Milseo secure paid report gateway for Cloudflare Pages Advanced Mode.
 // Deploy this file with index.html. Never put PAYAPP_LINKKEY, PAYAPP_LINKVAL or PAYAPP_REQUEST_KEY in HTML.
 
 function buildSajuStories(p){
@@ -651,7 +651,7 @@ function fullCompatibilityReport(pair,analysisYear=2027){
  return {kind:'compatibility',title:n(a.day)+' × '+n(b.day)+' · 두 사람의 심층 합혼서',subtitle:'연·월·일'+(a.hour&&b.hour?'·시':'')+' 명식 교차 분석 · '+sections.length+'개 장 · '+year+'년 월별 지도'+(selectedContext?' · '+selectedContext.label+' 맞춤 해석':''),sections,basis:sections.at(-1).text,pair};
 }
 
-// 사주결 v6 · 명리 표준 기초 계산을 바탕으로 한 서사형 보고서.
+// 사주밀서 v6 · 명리 표준 기초 계산을 바탕으로 한 서사형 보고서.
 // 십성·지장간·합충·대운·세운은 명리학 관례에 따른 '분류'이며 결과를 보장하지 않습니다.
 const STEMS_HANJA = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
 const ZHI = ['자','축','인','묘','진','사','오','미','신','유','술','해'];
@@ -1263,7 +1263,7 @@ ${secG}의 관점에서 ${two.trial}. 동시에 ${focusTwo}. 2주차와 방법�
  });
 
  const subtitle=`일간 ${STEMS[me]}(${STEMS_HANJA[me]}) · 십성·지장간·합충·${daewoon?'대운·':''}3년 세운 · ${sections.length}개 장`;
- return {title:`${day.symbol}의 사주결 심층 감정서`,subtitle, sections, quickAnswers, methodology:{season,dayStem:STEMS[me],hidden:roots.length,tenGods:exposed.length+roots.length,daeun:!!daewoon,years:[thisYear,thisYear+1,thisYear+2]}};
+ return {title:`${day.symbol}의 사주밀서 심층 감정서`,subtitle, sections, quickAnswers, methodology:{season,dayStem:STEMS[me],hidden:roots.length,tenGods:exposed.length+roots.length,daeun:!!daewoon,years:[thisYear,thisYear+1,thisYear+2]}};
 }
 
 
@@ -1425,7 +1425,7 @@ const INTL_PREMIUM={
   }
  },
  ja:{
-  product:'韓国式・四柱結　個人鑑定書',compatProduct:'二人の命式を読む　韓国式・相性鑑定書',
+  product:'韓国式・四柱密書　個人鑑定書',compatProduct:'二人の命式を読む　韓国式・相性鑑定書',
   note:'四柱推命とつながる東アジアの伝統をもとにした象徴的な読み物です。科学的な性格診断、将来の出来事、金銭・健康・人間関係の結果を保証しません。',
   stems:['甲・陽木','乙・陰木','丙・陽火','丁・陰火','戊・陽土','己・陰土','庚・陽金','辛・陰金','壬・陽水','癸・陰水'],
   elements:['木','火','土','金','水'],
@@ -2130,7 +2130,7 @@ export default {
   const cancelUnissuedOrder=async()=>{
    try{const result=await env.DB.prepare("UPDATE orders SET status='cancelled',updated_at=datetime('now') WHERE order_id=? AND status='pending' AND mul_no IS NULL").bind(orderId).run();return result.success!==false;}catch{return false;}
   };
-   const form=new URLSearchParams({cmd:'payrequest',userid:env.PAYAPP_USERID,goodname:kind==='compatibility'?'사주결 두 사람의 심층 합혼서 16개 장':'사주결 프리미엄 밀서와 종합 감정서 17개 장',price:String(PRICE_KRW),recvphone:phone,
+   const form=new URLSearchParams({cmd:'payrequest',userid:env.PAYAPP_USERID,goodname:kind==='compatibility'?'사주밀서 두 사람의 심층 합혼서 16개 장':'사주밀서 프리미엄 종합 감정서 17개 장',price:String(PRICE_KRW),recvphone:phone,
     reqaddr:'0',feedbackurl:url.origin+'/api/payapp-feedback',returnurl:url.origin+(kind==='compatibility'?'/compatibility.html':'/')+'?access_token='+secret,
     var1:orderId,var2:'SAJUGYEOL_10000',smsuse:'n',checkretry:'y',openpaytype:'card,kakaopay,naverpay,tosspay,applepay,payco,smilepay,rbank'});
    let result;try{

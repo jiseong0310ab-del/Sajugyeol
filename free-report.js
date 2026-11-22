@@ -1,4 +1,4 @@
-/* 사주결 v7.3: 상세 무료 원국 해설. 모든 해석은 전통문화 기반. */
+/* 사주밀서 v7.3: 상세 무료 원국 해설. 모든 해석은 전통문화 기반. */
 (() => {
 'use strict';
 const root=document.getElementById('free-deep-report');

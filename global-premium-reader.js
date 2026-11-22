@@ -1,4 +1,4 @@
-/* SAJUGYEOL international premium manuscript reader.
+/* SAJU MILSEO international premium manuscript reader.
  * Client-side presentation only: this module NEVER fetches manuscripts, stores keys,
  * unlocks content, or initiates payment. Owner review is the only caller until a
  * separately reviewed server-authorized international purchase flow exists.
@@ -40,7 +40,7 @@ function validate(data){
 function plainText(data){
  validate(data);
  return [
-  data.title||'SAJUGYEOL',
+  data.title||'Saju Milseo',
   data.subtitle||'',
   ...(data.quickAnswers?.flatMap(q=>[q.question,q.answer])||[]),
   ...data.sections.flatMap(s=>[s.title,s.text]),

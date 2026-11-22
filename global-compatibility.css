@@ -6,6 +6,7 @@
 .pair-person{min-width:0;display:block;border:1px solid #725d43;border-radius:14px;padding:22px 18px;background:#0a2029}
 .pair-person legend{float:left;width:100%;font:700 19px/1.5 Georgia,"Noto Serif JP","Yu Mincho",serif;color:#efcb91;margin:0 0 17px}
 .pair-person .global-form-row{clear:both;margin-top:18px}
+.pair-person .global-grid{clear:both}
 .pair-person .global-grid{gap:8px}
 .pair-person .global-field{font-size:12px}
 .pair-person .global-control{padding:9px 8px;min-height:46px}

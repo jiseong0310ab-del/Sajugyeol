@@ -1,8 +1,15 @@
-# 사주결 — PayApp 결제 연동을 위한 GitHub 배포 준비본
+# 사주밀서 四柱密書 (구 사주결) — PayApp 결제 연동을 위한 GitHub 배포 준비본
 
 **상태: 실제 가맹점 연결과 라이브 테스트 전. 결제 비활성화가 기본값입니다.**
 
 출시 전 남은 확인 항목과 무료 공개/유료 판매의 분리 기준은 [`LAUNCH_READINESS.md`](./LAUNCH_READINESS.md)를 참조하세요.
+
+## 2026-11-22 브랜드 변경: 사주결 → 사주밀서
+
+- **바뀐 것 (고객에게 보이는 이름):** 모든 페이지 제목·로고·푸터·OG 태그·공유 문구·안내문, PayApp 상품명(`사주밀서 프리미엄 종합 감정서 17개 장`, `사주밀서 두 사람의 심층 합혼서 16개 장`), 영어 `SAJU MILSEO` / `Saju Milseo`, 일본어 `四柱密書`. 받침이 없어진 만큼 조사도 는/가/를로 고쳤습니다.
+- **일부러 그대로 둔 것 (내부 식별자):** PayApp 통보 태그 `SAJUGYEOL_10000`, 브라우저 저장 키 `sajugyeol_*`, 구매 식별 해시 접두어 `sajugyeol-person-v1`, 헤더 `X-Sajugyeol-Preview-Key`, Worker 이름 `sajugyeol`, D1 `sajugyeol-orders`. 바꾸면 이미 저장된 구매 기록·결제 통보·현재 URL이 끊깁니다. 테스트(`tests/brand-and-layout.test.mjs`)가 이를 고정합니다.
+- **운영자가 직접 할 일:** 새 도메인 구입 후 Worker에 Custom Domain 연결 → `canonical`·`sitemap.xml`·`robots.txt`의 `sajugyeol.dark-smoke-6a9b.workers.dev` 교체, 새 고객 문의 메일 개설 후 `sajugyeol1@gmail.com` 교체, Search Console에 새 도메인 등록, (선택) GitHub 저장소 이름 변경, 상표 출원 검토(45류).
+- 함께 고친 기존 버그: 영어·일본어 궁합 폼에서 legend의 float 때문에 생년월일 입력 칸 그리드가 0px로 접혀 연·월·일 입력이 사실상 보이지 않던 문제(모든 화면 폭)를 `clear:both`로 수정했습니다.
 
 ## 2026-11-22 운영 안정성 보강
 
@@ -148,7 +155,7 @@
 ### B. 결제 서비스 실행 확인
 1. `/api/health`에서 `dbBound`, `ordersTableReady`, `storageReady`가 true인 것은 D1 준비 확인입니다. `paymentReady=true`는 구성값이 있다는 뜻이며 PG의 실제 승인 성공을 보증하지 않습니다.
 2. 페이앱 심사·정산 자격, 실판매 법적 고지, 이전 노출된 인증키의 재발급이 완료되면 `ENABLE_PAYMENTS=true`, `LEGAL_READY=true`를 적용합니다. 미완료 시 false로 유지합니다.
-3. 테스트/실결제는 사주결 사이트에서 무료 명식을 계산한 후 **10,000원 결제하기** → 휴대전화번호 입력 → 결제창 진입 순서로 확인합니다. 외부 결제창 URL까지 도달한 단계는 **결제 요청 성공**일 뿐, 실제 승인 성공이 아닙니다.
+3. 테스트/실결제는 사주밀서 사이트에서 무료 명식을 계산한 후 **10,000원 결제하기** → 휴대전화번호 입력 → 결제창 진입 순서로 확인합니다. 외부 결제창 URL까지 도달한 단계는 **결제 요청 성공**일 뿐, 실제 승인 성공이 아닙니다.
 4. 페이앱 측에서 사전 승인된 테스트 결제나 허용된 실거래를 수행했으면 결제 완료 통보로 D1 orders가 `paid`가 되는지 확인합니다.
 5. 해당 구매자 브라우저에서 전체 17개 장과 목차가 자동으로 표시되는지 확인합니다. 환불·취소 시 접근이 차단되는지도 확인합니다.
 6. D1 주문 조회(구매 토큰은 출력하지 말 것): `SELECT order_id,status,amount,mul_no,created_at,paid_at FROM orders ORDER BY created_at DESC LIMIT 5;`
