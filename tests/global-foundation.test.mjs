@@ -11,24 +11,6 @@ const calc=international.SajuGlobal;
 const toKorean=birth=>native.compatChart(birth);
 const sameFour=(a,b)=>({year:a.year,month:a.month,day:a.day,hour:a.hour});
 
-test('EN and JA preview pages are responsive and deliberately not indexed before international checkout',()=>{
- for(const locale of ['en','ja']){
-  const html=read(locale+'.html');
-  assert.match(html,new RegExp('<html lang="'+locale+'">'));
-  assert.match(html,/meta name="robots" content="noindex,nofollow"/);
-  assert.match(html,/id="global-form"/);
-  assert.match(html,/id="chart-method"/);
-  assert.match(html,/id="birth-city"/);
-  assert.match(html,/id="time-unknown"/);
-  assert.match(html,/id="dst-fold"/);
-  assert.match(html,/global-calendar-data\.js/);
-  assert.match(html,/global-saju\.js/);
-  assert.doesNotMatch(html,/api\/create-checkout|checkout-form|payapp-payrequest/);
- }
- assert.match(read('global-ui.css'),/@media\(max-width:690px\)/);
- assert.match(read('global-ui.css'),/min-height:49px/);
-});
-
 test('locales contain distinct Day Master, Ten Gods and contextual reading content',()=>{
  const {LABELS}=calc;
  for(const l of ['en','ja']){

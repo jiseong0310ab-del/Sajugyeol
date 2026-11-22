@@ -17,7 +17,7 @@ class Node{
 const visible=n=>n.hidden?'':[n.textContent,...n.children.map(visible)].join(' ');
 test('functional free-first flow in all locales, price cleared on input change',()=>{
  for(const locale of locales){
- const root=new Node('body'),nodes=new Map;for(const m of read('v2/index.html').matchAll(/\bid="([^"]+)"/g)){const n=new Node('static');n.id=m[1];nodes.set(m[1],n);root.append(n)}
+ const root=new Node('body'),nodes=new Map;for(const m of read('index.html').matchAll(/\bid="([^"]+)"/g)){const n=new Node('static');n.id=m[1];nodes.set(m[1],n);root.append(n)}
  for(const id of ['detail','result','purchase-panel','owner-panel','other-collections','edit-birth'])nodes.get(id).hidden=true;
  const find=(n,id)=>n.id===id?n:n.children.map(x=>find(x,id)).find(Boolean);
  const document={body:root,documentElement:{},getElementById:id=>nodes.get(id)||find(root,id),createElement:t=>new Node(t),createTextNode:s=>{let n=new Node('text');n.textContent=s;return n}};

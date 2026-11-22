@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
 const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
-const app=read('v2/app.mjs'),page=read('v2/index.html');
+const app=read('v2/app.mjs'),page=read('index.html');
 
 test('v2 birth form offers Korean lunar (incl. leap month) and an optional sex field in all locales',()=>{
  assert.match(page,/<script defer src="\/lunar-calendar-data\.js"><\/script>/);
