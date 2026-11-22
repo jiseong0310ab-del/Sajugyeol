@@ -15,7 +15,7 @@ const visible=n=>n.hidden?'':[n.textContent,...n.children.map(visible)].join(' '
 test('functional free-first flow in all locales, price cleared on input change',()=>{
  for(const locale of locales){
  const root=new Node('body'),nodes=new Map;for(const m of read('v2/index.html').matchAll(/\bid="([^"]+)"/g)){const n=new Node('static');n.id=m[1];nodes.set(m[1],n);root.append(n)}
- for(const id of ['detail','result','purchase-panel','owner-panel'])nodes.get(id).hidden=true;
+ for(const id of ['detail','result','purchase-panel','owner-panel','other-collections','edit-birth'])nodes.get(id).hidden=true;
  const find=(n,id)=>n.id===id?n:n.children.map(x=>find(x,id)).find(Boolean);
  const document={body:root,documentElement:{},getElementById:id=>nodes.get(id)||find(root,id),createElement:t=>new Node(t),createTextNode:s=>{let n=new Node('text');n.textContent=s;return n}};
  const window={scrollTo(){}};new Function('window',read('global-calendar-data.js'))(window);new Function('window','document',read('global-saju.js'))(window,undefined);
@@ -24,8 +24,8 @@ test('functional free-first flow in all locales, price cleared on input change',
  vm.runInNewContext(script,context);
  const grid=nodes.get('category-grid'),panel=nodes.get('purchase-panel');assert.equal(grid.children.length,6);assert.doesNotMatch(visible(grid),/\$\s*\d|14\.99|49\.99/);grid.children[0].click();assert.equal(panel.hidden,true);assert.equal(panel.children.length,0);
  for(const [id,v] of Object.entries({year:'1999',month:'5',day:'24',hour:'12',minute:'0',zone:'Asia/Seoul',fold:'0'}))document.getElementById('a-'+id).value=v;
- nodes.get('reading-form').listeners.submit({preventDefault(){}});assert.equal(nodes.get('result').hidden,false);assert.equal(panel.hidden,false);assert.doesNotMatch(visible(panel),/14\.99|49\.99/);
+ nodes.get('questions').children[2].click();nodes.get('reading-form').listeners.submit({preventDefault(){}});assert.equal(nodes.get('result').hidden,false);assert.equal(panel.hidden,false);assert.equal(nodes.get('form-stage').hidden,true);assert.match(visible(nodes.get('result')),new RegExp(categories[0].questions[2].title[locale]));assert.doesNotMatch(visible(panel),/14\.99|49\.99/);
  const toggle=panel.children.find(x=>x.tagName==='button');toggle.click();assert.match(visible(panel),/14\.99/);assert.match(visible(panel),/49\.99/);toggle.click();assert.doesNotMatch(visible(panel),/14\.99|49\.99/);
- nodes.get('reading-form').listeners.input();assert.equal(panel.hidden,true);assert.equal(panel.children.length,0);
+ const other=nodes.get('other-list').children[1];other.click();assert.equal(nodes.get('result').hidden,false);assert.equal(nodes.get('form-stage').hidden,true);assert.match(visible(nodes.get('result')),new RegExp(categories[2].questions[0].title[locale]));nodes.get('edit-birth').click();assert.equal(nodes.get('form-stage').hidden,false);assert.equal(nodes.get('result').hidden,true);assert.equal(panel.hidden,true);assert.equal(panel.children.length,0);
  }
 });
