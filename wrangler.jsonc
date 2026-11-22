@@ -24,9 +24,6 @@
       "simple": { "limit": 8, "period": 60 }
     }
   ],
-  "triggers": {
-    "crons": ["17 18 * * *"]
-  },
   "previews": {
     "vars": {
       "ENABLE_PAYMENTS": "false",

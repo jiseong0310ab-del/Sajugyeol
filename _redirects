@@ -1,0 +1,22 @@
+# v1 was retired on 2026-11-22; its pages now point at the v2 home.
+/v2                       /          301
+/v2/                      /          301
+/v2/index.html            /          301
+/compatibility.html       /          301
+/compatibility            /          301
+/2027-fortune.html        /          301
+/2027-fortune             /          301
+/2027-newyear.html        /          301
+/2027-newyear             /          301
+/guide.html               /          301
+/guide                    /          301
+/global-owner-review.html /          301
+/global-owner-review      /          301
+/en.html                  /?lang=en  301
+/en                       /?lang=en  301
+/en-compatibility.html    /?lang=en  301
+/en-compatibility         /?lang=en  301
+/ja.html                  /?lang=ja  301
+/ja                       /?lang=ja  301
+/ja-compatibility.html    /?lang=ja  301
+/ja-compatibility         /?lang=ja  301

@@ -6,7 +6,6 @@ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const dataSource=read('global-calendar-data.js');
 const script=read('global-saju.js');
 const worker=read('_worker.js');
-const en=read('en.html'),ja=read('ja.html');
 const window={};
 new Function('window',dataSource)(window);
 new Function('window','document',script)(window,undefined);
@@ -72,25 +71,4 @@ test('English and Japanese free readings expose chart-derived five-element evide
  assert.match(script,/t\.balanceNote/);
  assert.match(script,/form\.addEventListener\('input'/);
  assert.match(script,/\$\('global-results'\)\.hidden=true/);
-});
-
-test('localized previews include birthplace time, method explanation and no checkout',()=>{
- for(const [page,lang] of [[en,'en'],[ja,'ja']]){
-  assert.match(page,new RegExp('<html lang="'+lang+'">'));
-  assert.match(page,/id="global-form"/);
-  assert.match(page,/id="birth-zone"/);
-  assert.match(page,/id="birth-longitude"/);
-  assert.match(page,/id="time-unknown"/);
-  assert.match(page,/id="chart-method"/);
-  assert.match(page,/id="dst-fold"/);
-  assert.match(page,/name="robots" content="noindex,nofollow"/);
-  assert.match(page,/\/global-calendar-data\.js/);
-  assert.match(page,/\/global-saju\.js/);
-  assert.match(page,/\/global-ui\.css/);
-  assert.doesNotMatch(page,/\/api\/create-checkout|id="buyer-phone"|id="pair-submit"/);
- }
- assert.equal(LABELS.en.masters.length,10);
- assert.equal(LABELS.ja.masters.length,10);
- assert.equal(LABELS.en.themes.length,10);
- assert.equal(LABELS.ja.themes.length,10);
 });

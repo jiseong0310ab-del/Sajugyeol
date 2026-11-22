@@ -14,11 +14,7 @@ jobs:
           node-version: '22'
       - run: node --check _worker.js
       - run: node --check global-saju.js
-      - run: node --check global-premium-reader.js
-      - run: node --check global-premium-teaser.js
-      - run: node --check global-free-editorial.js
-      - run: node --check global-owner-review.js
-      - run: node --check global-compatibility.js
-      - run: node --check compatibility.js
-      - run: node --check annual-2027.js
+      - run: node --check global-calendar-data.js
+      - run: node --check lunar-calendar-data.js
+      - run: for f in v2/*.mjs server-v2/*.mjs; do node --check "$f" || exit 1; done
       - run: node --test tests/*.test.*

@@ -1998,31 +1998,18 @@ async function readBoundedBody(request,maxBytes){
  finally{try{reader.releaseLock();}catch{}}
 }
 function plain(str,status=200){return new Response(str,{status,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY'}})}
-function isReady(env){return Boolean(env.DB&&env.PAYAPP_USERID&&env.PAYAPP_LINKKEY&&env.PAYAPP_LINKVAL&&env.PAYAPP_REQUEST_KEY&&env.ENABLE_PAYMENTS==='true'&&env.LEGAL_READY==='true');}
 function equalSecret(a,b){if(typeof a!=='string'||typeof b!=='string'||a.length!==b.length)return false;let d=0;for(let i=0;i<a.length;i++)d|=a.charCodeAt(i)^b.charCodeAt(i);return d===0;}
-async function sha256(s){const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(bytes)].map(b=>b.toString(16).padStart(2,'0')).join('');}
-function timestampSeoul(iso){if(!/^\d{14}$/.test(iso))return null;const y=+iso.slice(0,4),m=+iso.slice(4,6),d=+iso.slice(6,8),h=+iso.slice(8,10),mi=+iso.slice(10,12),se=+iso.slice(12,14);const t=Date.UTC(y,m-1,d,h-9,mi,se);const check=new Date(t+9*3600000);if(check.getUTCFullYear()!==y||check.getUTCMonth()+1!==m||check.getUTCDate()!==d||check.getUTCHours()!==h||check.getUTCMinutes()!==mi)return null;return t;}
 function deny(message,status=400){return json({error:message},status)}
-const ALLOWED_PAYAPP_HOSTS=new Set(['payapp.kr','www.payapp.kr','m.payapp.kr']);
-// Data minimisation: orders that never reached a confirmed payment (paid_at IS NULL) hold birth-derived
-// chart data with no purchase to serve, so they are removed after this many days by the cron trigger.
-// Paid orders, including paid-then-refunded ones (paid_at set), are kept as transaction records.
-const UNPAID_ORDER_RETENTION_DAYS=90;
-async function purgeStaleUnpaidOrders(env){
- if(!env.DB)return 0;
- const result=await env.DB.prepare("DELETE FROM orders WHERE paid_at IS NULL AND status IN ('pending','cancelled') AND created_at < datetime('now', ?)")
-  .bind('-'+UNPAID_ORDER_RETENTION_DAYS+' days').run();
- return result?.meta?.changes??0;
-}
+// v1 (retired 2026-11-22): the PayApp checkout, payment feedback, paid report and compatibility-preview
+// endpoints were removed with the v1 pages. D1 `orders` rows are kept untouched (no purge job), and the
+// v1 report generators above stay in this file as source material for the v2 content library and are
+// still reachable only through the owner-gated /api/admin-preview.
 export default {
- async scheduled(controller,env,ctx){
-  ctx.waitUntil(purgeStaleUnpaidOrders(env).catch(()=>0));
- },
  async fetch(request,env){
   const url=new URL(request.url),path=url.pathname;
   // Never serve repository-only configuration, schema, or launch notes as static assets.
   // These files are not needed by browsers and can disclose implementation details.
-  const privateStaticPaths=new Set(['/schema.sql','/wrangler.jsonc','/package.json','/README.md','/LAUNCH_READINESS.md','/GLOBAL_LAUNCH_PLAN.md','/V2_REBUILD_PLAN.md']);
+  const privateStaticPaths=new Set(['/schema.sql','/wrangler.jsonc','/package.json','/README.md','/LAUNCH_READINESS.md','/GLOBAL_LAUNCH_PLAN.md','/V2_REBUILD_PLAN.md','/V2_CONTENT_RECIPES.md']);
   if(privateStaticPaths.has(path)||path==='/tests'||path.startsWith('/tests/')||path==='/server-v2'||path.startsWith('/server-v2/'))return plain('Not Found',404);
   // Google Search Console requires the verification file at its exact .html URL.
   // Serve it before the static asset router's automatic .html to extensionless redirect.
@@ -2075,132 +2062,7 @@ export default {
    const profile=normalizeProfile(data?.profile,pillars);
    try{return json({...report(pillars,profile),preview:true});}catch{return deny('보고서 생성에 실패했습니다.',500);}
   }
-  if(path==='/api/health'){
-   let storageReady=false;
-   if(env.DB){try{await env.DB.prepare('SELECT order_id FROM orders LIMIT 0').all();storageReady=true;}catch{}}
-   // Keep operational diagnostics private; expose only the public readiness signal needed by the UI.
-   return json({ok:true,paymentReady:Boolean(isReady(env)&&storageReady),price:PRICE_KRW});
-  }
-  if(path==='/api/compatibility-preview'&&request.method==='POST'){
-   const origin=request.headers.get('origin');if(origin&&origin!==url.origin)return deny('허용되지 않은 요청입니다.',403);
-   const input=await readBoundedBody(request,8192);if(input.tooLarge)return deny('요청 크기 제한을 초과했습니다.',413);
-   let data;try{data=JSON.parse(input.text)}catch{return deny('잘못된 입력입니다.');}
-   const pair=cleanCompatibility(data?.pair);if(!pair)return deny('양력 생년월일을 확인해 주세요.');
-   try{
-    const a=compatChart(pair.a),b=compatChart(pair.b);
-    const tenAB=tenGod(a.day.s,b.day.s),tenBA=tenGod(b.day.s,a.day.s);
-    const yearMonth=(x)=>namePillar(x.year)+'년 · '+namePillar(x.month)+'월 · '+namePillar(x.day)+'일'+(x.hour?' · '+namePillar(x.hour)+'시':'');
-    return json({
-     kind:'compatibility-preview',first:yearMonth(a),second:yearMonth(b),
-     highlights:[
-      '첫 사람의 눈에 상대는 '+tenAB+'의 십성, 둘째 사람의 눈에 첫 사람은 '+tenBA+'의 십성으로 읽힙니다.',
-      '월지의 두 자리 '+ZHI[a.month.b]+'·'+ZHI[b.month.b]+'까지 비교했습니다. 유료 합혼서에서는 생활·연지·일지의 차이를 각각 풀어냅니다.',
-      (a.hour&&b.hour?'두 사람의 시주가 모두 확인되어 시간지의 관계도 심층판에 반영됩니다.':'태어난 시간이 없는 쪽은 시주를 추측하지 않고, 확인된 연·월·일주만 읽습니다.')
-     ],
-     includedPillars:{a:a.hour?4:3,b:b.hour?4:3}
-    });
-   }catch{return deny('명식의 절기 계산을 확인해 주세요.',422);}
-  }
-  if(path==='/api/create-checkout' && request.method==='POST'){
-   if(!isReady(env))return deny('현재 결제 준비 중입니다. 페이앱 인증과 판매자 정보를 확인해 주세요.',503);
-   const origin=request.headers.get('origin');if(origin&&origin!==url.origin)return deny('허용되지 않은 요청입니다.',403);
-   // Every accepted call writes a D1 order and asks PayApp for a payment URL, so cap bursts per client IP.
-   // Optional binding (wrangler.jsonc "ratelimits"); limiter outages fail open so real buyers are not blocked.
-   if(env.CHECKOUT_LIMITER){
-    let limited=false;
-    try{limited=!(await env.CHECKOUT_LIMITER.limit({key:'checkout:'+(request.headers.get('cf-connecting-ip')||'unknown')})).success;}catch{}
-    if(limited)return deny('결제 요청이 너무 잦습니다. 1분 뒤에 다시 시도해 주세요.',429);
-   }
-   const input=await readBoundedBody(request,8192);if(input.tooLarge)return deny('요청 크기 제한을 초과했습니다.',413);
-   let data;try{data=JSON.parse(input.text)}catch{return deny('잘못된 요청입니다.')}
-   const kind=data?.kind==='compatibility'?'compatibility':'personal';
-   const p=kind==='compatibility'?cleanCompatibility(data?.pair):cleanPillars(data?.pillars);
-   if(!p)return deny(kind==='compatibility'?'두 사람의 생년월일을 정확히 입력해 주세요.':'먼저 사주 결과를 생성해 주세요.');
-   const phone=String(data?.phone||'').replace(/[^0-9]/g,'');if(!/^01[016789]\d{7,8}$/.test(phone))return deny('한국 휴대전화번호를 확인해 주세요.');
-   const pro=kind==='compatibility'?{product:'compatibility'}:normalizeProfile(data.profile,p);
-   const subjectKey=String(data.subjectKey||'');
-   if(!/^[a-f0-9]{64}$/.test(subjectKey))return deny('구매할 명식 정보를 다시 확인해 주세요. 페이지를 새로고침해 주세요.');
-  // A birth-data fingerprint is NOT a customer identity: two unrelated people can share a birthday.
-  // Deduplicate only the random purchase intent supplied by the browser, never the subjectKey globally.
-  const requestedId=String(data.requestId||'');
-  const requestId=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestedId)?requestedId:crypto.randomUUID();
-   try{
-   const existing=await env.DB.prepare("SELECT status FROM orders WHERE json_extract(profile,'$.requestId')=? LIMIT 1").bind(requestId).first();
-   if(existing){
-    if(existing.status==='cancelled')return json({error:'이전 결제 요청이 취소되었습니다. 새 주문으로 다시 시도해 주세요.',retryAllowed:true},409);
-    return deny('이 결제 요청은 이미 진행 중입니다. 기존 구매 화면에서 확인하고, 복구할 수 없다면 판매자에게 문의해 주세요.',409);
-   }
-   }catch{return deny('기존 구매 내역을 확인하지 못했습니다. 중복 결제 방지를 위해 새 주문을 중단했습니다.',503)}
-   // The unique primary key also closes the simultaneous-checkout race for one purchase intent.
-   const orderId=requestId;const secret=Array.from(crypto.getRandomValues(new Uint8Array(32))).map(x=>x.toString(16).padStart(2,'0')).join('');
-   try{await env.DB.prepare('INSERT INTO orders (order_id, access_token, status, amount, pillars, profile) VALUES (?,?,?,?,?,?)')
-     .bind(orderId,secret,'pending',PRICE_KRW,JSON.stringify(p),JSON.stringify({...pro,subjectKey,requestId,analysisYear:2027,product:kind})).run();}
-   catch(e){return deny('주문 정보를 저장하지 못했습니다.',503)}
-  const cancelUnissuedOrder=async()=>{
-   try{const result=await env.DB.prepare("UPDATE orders SET status='cancelled',updated_at=datetime('now') WHERE order_id=? AND status='pending' AND mul_no IS NULL").bind(orderId).run();return result.success!==false;}catch{return false;}
-  };
-   const form=new URLSearchParams({cmd:'payrequest',userid:env.PAYAPP_USERID,goodname:kind==='compatibility'?'사주밀서 두 사람의 심층 합혼서 16개 장':'사주밀서 프리미엄 종합 감정서 17개 장',price:String(PRICE_KRW),recvphone:phone,
-    reqaddr:'0',feedbackurl:url.origin+'/api/payapp-feedback',returnurl:url.origin+(kind==='compatibility'?'/compatibility.html':'/')+'?access_token='+secret,
-    var1:orderId,var2:'SAJUGYEOL_10000',smsuse:'n',checkretry:'y',openpaytype:'card,kakaopay,naverpay,tosspay,applepay,payco,smilepay,rbank'});
-   let result;try{
-     const r=await fetch('https://api.payapp.kr/oapi/v2',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:form.toString()});
-     if(!r.ok)throw Error('payapp_unavailable');
-     result=Object.fromEntries(new URLSearchParams(await r.text()));
-  }catch{const retryAllowed=await cancelUnissuedOrder();return json({error:'결제 서비스 연결에 실패했습니다. 잠시 후 다시 시도해 주세요.',retryAllowed},502)}
-   const mul=String(result.mul_no||'');let pay;
-   try{pay=new URL(result.payurl)}catch{}
-  if(result.state!=='1'||!/^\d+$/.test(mul)||!pay||!ALLOWED_PAYAPP_HOSTS.has(pay.hostname)){const retryAllowed=await cancelUnissuedOrder();return json({error:'페이앱 결제 요청이 승인되지 않았습니다. 판매자 설정을 확인해 주세요.',retryAllowed},502);}
-   pay.protocol='https:';
-   try{await env.DB.prepare('UPDATE orders SET mul_no=?,updated_at=datetime(\'now\') WHERE order_id=? AND status=?')
-      .bind(mul,orderId,'pending').run();}catch{return deny('결제 정보를 기록하지 못했습니다. 결제를 진행하지 마세요.',503)}
-   return json({url:pay.href,orderId,token:secret});
-  }
-  if(path==='/api/payapp-feedback' && request.method==='POST'){
-   if(!env.DB||!env.PAYAPP_USERID||!env.PAYAPP_LINKKEY||!env.PAYAPP_LINKVAL||!env.PAYAPP_REQUEST_KEY)return plain('FAIL',503);
-   const input=await readBoundedBody(request,16384);if(input.tooLarge)return plain('FAIL',413);
-   let p;try{p=new URLSearchParams(input.text)}catch{return plain('FAIL',400)}
-   const uid=p.get('userid')||'',key=p.get('linkkey')||'',val=p.get('linkval')||'',stamp=p.get('responsedate')||'',sig=p.get('hash')||'';
-   const at=timestampSeoul(stamp);
-   // 결제 요청 자체와 결제 완료 통보는 별개. 한국 표준시로 ±20분 허용.
-   if(!at||Math.abs(Date.now()-at)>20*60000)return plain('FAIL',403);
-   const calc=await sha256(uid+stamp+env.PAYAPP_REQUEST_KEY);
-   if(!equalSecret(uid,env.PAYAPP_USERID)||!equalSecret(key,env.PAYAPP_LINKKEY)||!equalSecret(val,env.PAYAPP_LINKVAL)||!equalSecret(sig.toLowerCase(),calc))return plain('FAIL',403);
-   const orderId=p.get('var1')||'',mul=p.get('mul_no')||'',price=p.get('price')||'',state=p.get('pay_state')||'';
-   const validPriceTag=(price==='10000'&&p.get('var2')==='SAJUGYEOL_10000')||(price==='9900'&&p.get('var2')==='SAJUGYEOL_9900')||(price==='12900'&&p.get('var2')==='SAJUGYEOL_12900');
-   if(!/^[a-z0-9-]{36}$/i.test(orderId)||!/^\d+$/.test(mul)||!validPriceTag)return plain('FAIL',400);
-   let row;
-   try{row=await env.DB.prepare('SELECT order_id,status,amount,mul_no,last_event_at FROM orders WHERE order_id=?').bind(orderId).first();}catch{return plain('FAIL',503)}
-   if(!row||String(row.amount)!==price||row.mul_no!==mul)return plain('FAIL',400);
-   const next=state==='4'?'paid':(['9','64','70','71','8','32'].includes(state)?'cancelled':null);
-   // 동일/오래된 이벤트는 멱등 처리; 이전 결제 완료를 취소한 뒤 오래된 승인 통보로 재열람되는 사고 방지.
-   // 같은 초에 승인과 취소가 함께 오면 도착 순서를 알 수 없으므로 취소를 우선한다(열람권 회수 쪽이 안전).
-   const sameSecondCancel=next==='cancelled'&&row.status!=='cancelled'&&String(stamp)===row.last_event_at;
-   if(row.last_event_at&&String(stamp)<=row.last_event_at&&!sameSecondCancel)return plain('SUCCESS');
-   if(!next)return plain('SUCCESS');
-   // 취소된 주문이 뒤늦은 이전 승인으로 다시 열리지 않도록 기존 상태 확인
-   if(row.status==='cancelled'&&next==='paid')return plain('SUCCESS');
-   try{await env.DB.prepare("UPDATE orders SET status=?,last_event_at=?,updated_at=datetime('now'),paid_at=CASE WHEN ?='paid' THEN datetime('now') ELSE paid_at END WHERE order_id=? AND mul_no=? AND (last_event_at IS NULL OR last_event_at < ? OR (?='cancelled' AND last_event_at = ? AND status <> 'cancelled'))")
-      .bind(next,stamp,next,orderId,mul,stamp,next,stamp).run();}catch{return plain('FAIL',503)}
-   return plain('SUCCESS');
-  }
-  if(path==='/api/report' && request.method==='GET'){
-   if(!env.DB)return deny('데이터베이스가 연결되지 않았습니다.',503);
-   const token=url.searchParams.get('token')||'';
-   if(!/^[a-f0-9]{64}$/.test(token))return deny('올바른 구매 정보가 아닙니다.');
-   let row;try{row=await env.DB.prepare('SELECT * FROM orders WHERE access_token=?').bind(token).first()}catch{return deny('구매 조회 오류',503)}
-   if(!row)return deny('구매 정보를 찾지 못했습니다.',404);
-   if(row.status!=='paid')return deny(row.status==='cancelled'?'취소된 주문입니다.':'결제 완료 통보를 기다리고 있습니다.',402);
-   let p,pro;try{p=JSON.parse(row.pillars);pro=JSON.parse(row.profile)}catch{}
-   if(!p)return deny('보고서 입력 정보 오류',503);
-   if(pro?.product==='compatibility'||p.kind==='compatibility'){
-    const pair=cleanCompatibility(p);
-    if(!pair)return deny('궁합 입력 정보 오류',503);
-    return json({...fullCompatibilityReport(pair,pro?.analysisYear),pair,subjectKey:typeof pro?.subjectKey==='string'?pro.subjectKey:null});
-   }
-   p=cleanPillars(p);
-   if(!p)return deny('보고서 명식 입력 정보 오류',503);
-   return json({...report(p,pro),subjectKey:typeof pro?.subjectKey==='string'?pro.subjectKey:null});
-  }
+  if(path==='/api/health')return json({ok:true,version:2});
   if(path.startsWith('/api/'))return deny('지원하지 않는 API입니다.',404);
   return env.ASSETS.fetch(request);
  }

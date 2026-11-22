@@ -30,17 +30,3 @@ test('solar-time correction remains unavailable until exact longitude is entered
  assert.ok(Number.isFinite(corrected.correctionMinutes));
  assert.ok(typeof corrected.apparent==='string');
 });
-test('both international languages offer searchable time zones and conditional longitude',()=>{
- const js=read('global-saju.js');
- assert.match(js,/Intl\.supportedValuesOf/);
- assert.match(js,/needsLongitude=other&&\$\('chart-method'\)\.value==='solar'/);
- assert.match(js,/longitude=useSolar\?Number\(raw\):null/);
- for(const lang of ['en','ja']){
-  const page=read(lang+'.html');
-  assert.match(page,/id="global-zone-options"/);
-  assert.match(page,/id="birth-zone"[^>]+list="global-zone-options"/);
-  assert.match(page,/id="global-longitude-group" hidden/);
-  assert.match(page,/name="robots" content="noindex,nofollow"/);
-  assert.doesNotMatch(page,/api\/create-checkout/);
- }
-});
