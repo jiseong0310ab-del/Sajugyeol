@@ -21,3 +21,6 @@ Status: private development branch; no production checkout or entitlement claim.
 - Upgrade shows net price, already-spent credit, and included six collections before checkout.
 - Pending/forged/failed payment cannot grant access. Refunded order cannot unlock; other grants stay valid. Old buyers can still read their original reports.
 - All 32 topic analyses truly differ in content; no padding, fake specificity or hidden fees; real device/browser QA at 320–430px and desktop.
+
+## Love editorial milestone
+- Server-only love collection draft: six chapters, core interpretation, behavioral signals, practical exercise and chart evidence per chapter; five-year symbolic annual timeline for marriage and next relationship. Three locales. The module is excluded from public static assets. It is not connected to a customer or admin route yet and is not an access-control implementation. Other five collections still need paid drafts; all drafts need editorial and browser QA before sale.

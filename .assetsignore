@@ -24,3 +24,7 @@ node_modules/**
 
 # Private prelaunch milestone notes
 GLOBAL_LAUNCH_PLAN.md
+
+# V2 unpublished premium content and implementation plans
+server-v2/**
+V2_REBUILD_PLAN.md
