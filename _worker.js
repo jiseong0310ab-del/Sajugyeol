@@ -699,8 +699,10 @@ function normalizeProfile(value,p){
  if(!value||typeof value!=='object')value={};
  const sex=['male','female','unspecified'].includes(value.sex)?value.sex:'unspecified';
  const year=Number.isInteger(value.year)&&value.year>=1900&&value.year<=2027?value.year:null;
- // Client computes age from the actual 12 seasonal boundaries. Verify bounds here;
- // no raw birth date or time is persisted with the payment provider.
+ // Client computes age from the actual 12 seasonal boundaries. Verify bounds here.
+ // Nothing here is sent to the payment provider, but the D1 order row is still personal data:
+ // year + four pillars pin the birth date to a ~2-hour window, and the client's subjectKey is an
+ // unsalted hash of the exact birth minute. Treat orders as birth data (see the privacy notice).
  const startYears=typeof value.startYears==='number'&&Number.isFinite(value.startYears)&&value.startYears>=0&&value.startYears<=11?value.startYears:null;
  const dir=(sex==='unspecified')?null:((p.year.s%2===0)===(sex==='male')?1:-1);
  const concern=['general','family','money','career','relationships','later'].includes(value.concern)?value.concern:'general';
@@ -2002,7 +2004,20 @@ async function sha256(s){const bytes=await crypto.subtle.digest('SHA-256',new Te
 function timestampSeoul(iso){if(!/^\d{14}$/.test(iso))return null;const y=+iso.slice(0,4),m=+iso.slice(4,6),d=+iso.slice(6,8),h=+iso.slice(8,10),mi=+iso.slice(10,12),se=+iso.slice(12,14);const t=Date.UTC(y,m-1,d,h-9,mi,se);const check=new Date(t+9*3600000);if(check.getUTCFullYear()!==y||check.getUTCMonth()+1!==m||check.getUTCDate()!==d||check.getUTCHours()!==h||check.getUTCMinutes()!==mi)return null;return t;}
 function deny(message,status=400){return json({error:message},status)}
 const ALLOWED_PAYAPP_HOSTS=new Set(['payapp.kr','www.payapp.kr','m.payapp.kr']);
+// Data minimisation: orders that never reached a confirmed payment (paid_at IS NULL) hold birth-derived
+// chart data with no purchase to serve, so they are removed after this many days by the cron trigger.
+// Paid orders, including paid-then-refunded ones (paid_at set), are kept as transaction records.
+const UNPAID_ORDER_RETENTION_DAYS=90;
+async function purgeStaleUnpaidOrders(env){
+ if(!env.DB)return 0;
+ const result=await env.DB.prepare("DELETE FROM orders WHERE paid_at IS NULL AND status IN ('pending','cancelled') AND created_at < datetime('now', ?)")
+  .bind('-'+UNPAID_ORDER_RETENTION_DAYS+' days').run();
+ return result?.meta?.changes??0;
+}
 export default {
+ async scheduled(controller,env,ctx){
+  ctx.waitUntil(purgeStaleUnpaidOrders(env).catch(()=>0));
+ },
  async fetch(request,env){
   const url=new URL(request.url),path=url.pathname;
   // Never serve repository-only configuration, schema, or launch notes as static assets.
@@ -2024,7 +2039,10 @@ export default {
    const supplied=request.headers.get('X-Sajugyeol-Preview-Key')||'';
    if(!equalSecret(supplied,expected))return deny('미리보기 인증키가 올바르지 않습니다.',403);
    let raw;
-   try{raw=await request.text();if(raw.length>4096)return deny('요청이 너무 깁니다.',413);}catch{return deny('미리보기 데이터를 읽을 수 없습니다.')}
+   const input=await readBoundedBody(request,4096);
+   if(input.tooLarge)return deny('요청이 너무 깁니다.',413);
+   if(input.error)return deny('미리보기 데이터를 읽을 수 없습니다.');
+   raw=input.text;
    let data;
    try{data=JSON.parse(raw)}catch{return deny('잘못된 입력 형식입니다.')}
    // International manuscripts are never offered through a public payment/report endpoint.
@@ -2077,6 +2095,13 @@ export default {
   if(path==='/api/create-checkout' && request.method==='POST'){
    if(!isReady(env))return deny('현재 결제 준비 중입니다. 페이앱 인증과 판매자 정보를 확인해 주세요.',503);
    const origin=request.headers.get('origin');if(origin&&origin!==url.origin)return deny('허용되지 않은 요청입니다.',403);
+   // Every accepted call writes a D1 order and asks PayApp for a payment URL, so cap bursts per client IP.
+   // Optional binding (wrangler.jsonc "ratelimits"); limiter outages fail open so real buyers are not blocked.
+   if(env.CHECKOUT_LIMITER){
+    let limited=false;
+    try{limited=!(await env.CHECKOUT_LIMITER.limit({key:'checkout:'+(request.headers.get('cf-connecting-ip')||'unknown')})).success;}catch{}
+    if(limited)return deny('결제 요청이 너무 잦습니다. 1분 뒤에 다시 시도해 주세요.',429);
+   }
    const input=await readBoundedBody(request,8192);if(input.tooLarge)return deny('요청 크기 제한을 초과했습니다.',413);
    let data;try{data=JSON.parse(input.text)}catch{return deny('잘못된 요청입니다.')}
    const kind=data?.kind==='compatibility'?'compatibility':'personal';
@@ -2134,16 +2159,19 @@ export default {
    const orderId=p.get('var1')||'',mul=p.get('mul_no')||'',price=p.get('price')||'',state=p.get('pay_state')||'';
    const validPriceTag=(price==='10000'&&p.get('var2')==='SAJUGYEOL_10000')||(price==='9900'&&p.get('var2')==='SAJUGYEOL_9900')||(price==='12900'&&p.get('var2')==='SAJUGYEOL_12900');
    if(!/^[a-z0-9-]{36}$/i.test(orderId)||!/^\d+$/.test(mul)||!validPriceTag)return plain('FAIL',400);
-   const row=await env.DB.prepare('SELECT order_id,status,amount,mul_no,last_event_at FROM orders WHERE order_id=?').bind(orderId).first();
+   let row;
+   try{row=await env.DB.prepare('SELECT order_id,status,amount,mul_no,last_event_at FROM orders WHERE order_id=?').bind(orderId).first();}catch{return plain('FAIL',503)}
    if(!row||String(row.amount)!==price||row.mul_no!==mul)return plain('FAIL',400);
-   // 동일/오래된 이벤트는 멱등 처리; 이전 결제 완료를 취소한 뒤 오래된 승인 통보로 재열람되는 사고 방지
-   if(row.last_event_at&&String(stamp)<=row.last_event_at)return plain('SUCCESS');
    const next=state==='4'?'paid':(['9','64','70','71','8','32'].includes(state)?'cancelled':null);
+   // 동일/오래된 이벤트는 멱등 처리; 이전 결제 완료를 취소한 뒤 오래된 승인 통보로 재열람되는 사고 방지.
+   // 같은 초에 승인과 취소가 함께 오면 도착 순서를 알 수 없으므로 취소를 우선한다(열람권 회수 쪽이 안전).
+   const sameSecondCancel=next==='cancelled'&&row.status!=='cancelled'&&String(stamp)===row.last_event_at;
+   if(row.last_event_at&&String(stamp)<=row.last_event_at&&!sameSecondCancel)return plain('SUCCESS');
    if(!next)return plain('SUCCESS');
    // 취소된 주문이 뒤늦은 이전 승인으로 다시 열리지 않도록 기존 상태 확인
    if(row.status==='cancelled'&&next==='paid')return plain('SUCCESS');
-   try{await env.DB.prepare("UPDATE orders SET status=?,last_event_at=?,updated_at=datetime('now'),paid_at=CASE WHEN ?='paid' THEN datetime('now') ELSE paid_at END WHERE order_id=? AND mul_no=? AND (last_event_at IS NULL OR last_event_at < ?)")
-      .bind(next,stamp,next,orderId,mul,stamp).run();}catch{return plain('FAIL',503)}
+   try{await env.DB.prepare("UPDATE orders SET status=?,last_event_at=?,updated_at=datetime('now'),paid_at=CASE WHEN ?='paid' THEN datetime('now') ELSE paid_at END WHERE order_id=? AND mul_no=? AND (last_event_at IS NULL OR last_event_at < ? OR (?='cancelled' AND last_event_at = ? AND status <> 'cancelled'))")
+      .bind(next,stamp,next,orderId,mul,stamp,next,stamp).run();}catch{return plain('FAIL',503)}
    return plain('SUCCESS');
   }
   if(path==='/api/report' && request.method==='GET'){
