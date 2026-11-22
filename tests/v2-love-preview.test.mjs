@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {lovePreview} from '../v2/love-preview.mjs';import {findCategory,locales} from '../v2/catalog.mjs';
+const a={day:{s:0,b:0},month:{s:2,b:6},branchGod:0,monthGod:2,yearGod2027:3};
+test('love free result contains six distinct catalog topics in each locale',()=>{for(const l of locales){const result=lovePreview(a,l,()=> 'clash');assert.deepEqual(result.map(r=>r.id),findCategory('love').questions.map(q=>q.id));assert.equal(new Set(result.map(r=>r.body)).size,6);for(const row of result)assert.ok(row.title&&row.body&&row.evidence)}});
+test('chart groups and day/month branch relation actually change the relevant reading',()=>{const x=lovePreview(a,'ko',()=> 'clash'),y=lovePreview({...a,branchGod:8,monthGod:6,yearGod2027:8},'ko',()=> 'harmony');for(const i of [0,1,2,3,4,5])assert.notEqual(x[i].body,y[i].body);assert.throws(()=>lovePreview({...a,branchGod:10},'ko',()=> 'same'))});
