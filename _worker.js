@@ -2009,7 +2009,7 @@ export default {
   const url=new URL(request.url),path=url.pathname;
   // Never serve repository-only configuration, schema, or launch notes as static assets.
   // These files are not needed by browsers and can disclose implementation details.
-  const privateStaticPaths=new Set(['/schema.sql','/wrangler.jsonc','/package.json','/README.md','/LAUNCH_READINESS.md','/GLOBAL_LAUNCH_PLAN.md','/V2_REBUILD_PLAN.md']);
+  const privateStaticPaths=new Set(['/schema.sql','/wrangler.jsonc','/package.json','/README.md','/LAUNCH_READINESS.md','/GLOBAL_LAUNCH_PLAN.md','/V2_REBUILD_PLAN.md','/V2_CONTENT_RECIPES.md']);
   if(privateStaticPaths.has(path)||path==='/tests'||path.startsWith('/tests/')||path==='/server-v2'||path.startsWith('/server-v2/'))return plain('Not Found',404);
   // Google Search Console requires the verification file at its exact .html URL.
   // Serve it before the static asset router's automatic .html to extensionless redirect.
