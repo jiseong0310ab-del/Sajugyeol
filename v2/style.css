@@ -77,3 +77,10 @@ html[lang=ja] *{word-break:normal;line-break:strict}
 @media(max-width:760px){.paid-reading{padding:18px;border-radius:14px}.reading-teaser{padding:16px}.recovery-code{font-size:21px}}
 @media print{.site-header,#home,#back,.detail-hero,#topic-picker,#form-stage,#purchase-panel,#other-collections,.owned-banner,.pay-status,footer,.print-reading,.paid-toc{display:none!important}.paid-reading{border:0;padding:0}body:has(.paid-reading:not([hidden])) #result{display:none!important}}
 html[lang=ko] .reading-body,html[lang=ko] .reading-opening,html[lang=ko] .paid-reading p,html[lang=ko] .pay-status p{word-break:keep-all}
+.portrait-list{display:grid;gap:12px;margin:4px 0 22px}
+.portrait-card{background:linear-gradient(135deg,#213c38,#2d4d47);color:#f4ecdb;border-radius:16px;padding:20px 20px 10px;position:relative;overflow:hidden}
+.portrait-card:after{content:"命";position:absolute;right:14px;top:6px;font:600 64px/1 var(--serif);color:#ffffff12}
+.portrait-card .eyebrow{color:#d7b985}
+.portrait-card h5{font:600 19px/1.4 var(--serif);color:#fff6e3;margin:0 0 10px;word-break:keep-all}
+.portrait-card .reading-body{color:#e8e1d0;font-size:15.5px;line-height:1.9}
+@media print{.portrait-card{background:none;color:#111;border:1px solid #ccc}.portrait-card h5,.portrait-card .reading-body{color:#111}}

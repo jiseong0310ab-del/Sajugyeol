@@ -30,5 +30,6 @@ export function paidCollection({collection,a,b=null,locale='ko',terms=null}){
   }
   return {id:q.id,title,opening:free.opening,headline:free.headline,sections};
  }).filter(Boolean);
- return topics.length?{collection,locale,topics}:null;
+ const first=freeReading({topic:category.questions[0].id,a,b,locale,terms});
+ return topics.length?{collection,locale,portraits:first?.portraits||[],topics}:null;
 }

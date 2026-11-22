@@ -20,7 +20,7 @@ const charts=Array.from({length:36},(_,i)=>{
 const BAD=/undefined|NaN|\bnull\b|\[object|\{when\}|\{where\}|\{a\}|\{b\}/;
 // Confident tone is fine; these claims are not: death/lifespan/disease, guaranteed divorce or riches, investment guarantees.
 const BANNED=/사망|죽음|수명이|단명|질병에 걸|암에 걸|반드시 이혼|이혼하게 됩니다|반드시 부자|100%|수익을 보장|대박이 납니다/;
-const textOf=r=>[r.opening,r.headline,...r.sections.flatMap(s=>[s.title,s.body,s.evidence]),r.teaser?.title,r.teaser?.body,r.teaser?.evidence,...(r.locked||[])].filter(Boolean).join('\n');
+const textOf=r=>[r.opening,...(r.portraits||[]).flatMap(p=>[p.title,p.body]),r.headline,...r.sections.flatMap(s=>[s.title,s.body,s.evidence]),r.teaser?.title,r.teaser?.body,r.teaser?.evidence,...(r.locked||[])].filter(Boolean).join('\n');
 
 test('every one of the 32 topics has a chart-specific Korean free reading',()=>{
  const topics=categories.flatMap(c=>c.questions.map(q=>[c.id,q.id]));
@@ -35,7 +35,11 @@ test('every one of the 32 topics has a chart-specific Korean free reading',()=>{
   assert.doesNotMatch(text,BAD,topic);
   assert.doesNotMatch(text,BANNED,topic);
   assert.doesNotMatch(text,/\b[a-z]{4,}\b/,topic+' leaks an English key');
-  assert.ok(body.length>=400,topic+' free reading too short: '+body.length);
+  assert.ok(body.length>=650,topic+' free reading too short: '+body.length);
+  // Every free reading opens with the day-pillar story (both people for compatibility).
+  assert.equal(r.portraits.length,collection==='relationships'?2:1,topic);
+  assert.ok(r.portraits.every(p=>p.body.length>=150&&/일주\(/.test(p.title)),topic);
+  if(collection==='relationships')assert.doesNotMatch(r.portraits[1].body,/당신|십시오/,'partner story is third person without advice');
   assert.ok(r.sections.every(s=>s.body.length>=60&&s.evidence),topic);
  }
 });
@@ -64,6 +68,15 @@ test('paid collections: every topic deepened, no paragraph repeated inside a pur
   }
   assert.ok(total>=4000,category.id+' collection only '+total+' characters');
  }
+});
+
+test('all 60 day-pillar stories exist, are distinct and match the pillar facts',async()=>{
+ const {ILJU,portrait}=await import('../v2/content/ko/ilju.mjs');
+ assert.equal(ILJU.length,60);
+ assert.equal(new Set(ILJU.map(x=>x[1])).size,60);
+ for(let i=0;i<60;i++){const p=portrait({s:i%10,b:i%12});assert.ok(p.body.length>=200,String(i));assert.doesNotMatch(p.body,BANNED);}
+ // spot checks against the calculation: 丙午 has 양인 and 간여지동, 庚辰 is 괴강, 丁酉 sits on 천을귀인
+ assert.match(portrait({s:2,b:6}).body,/양인/);assert.match(portrait({s:6,b:4}).body,/괴강/);assert.match(portrait({s:3,b:9}).body,/천을귀인/);
 });
 
 test('compatibility needs both charts; unknown locales fall back to the existing previews',()=>{

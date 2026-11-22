@@ -14,12 +14,13 @@ export function factsFor(chart,terms=null){
  return facts;
 }
 
-// → {locale, topic, collection, opening, headline, sections:[{title,body,evidence}], teaser:{title,body,evidence}, locked:[title]} or null
+// → {locale, topic, collection, opening, portraits:[{title,body,evidence}] (day-pillar story; partner second), headline, sections:[{title,body,evidence}], teaser:{title,body,evidence}, locked:[title]} or null
 export function freeReading({topic,a,b=null,locale='ko',terms=null}){
  const build=LIBRARIES[locale]?.FREE?.[topic];
  if(!build||!a)return null;
  const fa=factsFor(a,terms),out=build(fa,b?factsFor(b,terms):null);
  if(!out)return null;
  const collection=COLLECTION_OF[topic];
- return {locale,topic,collection,opening:LIBRARIES[locale].opening(fa,collection),...out};
+ const lib=LIBRARIES[locale],portraits=[lib.portrait?.(a.day,false),b?lib.portrait?.(b.day,true):null].filter(Boolean);
+ return {locale,topic,collection,opening:lib.opening(fa,collection),portraits,...out};
 }
