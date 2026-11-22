@@ -1,10 +1,12 @@
 // Free reading assembly (public). Paid sections are assembled server-side in server-v2/premium-engine.mjs.
 import {chartFacts} from './saju-core.mjs';
 import * as KO from './content/ko/free.mjs';
+import * as EN from './content/en/free.mjs';
+import * as JA from './content/ja/free.mjs';
 import {categories} from './catalog.mjs';
 const COLLECTION_OF=Object.fromEntries(categories.flatMap(c=>c.questions.map(q=>[q.id,c.id])));
 
-const LIBRARIES={ko:KO};
+const LIBRARIES={ko:KO,en:EN,ja:JA};
 export const supportsLocale=locale=>Boolean(LIBRARIES[locale]);
 
 // chartFacts + a hidden reference to the pillars (non-enumerable, so facts stay JSON-clean).

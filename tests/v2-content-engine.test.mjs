@@ -83,9 +83,37 @@ test('compatibility needs both charts; unknown locales fall back to the existing
  assert.equal(paidCollection({collection:'relationships',a:charts[0],locale:'ko',terms:TERMS}),null);
  assert.equal(freeReading({topic:'partner',a:charts[0],locale:'ko',terms:TERMS}),null);
  assert.equal(freeReading({topic:'soulmate',a:charts[0],locale:'xx',terms:TERMS}),null);
+ assert.ok(freeReading({topic:'soulmate',a:charts[0],locale:'en',terms:TERMS}));
 });
 
 test('paid manuscripts stay server-side',()=>{
  assert.match(read('.assetsignore'),/^server-v2\/\*\*$/m);
  assert.doesNotMatch(read('v2/reading-engine.mjs')+read('v2/content/ko/free.mjs'),/from ['"][^'"]*server-v2/,'public modules must not import private manuscripts');
+});
+
+test('English and Japanese free readings: every topic, native text, same chart facts',async()=>{
+ const {ILJU:EN_ILJU}=await import('../v2/content/en/ilju.mjs');
+ const {ILJU:JA_ILJU}=await import('../v2/content/ja/ilju.mjs');
+ assert.equal(EN_ILJU.length,60);assert.equal(JA_ILJU.length,60);
+ assert.equal(new Set(EN_ILJU.map(x=>x[1])).size,60);assert.equal(new Set(JA_ILJU.map(x=>x[1])).size,60);
+ const BANNED_EN=/\bdeath\b|\bdie\b|\bcancer\b|lifespan|will divorce|guaranteed? (profit|return|riches)|100%/i;
+ const BANNED_JA=/死亡|死ぬ|寿命|がんに|必ず離婚|必ず儲か|100%/;
+ const topics=categories.flatMap(c=>c.questions.map(q=>[c.id,q.id]));
+ for(const [locale,banned,minBody] of [['en',BANNED_EN,1100],['ja',BANNED_JA,450]])for(const [collection,topic] of topics)for(let i=0;i<charts.length;i+=3){
+  const r=freeReading({topic,a:charts[i],b:collection==='relationships'?charts[(i+5)%charts.length]:null,locale,terms:TERMS});
+  assert.ok(r,locale+' '+topic);
+  assert.equal(r.sections.length,3);assert.ok(r.locked.length>=3);
+  assert.equal(r.portraits.length,collection==='relationships'?2:1);
+  const text=textOf(r),body=[r.opening,r.headline,...r.sections.map(s=>s.body),r.teaser.body].join('');
+  assert.doesNotMatch(text,BAD,locale+' '+topic);
+  assert.doesNotMatch(text,banned,locale+' '+topic);
+  assert.doesNotMatch(text,/[가-힣]/,locale+' '+topic+' leaks Korean');
+  assert.ok(body.length>=minBody,locale+' '+topic+' too short: '+body.length);
+  if(locale==='ja')assert.doesNotMatch(text,/。 |\) |\(/,'Japanese spacing and full-width brackets');
+ }
+ // Same facts drive every language: the spouse-palace ten god in the headline matches the chart.
+ const ko=freeReading({topic:'soulmate',a:charts[1],locale:'ko',terms:TERMS}),en=freeReading({topic:'soulmate',a:charts[1],locale:'en',terms:TERMS}),ja=freeReading({topic:'soulmate',a:charts[1],locale:'ja',terms:TERMS});
+ const hanja=ko.sections[0].evidence.match(/\(([^)]+)\)/)[1];
+ assert.match(en.headline,new RegExp(hanja));
+ assert.match(ja.sections[0].evidence,/日支/);
 });
