@@ -139,7 +139,7 @@ class Node{
 }
 const visible=n=>n.hidden?'':[n.textContent,...n.children.map(visible)].join(' ');
 const all=(n,pred,out=[])=>{if(pred(n))out.push(n);for(const x of n.children)all(x,pred,out);return out;};
-function boot(locale,{search='?lang='+locale,pathname='/',config=null}={}){
+function boot(locale,{search='?lang='+locale,pathname='/',config=null,orders=[],reading=null}={}){
  const root=new Node('body'),nodes=new Map;for(const m of read('index.html').matchAll(/\bid="([^"]+)"/g)){const n=new Node('static');n.id=m[1];nodes.set(m[1],n);root.append(n)}
  for(const id of ['detail','result','purchase-panel','owner-panel','other-collections','edit-birth','pay-status'])nodes.get(id).hidden=true;
  const find=(n,id)=>n.id===id?n:n.children.map(x=>find(x,id)).find(Boolean);
@@ -149,7 +149,8 @@ function boot(locale,{search='?lang='+locale,pathname='/',config=null}={}){
  const fetch=async(path,init={})=>{
   const body=init.body?JSON.parse(init.body):null;calls.push({path,body,init});
   if(path==='/api/v2/config')return new Response(JSON.stringify(config||{payments:{krw:false,usd:false},access:false,license:false,gumroad:null}));
-  if(path==='/api/v2/entitlements')return new Response(JSON.stringify({orders:[]}));
+  if(path==='/api/v2/entitlements')return new Response(JSON.stringify({orders}));
+  if(path==='/api/v2/reading'&&reading)return new Response(JSON.stringify(reading(body)));
   if(path==='/api/v2/excerpt'){const x=paidExcerpt({...body,terms:TERMS});return new Response(JSON.stringify(x?{excerpt:x}:{error:'unavailable'}),{status:x?200:404});}
   if(path==='/api/v2/event')return new Response(null,{status:204});
   return new Response('{}',{status:404});
@@ -216,6 +217,34 @@ test('buy clicks are counted once; Gumroad return explains the steps and focuses
  buy[0].click();buy[0].click();
  assert.deepEqual(calls.filter(c=>c.path==='/api/v2/event'&&c.body.event==='buy_click').map(c=>c.body.collection),['love']);
 });
+
+test('questions under the offer open that question\'s free reading',async()=>{
+ const {nodes,submit}=boot('ko');await settle();
+ submit(0,0);await settle();
+ const panel=nodes.get('purchase-panel'),result=nodes.get('result');
+ const chips=all(panel,n=>n.className==='offer-q');assert.equal(chips.length,categories[0].questions.length);
+ chips[2].click();await settle();
+ assert.match(visible(result),new RegExp(categories[0].questions[2].title.ko));
+ const current=all(nodes.get('purchase-panel'),n=>n.className==='current')[0];assert.match(visible(current),new RegExp(categories[0].questions[2].title.ko));
+});
+
+test('an open paid reading replaces the questions and birth form until it is closed',async()=>{
+ const a=charts[1],order={orderId:'11111111-1111-4111-8111-111111111111',product:'love',collections:['love'],amount:19900,currency:'KRW',aKey:chartKey(a),bKey:null,a:{day:a.day,birthYear:a.meta.birthYear},b:null,birthYear:a.meta.birthYear,corrected:false,correctable:false};
+ const reading=body=>({...paidCollection({collection:body.collection,a,locale:body.locale,terms:TERMS}),order,hourKnown:{a:true,b:null}});
+ const {nodes}=boot('ko',{orders:[order],reading});await settle();await settle();
+ nodes.get('category-grid').children[0].click();
+ const detail=nodes.get('detail'),box=nodes.get('paid-reading');
+ const read=all(nodes.get('owned-banner'),n=>n.tagName==='button')[0];assert.ok(read,'owned banner offers the reading');
+ read.click();await settle();await settle();
+ assert.equal(detail.dataset.reading,'paid');assert.equal(box.hidden,false);
+ assert.ok(all(box,n=>n.className==='paid-topic').length===categories[0].questions.length);
+ const close=all(box,n=>n.className==='paid-close');assert.equal(close.length,2);
+ // The stylesheet hides the questions, the form, the free reading and the offer in reading mode.
+ const css=read_css();for(const id of ['topic-picker','form-stage','result','purchase-panel','owned-banner'])assert.match(css,new RegExp('#detail\\[data-reading="paid"\\] #'+id));
+ close[1].click();
+ assert.equal(detail.dataset.reading,'');assert.equal(box.hidden,true);assert.equal(box.children.length,0);
+});
+const read_css=()=>read('v2/style.css');
 
 test('the home page and collection entry still show no price; search pages stay price-free',()=>{
  const html=read('index.html');assert.doesNotMatch(html,/\$\d|원<|all-pass|checkout/);

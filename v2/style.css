@@ -129,8 +129,9 @@ html[lang=ko] .seo-article p,html[lang=ko] .seo-article h1{word-break:keep-all}
 .sealed-chapters li:before{content:"密";position:absolute;left:11px;top:9px;font:600 13px var(--serif);color:var(--gold)}
 .offer-scope h4{font-size:15px;margin:18px 0 8px;word-break:keep-all}
 .offer-questions{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
-.offer-questions li{font-size:13px;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:999px;padding:6px 11px;word-break:keep-all}
-.offer-questions li.current{border-color:var(--green);color:var(--green);font-weight:650}
+.offer-q{font-size:13px;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:999px;padding:8px 12px;min-height:40px;word-break:keep-all;cursor:pointer;text-align:left}
+.offer-q:hover{border-color:var(--green)}
+.offer-questions li.current .offer-q{border-color:var(--green);color:var(--green);font-weight:650}
 .offer-current{font-size:11px;font-weight:500;color:var(--muted);margin-left:6px}
 .price-grid{display:grid;gap:10px;margin:6px 0 4px}
 .price-grid .price-option{margin:0;display:flex;flex-direction:column;align-items:flex-start}
@@ -145,3 +146,7 @@ html[lang=ko] .seo-article p,html[lang=ko] .seo-article h1{word-break:keep-all}
 .paid-jump{position:sticky;bottom:12px;display:flex;justify-content:flex-end;pointer-events:none;margin-top:8px}
 .paid-jump-button{pointer-events:auto;background:var(--green);color:#fff;border:0;border-radius:999px;padding:10px 16px;font-size:13px;font-weight:650;min-height:44px;box-shadow:0 4px 14px rgba(32,46,43,.22)}
 @media print{.key-note,.sealed-jump,.toc-back,.paid-jump,.paid-topic .evidence:not([open]){display:none!important}.key-row{background:none;padding:4px 0;min-height:0}.paid-topic{break-before:page}.paid-topic:first-of-type{break-before:auto}.paid-cover{color:#333}}
+/* Reading mode: an open paid reading replaces the questions, the birth form, the free reading and the offer */
+#detail[data-reading="paid"] #owned-banner,#detail[data-reading="paid"] #topic-picker,#detail[data-reading="paid"] #form-stage,#detail[data-reading="paid"] #edit-birth,#detail[data-reading="paid"] #result,#detail[data-reading="paid"] #purchase-panel,#detail[data-reading="paid"] #other-collections{display:none!important}
+.paid-close{background:none;border:0;color:var(--green);font-size:14px;font-weight:650;padding:10px 0;min-height:44px;cursor:pointer;display:block}
+@media print{.paid-close{display:none!important}}
