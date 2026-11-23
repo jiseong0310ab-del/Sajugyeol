@@ -1,0 +1,192 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+import worker from '../_worker.js';
+import {categories,allPass,locales,findCategory,chartKey,purchaseQuote,correctionAllowed} from '../v2/catalog.mjs';
+import {collectionPreview} from '../v2/collection-preview.mjs';
+import {chartSnapshot,topicInsight,annualPreview} from '../v2/reading-insight.mjs';
+import {DISCOVERY,searchTopics,suggestedTopics} from '../v2/discovery.mjs';
+import {lunarToSolar,luckDirection,startYearsFromTerms} from '../v2/saju-core.mjs';
+import {freeReading,supportsLocale} from '../v2/reading-engine.mjs';
+import {paidCollection,paidExcerpt} from '../server-v2/premium-engine.mjs';
+
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const win={};
+new Function('window',read('global-calendar-data.js'))(win);
+new Function('window','document',read('global-saju.js'))(win,undefined);
+const TERMS=win.SAJU_GLOBAL_TERMS;
+let seed=20261123;const rnd=n=>{seed=(seed*1103515245+12345)%2147483648;return seed%n;};
+const charts=Array.from({length:8},(_,i)=>{
+ const y=1950+rnd(60),c=win.SajuGlobal.calculate({y,m:1+rnd(12),d:1+rnd(28),h:i%4===0?12:rnd(24),mi:rnd(60),unknownHour:i%4===0,zone:'Asia/Seoul',longitude:null,fold:0,method:'clock'});
+ c.meta={sex:[null,'male','female'][i%3],birthYear:y,startYears:i%3?1+rnd(9):null};return c;
+});
+
+test('every chapter the free reading promises exists in the paid reading (32 topics, 3 languages)',()=>{
+ for(const locale of locales)for(const c of categories)for(let i=0;i<charts.length;i++){
+  const a=charts[i],b=charts[(i+3)%charts.length],paid=paidCollection({collection:c.id,a,b,locale,terms:TERMS});
+  for(const topic of paid.topics){
+   const free=freeReading({topic:topic.id,a,b:c.id==='relationships'?b:null,locale,terms:TERMS}),titles=topic.sections.map(s=>s.title);
+   for(const promised of free.locked)assert.ok(titles.includes(promised),locale+' '+topic.id+': '+promised);
+  }
+ }
+});
+
+test('the sealed excerpt is the real opening of the first paid chapter, and short',()=>{
+ const MAX={ko:220,en:400,ja:200};
+ for(const locale of locales)for(const c of categories)for(const q of c.questions)for(let i=0;i<4;i++){
+  const a=charts[i],b=charts[i+4],x=paidExcerpt({topic:q.id,a,b,locale,terms:TERMS});
+  assert.ok(x&&x.lead,locale+' '+q.id);
+  const paid=paidCollection({collection:c.id,a,b,locale,terms:TERMS}).topics.find(t=>t.id===q.id);
+  const free=freeReading({topic:q.id,a,b:c.id==='relationships'?b:null,locale,terms:TERMS});
+  const first=paid.sections.find(s=>s.title===x.title);
+  assert.ok(first,locale+' '+q.id+' excerpt chapter is delivered');assert.ok(free.locked.includes(x.title)||!free.sections.some(s=>s.title===x.title),locale+' '+q.id+' excerpt is a paid chapter');
+  assert.ok(first.body.includes(x.lead),locale+' '+q.id+' lead comes from the chapter');
+  if(x.rest)assert.ok(first.body.replace(/\s+/g,' ').includes(x.rest.split(/(?<=[.!?。])\s*/)[0].trim()),locale+' '+q.id+' rest comes from the chapter');
+  assert.ok((x.lead+x.rest).length<=MAX[locale],locale+' '+q.id+' '+(x.lead+x.rest).length);
+  assert.ok(x.lead.length+x.rest.length<first.body.length,locale+' '+q.id+' never the whole chapter');
+ }
+ assert.equal(paidExcerpt({topic:'partner',a:charts[0],locale:'ko',terms:TERMS}),null);
+ assert.equal(paidExcerpt({topic:'nope',a:charts[0],locale:'ko',terms:TERMS}),null);
+});
+
+// ---- API ----
+let DatabaseSync=null;
+try{({DatabaseSync}=await import('node:sqlite'));}catch{}
+function d1(){
+ const db=new DatabaseSync(':memory:');
+ const stmt=(sql,args=[])=>({bind:(...next)=>stmt(sql,next),async run(){db.prepare(sql).run(...args);return {success:true};},async first(){return db.prepare(sql).get(...args)??null;},async all(){return {results:db.prepare(sql).all(...args)};}});
+ return {prepare:sql=>stmt(sql),raw:db};
+}
+const root='https://milseo.test';
+const post=(path,body,headers={})=>new Request(root+path,{method:'POST',headers:{'Content-Type':'application/json',Origin:root,...headers},body:typeof body==='string'?body:JSON.stringify(body)});
+const pillars=c=>({year:c.year,month:c.month,day:c.day,hour:c.hour||null,meta:c.meta});
+const assets={fetch(){return new Response('asset')}};
+
+test('excerpt API: same origin, known topic, valid chart; nothing stored',async()=>{
+ const env={ASSETS:assets};
+ const ok=await worker.fetch(post('/api/v2/excerpt',{topic:'soulmate',locale:'en',a:pillars(charts[1])}),env);
+ assert.equal(ok.status,200);assert.equal(ok.headers.get('cache-control'),'no-store');
+ const body=await ok.json();assert.ok(body.excerpt.lead.length>10);assert.ok(body.excerpt.title);
+ assert.deepEqual(Object.keys(body),['excerpt']);
+ assert.equal((await worker.fetch(post('/api/v2/excerpt',{topic:'soulmate',locale:'en',a:pillars(charts[1])},{Origin:'https://evil.test'}),env)).status,403);
+ assert.equal((await worker.fetch(post('/api/v2/excerpt',{topic:'../x',locale:'en',a:pillars(charts[1])}),env)).status,400);
+ assert.equal((await worker.fetch(post('/api/v2/excerpt',{topic:'soulmate',locale:'en',a:{year:{s:99,b:0}}}),env)).status,400);
+ assert.equal((await worker.fetch(post('/api/v2/excerpt',{topic:'partner',locale:'ko',a:pillars(charts[1])}),env)).status,404);
+ const pair=await worker.fetch(post('/api/v2/excerpt',{topic:'partner',locale:'ja',a:pillars(charts[1]),b:pillars(charts[2])}),env);
+ assert.equal(pair.status,200);assert.match((await pair.json()).excerpt.lead,/[ぁ-んァ-ン一-龯]/);
+ assert.equal((await worker.fetch(post('/api/v2/excerpt','x'.repeat(9000)),env)).status,400);
+ const limited={ASSETS:assets,PREVIEW_LIMITER:{limit:async()=>({success:false})}};
+ assert.equal((await worker.fetch(post('/api/v2/excerpt',{topic:'soulmate',locale:'en',a:pillars(charts[1])}),limited)).status,429);
+});
+
+test('event API counts anonymous daily totals only, and never fails the visitor',{skip:!DatabaseSync},async()=>{
+ const db=d1(),env={DB:db,ASSETS:assets};
+ for(const [event,collection] of [['free_view','love'],['free_view','love'],['offer_view','love'],['buy_click','all-access'],['gumroad_return','']]){
+  const r=await worker.fetch(post('/api/v2/event',{event,locale:'en',collection},{'cf-connecting-ip':'203.0.113.9'}),env);
+  assert.equal(r.status,204);
+ }
+ const rows=db.raw.prepare('SELECT * FROM v2_funnel ORDER BY event,collection').all();
+ assert.deepEqual(rows.map(r=>[r.event,r.locale,r.collection,r.count]),[['buy_click','en','all-access',1],['free_view','en','love',2],['gumroad_return','en','-',1],['offer_view','en','love',1]]);
+ assert.match(rows[0].day,/^\d{4}-\d{2}-\d{2}$/);
+ // Only the four columns and the count: no IP address, cookie or birth data.
+ assert.deepEqual(Object.keys(rows[0]).sort(),['collection','count','day','event','locale']);
+ for(const bad of [{event:'paid',locale:'en'},{event:'free_view',locale:'fr'},{event:'free_view',locale:'en',collection:'<script>'}])
+  assert.equal((await worker.fetch(post('/api/v2/event',bad),env)).status,400);
+ assert.equal((await worker.fetch(post('/api/v2/event',{event:'free_view',locale:'en'},{Origin:'https://evil.test'}),env)).status,403);
+ // Without storage, or over the limit, the visitor still gets an empty success.
+ assert.equal((await worker.fetch(post('/api/v2/event',{event:'free_view',locale:'ko',collection:'love'}),{ASSETS:assets})).status,204);
+ const limited={DB:db,ASSETS:assets,PREVIEW_LIMITER:{limit:async()=>({success:false})}};
+ assert.equal((await worker.fetch(post('/api/v2/event',{event:'free_view',locale:'en',collection:'love'}),limited)).status,204);
+ assert.equal(db.raw.prepare("SELECT count FROM v2_funnel WHERE event='free_view'").get().count,2);
+});
+
+// ---- App: key findings, sealed page, direct offer, counters, Gumroad return ----
+class Node{
+ constructor(tag){this.tagName=tag;this.children=[];this.attrs={};this.listeners={};this.dataset={};this.hidden=false;this.value='';this.textContent='';this.className='';}
+ append(...nodes){this.children.push(...nodes)}
+ remove(){this.removed=true;this.hidden=true}
+ replaceChildren(...nodes){this.children=[...nodes]}
+ setAttribute(k,v){this.attrs[k]=String(v);if(['value','type','id'].includes(k))this[k]=String(v)}
+ addEventListener(k,fn){this.listeners[k]=fn}
+ querySelector(sel){const cls=sel.startsWith('.')?sel.slice(1):null;const walk=n=>{for(const x of n.children){if(cls?String(x.className).split(' ').includes(cls):x.tagName===sel)return x;const y=walk(x);if(y)return y}return null};return walk(this)}
+ get childElementCount(){return this.children.length}
+ scrollIntoView(){} focus(){this.focused=true}
+ click(){this.listeners.click?.({target:this})}
+}
+const visible=n=>n.hidden?'':[n.textContent,...n.children.map(visible)].join(' ');
+const all=(n,pred,out=[])=>{if(pred(n))out.push(n);for(const x of n.children)all(x,pred,out);return out;};
+function boot(locale,{search='?lang='+locale,pathname='/',config=null}={}){
+ const root=new Node('body'),nodes=new Map;for(const m of read('index.html').matchAll(/\bid="([^"]+)"/g)){const n=new Node('static');n.id=m[1];nodes.set(m[1],n);root.append(n)}
+ for(const id of ['detail','result','purchase-panel','owner-panel','other-collections','edit-birth','pay-status'])nodes.get(id).hidden=true;
+ const find=(n,id)=>n.id===id?n:n.children.map(x=>find(x,id)).find(Boolean);
+ const document={body:root,documentElement:{},getElementById:id=>nodes.get(id)||find(root,id),createElement:t=>new Node(t),createTextNode:s=>{let n=new Node('text');n.textContent=s;return n}};
+ const window={scrollTo(){}};new Function('window',read('global-calendar-data.js'))(window);new Function('window','document',read('global-saju.js'))(window,undefined);
+ const calls=[];
+ const fetch=async(path,init={})=>{
+  const body=init.body?JSON.parse(init.body):null;calls.push({path,body,init});
+  if(path==='/api/v2/config')return new Response(JSON.stringify(config||{payments:{krw:false,usd:false},access:false,license:false,gumroad:null}));
+  if(path==='/api/v2/entitlements')return new Response(JSON.stringify({orders:[]}));
+  if(path==='/api/v2/excerpt'){const x=paidExcerpt({...body,terms:TERMS});return new Response(JSON.stringify(x?{excerpt:x}:{error:'unavailable'}),{status:x?200:404});}
+  if(path==='/api/v2/event')return new Response(null,{status:204});
+  return new Response('{}',{status:404});
+ };
+ const history={replaceState(_,__,url){context.location.replaced=url}};
+ const context={document,window,location:{search,pathname},history,fetch,Response,URLSearchParams,Intl,setTimeout:fn=>fn(),categories,allPass,locales,findCategory,chartKey,purchaseQuote,correctionAllowed,collectionPreview,chartSnapshot,topicInsight,annualPreview,DISCOVERY,searchTopics,suggestedTopics,lunarToSolar,luckDirection,startYearsFromTerms,freeReading,supportsLocale};
+ vm.runInNewContext(read('v2/app.mjs').replace(/^import .*;\s*$/gm,''),context);
+ const submit=(collection=0,topic=0)=>{
+  nodes.get('category-grid').children[collection].click();
+  for(const [id,v] of Object.entries({year:'1988',month:'11',day:'3',hour:'7',minute:'20',zone:'Asia/Seoul',fold:'0'}))document.getElementById('a-'+id).value=v;
+  nodes.get('questions').children[topic].click();nodes.get('reading-form').listeners.submit({preventDefault(){}});
+ };
+ return {nodes,calls,submit,context};
+}
+const settle=()=>new Promise(r=>setImmediate(r));
+
+test('free reading opens with key findings that link to each chapter, and the sealed page shows the visitor\'s own first lines',async()=>{
+ for(const locale of locales){
+  const {nodes,calls,submit}=boot(locale);await settle();
+  submit(0,0);await settle();await settle();
+  const result=nodes.get('result'),panel=nodes.get('purchase-panel');
+  const card=all(result,n=>n.className==='key-findings')[0];assert.ok(card,locale);
+  const rows=all(card,n=>n.className==='key-row');assert.ok(rows.length>=3,locale);
+  for(const row of rows.slice(0,3)){assert.ok(row.children[1].textContent.length>2);}
+  const chapters=all(result,n=>n.className==='reading-chapter');assert.deepEqual(chapters.map(c=>c.id),chapters.map((_,i)=>'free-ch-'+(i+1)));
+  // The per-chapter reference moved into the card; no duplicate collapsible evidence in the free chapters.
+  assert.equal(all(result,n=>n.className==='reading-chapter').flatMap(c=>all(c,n=>n.className==='evidence')).length,0);
+  // The excerpt request carries pillars only, never the birth date or time.
+  const req=calls.find(c=>c.path==='/api/v2/excerpt');assert.ok(req,locale);
+  assert.deepEqual(Object.keys(req.body.a).sort(),['day','hour','meta','month','year']);assert.equal(req.body.topic,categories[0].questions[0].id);
+  const lead=all(panel,n=>n.className==='sealed-lead')[0],blur=all(panel,n=>n.className==='sealed-blur')[0];
+  assert.ok(lead&&lead.textContent.length>10,locale+' lead shown');
+  if(blur)assert.equal(blur.attrs['aria-hidden'],'true');
+  // Both prices are visible without any extra click, and the complete pass names its scope.
+  const text=visible(panel);assert.match(text,locale==='ko'?/19,900원/:/\$19\.99/);assert.match(text,locale==='ko'?/59,000원/:/\$59\.99/);
+  assert.match(text,/32/);
+  // Counters: one free view for this collection, with no chart data in the event.
+  const events=calls.filter(c=>c.path==='/api/v2/event').map(c=>c.body);
+  assert.deepEqual(events,[{event:'free_view',locale,collection:'love'}]);
+  assert.equal(calls.find(c=>c.path==='/api/v2/event').init.credentials,'omit');
+ }
+});
+
+test('buy clicks are counted once; Gumroad return explains the steps and focuses the key box',async()=>{
+ const config={payments:{krw:false,usd:true},access:true,license:true,gumroad:{love:'https://seller.gumroad.com/l/love','all-access':'https://seller.gumroad.com/l/all'}};
+ const {nodes,calls,submit,context}=boot('en',{search:'?unlock=1',pathname:'/en/',config});
+ context.window.open=()=>{};
+ await settle();
+ assert.equal(context.location.replaced,'/en/');
+ assert.equal(nodes.get('pay-status').hidden,false);assert.match(visible(nodes.get('pay-status')),/license key from your Gumroad receipt/);
+ assert.deepEqual(calls.filter(c=>c.path==='/api/v2/event').map(c=>c.body.event),['gumroad_return']);
+ submit(0,1);await settle();await settle();
+ const panel=nodes.get('purchase-panel');
+ const input=all(panel,n=>n.tagName==='input'&&n.attrs.placeholder?.startsWith('XXXX'))[0];assert.ok(input,'license box shown');assert.equal(input.focused,true);
+ const buy=all(panel,n=>n.tagName==='button'&&/Buy on Gumroad/.test(n.textContent));assert.equal(buy.length,2);
+ buy[0].click();buy[0].click();
+ assert.deepEqual(calls.filter(c=>c.path==='/api/v2/event'&&c.body.event==='buy_click').map(c=>c.body.collection),['love']);
+});
+
+test('the home page and collection entry still show no price; search pages stay price-free',()=>{
+ const html=read('index.html');assert.doesNotMatch(html,/\$\d|원<|all-pass|checkout/);
+ const app=read('v2/app.mjs');const open=app.slice(app.indexOf('function open('),app.indexOf('function chartText'));assert.doesNotMatch(open,/money\(|showPurchase\(/);
+});

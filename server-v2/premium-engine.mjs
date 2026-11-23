@@ -1,37 +1,90 @@
 // Paid collection assembly (server-only; excluded from public assets).
 // A purchase unlocks one collection: every topic in it, for the submitted chart(s).
 import {freeReading,factsFor} from '../v2/reading-engine.mjs';
-import {findCategory} from '../v2/catalog.mjs';
+import {findCategory,categories} from '../v2/catalog.mjs';
 import * as KO from './content/ko/paid.mjs';
 import * as EN from './content/en/paid.mjs';
 import * as JA from './content/ja/paid.mjs';
 
 const PAID_LIBRARIES={ko:KO,en:EN,ja:JA};
 export const supportsPaidLocale=locale=>Boolean(PAID_LIBRARIES[locale]);
+const COLLECTION_OF=Object.fromEntries(categories.flatMap(c=>c.questions.map(q=>[q.id,c.id])));
 
-// → {collection, locale, topics:[{id,title,opening,headline,sections:[{title,body,evidence}]}]} or null
-export function paidCollection({collection,a,b=null,locale='ko',terms=null}){
+// The free reading names the chapters that continue in the full reading (free.locked). The closing
+// chapter carries that promised title, so every chapter named before purchase is one the buyer finds.
+function paidSections(library,topic,fa,fb,locked){
+ const list=[...(library.PAID[topic]?.(fa,fb)||[])];
+ const last=locked?.at(-1);
+ if(list.length&&last&&!list.some(s=>s.title===last))list[list.length-1]={...list[list.length-1],title:last};
+ return list;
+}
+
+// Builds every topic of a collection. A paragraph that already appeared in an earlier topic is replaced
+// by a cross-reference plus this topic's own tip, so a buyer never reads the same paragraph twice.
+// Internal fields: paidFrom (index of the first paid section) and original (sections not cross-referenced).
+function assemble({collection,a,b,locale,terms}){
  const category=findCategory(collection),library=PAID_LIBRARIES[locale];
  if(!category||!library||!a)return null;
  if(collection==='relationships'&&!b)return null;
  const fa=factsFor(a,terms),fb=b?factsFor(b,terms):null;
- // A paragraph that already appeared in an earlier topic of this collection is replaced by a
- // cross-reference plus this topic's own tip, so a buyer never reads the same paragraph twice.
  const seen=new Map();
  const topics=category.questions.map(q=>{
   const free=freeReading({topic:q.id,a,b,locale,terms});
   if(!free)return null;
   const title=q.title[locale]||q.title.ko;
-  const sections=[];
-  for(const section of [...free.sections,...(library.PAID[q.id]?.(fa,fb)||[])]){
+  const sections=[],original=new Set();let paidFrom=null;
+  const parts=[...free.sections.map(s=>[s,false]),...paidSections(library,q.id,fa,fb,free.locked).map(s=>[s,true])];
+  for(const [section,paid] of parts){
    let body=section.body;
-   if(seen.has(body))body=library.crossReference(seen.get(body))+library.TOPIC_TIP[q.id];
-   if(seen.has(body))continue; // the same cross-reference twice in one topic adds nothing
-   seen.set(body,title);
+   const before=seen.get(body);
+   if(before)body=library.crossReference(before.topic)+library.TOPIC_TIP[q.id];
+   if(seen.has(body)){
+    // The same cross-reference twice in one topic adds nothing, except for a chapter the free
+    // reading promised: that one is always delivered, pointing to the exact earlier chapter.
+    if(!(paid&&before&&free.locked?.includes(section.title)))continue;
+    body=library.crossReference(before.topic+' · '+before.section)+library.TOPIC_TIP[q.id];
+    if(seen.has(body))continue;
+   }
+   seen.set(body,{topic:title,section:section.title});
+   if(paid&&paidFrom===null)paidFrom=sections.length;
+   if(body===section.body)original.add(sections.length);
    sections.push(body===section.body?section:{...section,body});
   }
-  return {id:q.id,title,opening:free.opening,headline:free.headline,sections};
+  return {id:q.id,title,opening:free.opening,headline:free.headline,sections,paidFrom:paidFrom??sections.length,original};
  }).filter(Boolean);
- const first=freeReading({topic:category.questions[0].id,a,b,locale,terms});
- return topics.length?{collection,locale,portraits:first?.portraits||[],topics}:null;
+ return topics.length?{category,topics}:null;
+}
+
+// → {collection, locale, portraits, topics:[{id,title,opening,headline,sections:[{title,body,evidence}]}]} or null
+export function paidCollection({collection,a,b=null,locale='ko',terms=null}){
+ const built=assemble({collection,a,b,locale,terms});
+ if(!built)return null;
+ const first=freeReading({topic:built.category.questions[0].id,a,b,locale,terms});
+ return {collection,locale,portraits:first?.portraits||[],topics:built.topics.map(({paidFrom,original,...t})=>t)};
+}
+
+// The opening lines of the first paid chapter of one topic, exactly as the buyer will read it (the first
+// one that is not a cross-reference): the only paid text that leaves the server before purchase, shown
+// with everything after its first sentence blurred.
+const EXCERPT_LENGTH={ko:110,en:200,ja:100};
+export function paidExcerpt({topic,a,b=null,locale='ko',terms=null}){
+ const collection=COLLECTION_OF[topic];
+ if(!collection)return null;
+ const built=assemble({collection,a,b:collection==='relationships'?b:null,locale,terms});
+ const t=built?.topics.find(x=>x.id===topic);
+ if(!t)return null;
+ const split=body=>body.split('\n')[0].split(locale==='ja'?/(?<=。)/:/(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean);
+ const chapters=t.sections.filter((s,i)=>i>=t.paidFrom&&t.original.has(i)&&s.body);
+ // Prefer the first chapter long enough to show its opening and still keep part of it sealed.
+ const first=chapters.find(s=>s.body.includes('\n')||split(s.body).length>=3)||chapters[0];
+ if(!first)return null;
+ const sentences=split(first.body);
+ if(!sentences.length)return null;
+ // Never the whole chapter: a one-line chapter keeps at least its last sentence sealed, and a
+ // one-sentence chapter shows only its first half.
+ const most=Math.min(3,first.body.includes('\n')?sentences.length:sentences.length-1);
+ if(most<1){const cut=Math.max(12,Math.floor(sentences[0].length*0.55));return {topic,title:first.title,lead:sentences[0].slice(0,cut).trimEnd()+'…',rest:''};}
+ const picked=[];
+ for(const x of sentences.slice(0,most)){picked.push(x);if(picked.join(' ').length>=EXCERPT_LENGTH[locale])break;}
+ return {topic,title:first.title,lead:picked[0],rest:picked.slice(1).join(locale==='ja'?'':' ')};
 }

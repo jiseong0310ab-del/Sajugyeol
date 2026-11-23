@@ -293,7 +293,7 @@ const PAIR_LOCKED={
  partner:['How you look in their eyes','The years you share, 2027–2031','A prescription for lovers'],
  couple:['The themes of your marriage','Your years as a couple, 2027–2031','A prescription for couples'],
  crush:['How you look in their eyes','The best months of 2027 to tell them','A prescription for a crush'],
- friends:['How you look in their eyes','The years you share, 2027–2031','A prescription for friendship'],
+ friends:['How you look in their eyes','The years you share, 2027–2029','A prescription for friendship'],
  family:['The years when they grow','The generational gap in energy','A prescription for parent and child'],
  'business-partner':['Years when money comes in together','Where to be careful in a partnership','A prescription for partnership'],
  'two-lives':['Your two ten-year luck maps','The decade you share','A prescription for two lives']
