@@ -85,3 +85,21 @@ html[lang=ko] .reading-body,html[lang=ko] .reading-opening,html[lang=ko] .paid-r
 .portrait-card .reading-body{color:#e8e1d0;font-size:15.5px;line-height:1.9}
 @media print{.portrait-card{background:none;color:#111;border:1px solid #ccc}.portrait-card h5,.portrait-card .reading-body{color:#111}}
 .price-was{display:block;color:var(--muted);font-size:14px;margin-bottom:2px}
+/* Question pages and the question index */
+.seo-page main{max-width:760px}
+.seo-page .language a{font-size:13px;color:var(--muted);text-decoration:none;padding:8px 2px}
+.seo-page .language a[aria-current]{color:var(--ink);font-weight:600}
+.crumbs{font-size:12px;color:var(--muted);margin:8px 0 18px}.crumbs a{color:var(--muted)}
+.seo-article h1{font:600 clamp(28px,5vw,40px)/1.25 var(--serif);margin:6px 0 16px;word-break:keep-all}
+.seo-article h2{font:600 21px/1.4 var(--serif);margin:30px 0 10px}
+.seo-article h3{font-size:16px;margin:16px 0 6px}
+.seo-article p{font-size:15.5px;line-height:1.85;color:var(--ink)}
+.seo-lead{font-size:17px!important}
+.seo-list{padding-left:20px;display:grid;gap:6px;font-size:15px}
+.question-index{border-top:1px solid var(--line);margin-top:22px;padding-top:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px 22px}
+.question-index h2{grid-column:1/-1;font:600 15px var(--serif);color:var(--ink);margin:0 0 4px}
+.question-index h3{font-size:12px;color:var(--ink);margin:8px 0 2px}
+.question-index ul{list-style:none;padding:0;margin:0}
+.question-index a{font-size:12px;padding:3px 0}
+html[lang=ko] .seo-article p,html[lang=ko] .seo-article h1{word-break:keep-all}
+.seo-page .language{display:flex;flex-wrap:nowrap;gap:4px;white-space:nowrap}

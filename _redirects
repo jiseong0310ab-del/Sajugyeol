@@ -1,4 +1,4 @@
-# v1 was retired on 2026-11-22; its pages now point at the v2 home.
+# v1 was retired on 2026-11-22; its pages now point at the v2 home and the language pages.
 /v2                       /          301
 /v2/                      /          301
 /v2/index.html            /          301
@@ -12,11 +12,11 @@
 /guide                    /          301
 /global-owner-review.html /          301
 /global-owner-review      /          301
-/en.html                  /?lang=en  301
-/en                       /?lang=en  301
-/en-compatibility.html    /?lang=en  301
-/en-compatibility         /?lang=en  301
-/ja.html                  /?lang=ja  301
-/ja                       /?lang=ja  301
-/ja-compatibility.html    /?lang=ja  301
-/ja-compatibility         /?lang=ja  301
+/en.html                  /en/       301
+/en                       /en/       301
+/en-compatibility.html    /en/q/partner/  301
+/en-compatibility         /en/q/partner/  301
+/ja.html                  /ja/       301
+/ja                       /ja/       301
+/ja-compatibility.html    /ja/q/partner/  301
+/ja-compatibility         /ja/q/partner/  301
