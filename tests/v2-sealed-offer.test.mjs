@@ -54,9 +54,12 @@ test('key findings quote each chapter in plain words, never invent or advertise 
  const PROMO=/심층 감정서|full reading|詳細鑑定/i;let plain=0,total=0;
  for(const locale of locales)for(const c of categories)for(const q of c.questions)for(let i=0;i<charts.length;i+=2){
   const r=freeReading({topic:q.id,a:charts[i],b:c.id==='relationships'?charts[i+1]:null,locale,terms:TERMS});
-  assert.equal(r.findings.length,r.sections.length+1,locale+' '+q.id);
-  for(const [k,f] of r.findings.entries()){
-   const source=f.teaser?r.teaser:r.sections[k];total++;
+  const UNCALC=/대운 미계산|Luck cycles not calculated|大運は未計算/;
+  const expected=[...r.sections,r.teaser].filter(s=>s?.evidence&&!UNCALC.test(s.evidence)).length;
+  assert.equal(r.findings.length,expected,locale+' '+q.id);
+  assert.ok(r.findings.every(f=>!UNCALC.test(f.evidence)),locale+' '+q.id+' no "not calculated" rows');
+  for(const f of r.findings){
+   const source=f.teaser?r.teaser:r.sections.find(s=>s.title===f.title);total++;
    assert.equal(f.title,source.title);assert.equal(f.evidence,source.evidence);
    if(!f.plain)continue;plain++;
    // Verbatim, except that a leading connector ("So", "그래서") is dropped so the line stands alone.
@@ -180,6 +183,9 @@ test('free reading opens with key findings that link to each chapter, and the se
   const conclusion=all(card,n=>n.className==='key-conclusion')[0];assert.ok(conclusion&&conclusion.textContent.length>8,locale);
   assert.equal(all(result,n=>n.className==='reading-headline').length,0,locale);
   assert.ok(all(card,n=>n.className==='key-plain').length>=3,locale+' plain lines');
+  // One list of questions only (the clickable chips in the offer), and a counter padded on both sides.
+  assert.equal(all(result,n=>n.className==='more-topics').length,0,locale);
+  assert.match(visible(result),/01 \/ 06/);
   const chapters=all(result,n=>n.className==='reading-chapter');assert.deepEqual(chapters.map(c=>c.id),[...chapters.slice(0,-1).map((_,i)=>'free-ch-'+(i+1)),'free-ch-year']);
   // One preview of the paid reading only: the sealed page in the offer. The free year chapter is not faded or labelled as a preview.
   assert.equal(all(result,n=>/reading-teaser|teaser-body/.test(n.className)).length,0,locale);

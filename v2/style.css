@@ -132,7 +132,7 @@ html[lang=ko] .seo-article p,html[lang=ko] .seo-article h1{word-break:keep-all}
 .offer-q{font-size:13px;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:999px;padding:8px 12px;min-height:40px;word-break:keep-all;cursor:pointer;text-align:left}
 .offer-q:hover{border-color:var(--green)}
 .offer-questions li.current .offer-q{border-color:var(--green);color:var(--green);font-weight:650}
-.offer-current{font-size:11px;font-weight:500;color:var(--muted);margin-left:6px}
+.offer-current{font-size:11px;font-weight:500;color:var(--muted);margin-left:2px}
 .price-grid{display:grid;gap:10px;margin:6px 0 4px}
 .price-grid .price-option{margin:0;display:flex;flex-direction:column;align-items:flex-start}
 .price-grid .price-option .buy-button,.price-grid .price-option .pay-form{width:100%;margin-top:auto}
@@ -154,3 +154,15 @@ html[lang=ko] .seo-article p,html[lang=ko] .seo-article h1{word-break:keep-all}
 .pair-choice h4{font-size:16px;margin:0 0 6px;word-break:keep-all}
 .pair-choice .primary{width:100%;margin-top:8px}
 .paid-partner{font-size:13px;font-weight:650;color:var(--gold);margin:-4px 0 10px}
+/* Line breaking: Korean words are never split mid-word; headings and labels wrap evenly */
+html[lang=ko] body{word-break:keep-all;overflow-wrap:break-word}
+h1,h2,h3,h4,h5,.eyebrow,.sealed-label,.key-label,.offer-scope h4{text-wrap:balance}
+p,li{text-wrap:pretty}
+/* Price cards: the badge sits on the card edge so both prices line up */
+.price-grid{padding-top:8px;row-gap:18px}
+.price-option{position:relative}
+.option-badge{position:absolute;top:-11px;left:14px;margin:0}
+/* Phones: nested cards keep a usable text width */
+@media(max-width:420px){#result,.form-section,#purchase-panel{padding:15px}.key-findings{padding:13px 11px 9px}.key-row{padding:9px 10px}.sealed-page{padding:15px 13px 11px}.pair-choice{padding:13px}.price-option{padding:14px}.portrait-card{padding:17px 15px 8px}}
+/* Footer question index: two columns of links on phones */
+@media(max-width:520px){.question-index ul{columns:2;column-gap:14px}.question-index li{break-inside:avoid}}
