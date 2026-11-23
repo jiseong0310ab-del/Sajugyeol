@@ -244,6 +244,21 @@ test('an open paid reading replaces the questions and birth form until it is clo
  close[1].click();
  assert.equal(detail.dataset.reading,'');assert.equal(box.hidden,true);assert.equal(box.children.length,0);
 });
+
+test('after purchase, the free reading links straight to the owned reading instead of a sealed page',async()=>{
+ const win2={};new Function('window',read('global-calendar-data.js'))(win2);new Function('window','document',read('global-saju.js'))(win2,undefined);
+ const a=win2.SajuGlobal.calculate({y:1988,m:11,d:3,h:7,mi:20,unknownHour:false,zone:'Asia/Seoul',longitude:null,fold:0,method:'clock'});a.meta={sex:null,birthYear:1988,startYears:null};
+ const order={orderId:'22222222-2222-4222-8222-222222222222',product:'love',collections:['love'],aKey:chartKey(a),bKey:null,a:{day:a.day,birthYear:1988},b:null,birthYear:1988};
+ const reading=body=>({...paidCollection({collection:body.collection,a,locale:body.locale,terms:TERMS}),order,hourKnown:{a:true,b:null}});
+ const {nodes,calls,submit}=boot('ko',{orders:[order],reading});await settle();await settle();
+ submit(0,0);await settle();
+ const jump=all(nodes.get('result'),n=>n.id==='sealed-jump')[0];assert.ok(jump);
+ assert.match(jump.textContent,/전체 감정서 읽기/);assert.doesNotMatch(jump.textContent,/봉인/);
+ assert.equal(all(nodes.get('purchase-panel'),n=>n.className==='sealed-page').length,0,'no sealed page for an owned reading');
+ jump.click();await settle();await settle();
+ assert.ok(calls.some(c=>c.path==='/api/v2/reading'&&c.body.orderId===order.orderId));
+ assert.equal(nodes.get('detail').dataset.reading,'paid');
+});
 const read_css=()=>read('v2/style.css');
 
 test('the home page and collection entry still show no price; search pages stay price-free',()=>{
