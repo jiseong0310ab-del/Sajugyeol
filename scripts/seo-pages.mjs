@@ -9,12 +9,15 @@ import {dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {categories} from '../v2/catalog.mjs';
 import {freeReading} from '../v2/reading-engine.mjs';
+import {INTRO} from './seo-intros.mjs';
 
 export const SITE='https://sajugyeol.dark-smoke-6a9b.workers.dev';
 const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..');
 const LANGS=['ko','en','ja'];
 const HOME={ko:'/',en:'/en/',ja:'/ja/'};
 const qPath=(lang,id)=>(lang==='ko'?'':'/'+lang)+'/q/'+id+'/';
+// Search snippet: the question's own introduction, cut at a sentence end within the limit.
+const clip=(text,max)=>{if(text.length<=max)return text;const cut=text.slice(0,max),end=Math.max(cut.lastIndexOf('. '),cut.lastIndexOf('。'),cut.lastIndexOf('다. '));if(end>max*0.5)return cut.slice(0,end+1).trim();const soft=Math.max(cut.lastIndexOf(' '),cut.lastIndexOf('、'));return cut.slice(0,soft>max*0.6?soft:max).trim()+'…';};
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
 // A fixed sample chart: only the chapter titles of the free reading are used, never its text.
@@ -56,7 +59,9 @@ function readingFacts(topic,collection,lang){
 function questionPage(lang,c,q){
  const t=T[lang],title=q.title[lang],ctitle=c.title[lang],f=readingFacts(q.id,c.id,lang);
  const paths=Object.fromEntries(LANGS.map(l=>[l,qPath(l,q.id)]));
- const desc=t.desc(title,ctitle,f.sections,f.locked).slice(0,300);
+ const intro=INTRO[lang][q.id];
+ if(!intro)throw Error('missing intro for '+lang+' '+q.id);
+ const desc=clip(intro,lang==='en'?160:120);
  const faqs=t.faqs(c);
  const ld={'@context':'https://schema.org','@type':'FAQPage',mainEntity:faqs.map(([qq,a])=>({'@type':'Question',name:qq,acceptedAnswer:{'@type':'Answer',text:a}}))};
  const crumbs={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:t.home,item:SITE+HOME[lang]},{'@type':'ListItem',position:2,name:ctitle,item:SITE+HOME[lang]+'?topic='+c.questions[0].id},{'@type':'ListItem',position:3,name:title,item:SITE+paths[lang]}]};
@@ -68,7 +73,8 @@ function questionPage(lang,c,q){
 <article class="seo-article">
 <p class="eyebrow">${esc(ctitle)}</p>
 <h1>${esc(title)}</h1>
-<p class="seo-lead">${esc(t.LEAD[c.id])}</p>
+<p class="seo-lead">${esc(intro)}</p>
+<p>${esc(t.LEAD[c.id])}</p>
 <p><a class="primary" href="${app}">${esc(t.cta)}  →</a></p><p class="reading-note">${esc(t.ctaNote)}</p>
 <section><h2>${esc(t.free)}</h2><ul class="seo-list"><li>${esc(t.dayPillar)}</li>${f.sections.map(s=>`<li>${esc(s)}</li>`).join('')}<li>${esc(f.teaser)}</li></ul></section>
 <section><h2>${esc(t.paid)}</h2><ul class="seo-list locked-chapters">${f.locked.map(s=>`<li>${esc(s)}</li>`).join('')}</ul><p class="reading-note">${esc(t.included(c))}</p></section>
