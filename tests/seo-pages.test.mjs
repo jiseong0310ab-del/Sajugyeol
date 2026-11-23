@@ -22,6 +22,7 @@ test('every question has a page in each language with its own title, canonical a
   assert.match(html,/"@type":"FAQPage"/);
   assert.match(html,new RegExp('href="/'+prefix+'\\?topic='+q.id+'"'),'call to action opens the question in the app');
   assert.match(html,/<meta name="description" content="[^"]{60,}">/);
+  assert.doesNotMatch(html,/\$\s?\d|\d원|USD|price|가격|価格/i,path+' shows a price: prices appear only when the visitor opens the full reading in the app');
   if(lang!=='ko')assert.doesNotMatch(html.replace(/hreflang="ko"[^>]*>[^<]*/g,''),/[가-힣]/,path+' leaks Korean');
  }
  assert.equal(titles.size,96,'titles are unique');
