@@ -63,9 +63,10 @@ export function paidCollection({collection,a,b=null,locale='ko',terms=null}){
  return {collection,locale,portraits:first?.portraits||[],topics:built.topics.map(({paidFrom,original,...t})=>t)};
 }
 
-// The opening lines of the first paid chapter of one topic, exactly as the buyer will read it (the first
-// one that is not a cross-reference): the only paid text that leaves the server before purchase, shown
-// with everything after its first sentence blurred.
+// The opening lines of one paid chapter of a topic, exactly as the buyer will read it: normally the first
+// paid chapter that is not a cross-reference, or the next one when that chapter is too short to keep part
+// of it sealed. The only paid text that leaves the server before purchase, shown with everything after
+// its first sentence blurred.
 const EXCERPT_LENGTH={ko:110,en:200,ja:100};
 export function paidExcerpt({topic,a,b=null,locale='ko',terms=null}){
  const collection=COLLECTION_OF[topic];

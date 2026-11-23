@@ -1,6 +1,6 @@
 // Sealed preview and anonymous daily counts (server-only; never served as a static asset).
 //
-// /api/v2/excerpt returns the first lines of the first paid chapter for the chart the visitor just
+// /api/v2/excerpt returns the first lines of a paid chapter (normally the topic's first) for the chart the visitor just
 // entered, so the purchase panel can show their own sealed page instead of a generic sample. Nothing
 // is stored. /api/v2/event adds one to an anonymous daily counter (date, event, language, collection):
 // no cookie, no IP address, no birth data. Payment code lives in payments.mjs and is not touched here.

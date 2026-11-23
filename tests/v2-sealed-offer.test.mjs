@@ -32,7 +32,7 @@ test('every chapter the free reading promises exists in the paid reading (32 top
  }
 });
 
-test('the sealed excerpt is the real opening of the first paid chapter, and short',()=>{
+test('the sealed excerpt is the real opening of a paid chapter, and short',()=>{
  const MAX={ko:220,en:400,ja:200};
  for(const locale of locales)for(const c of categories)for(const q of c.questions)for(let i=0;i<4;i++){
   const a=charts[i],b=charts[i+4],x=paidExcerpt({topic:q.id,a,b,locale,terms:TERMS});
@@ -48,6 +48,29 @@ test('the sealed excerpt is the real opening of the first paid chapter, and shor
  }
  assert.equal(paidExcerpt({topic:'partner',a:charts[0],locale:'ko',terms:TERMS}),null);
  assert.equal(paidExcerpt({topic:'nope',a:charts[0],locale:'ko',terms:TERMS}),null);
+});
+
+test('key findings quote each chapter in plain words, never invent or advertise (32 topics, 3 languages)',()=>{
+ const PROMO=/심층 감정서|full reading|詳細鑑定/i;let plain=0,total=0;
+ for(const locale of locales)for(const c of categories)for(const q of c.questions)for(let i=0;i<charts.length;i+=2){
+  const r=freeReading({topic:q.id,a:charts[i],b:c.id==='relationships'?charts[i+1]:null,locale,terms:TERMS});
+  assert.equal(r.findings.length,r.sections.length+1,locale+' '+q.id);
+  for(const [k,f] of r.findings.entries()){
+   const source=f.teaser?r.teaser:r.sections[k];total++;
+   assert.equal(f.title,source.title);assert.equal(f.evidence,source.evidence);
+   if(!f.plain)continue;plain++;
+   // Verbatim, except that a leading connector ("So", "그래서") is dropped so the line stands alone.
+   assert.ok(source.body.includes(f.plain)||source.body.includes(f.plain.charAt(0).toLowerCase()+f.plain.slice(1)),locale+' '+q.id+' quotes its own chapter: '+f.plain);
+   assert.doesNotMatch(f.plain,PROMO,locale+' '+q.id);
+   assert.ok((f.plain.match(/·/g)||[]).length<3,locale+' '+q.id+' not a list');
+  }
+ }
+ assert.ok(plain/total>0.97,'plain lines for almost every row: '+plain+'/'+total);
+});
+
+test('the sealed page does not claim to be the first chapter',()=>{
+ const app=read('v2/app.mjs');
+ assert.doesNotMatch(app,/심층 감정서 첫 장|the first chapter of your full reading|詳細鑑定の第一章/);
 });
 
 // ---- API ----
@@ -151,6 +174,10 @@ test('free reading opens with key findings that link to each chapter, and the se
   const card=all(result,n=>n.className==='key-findings')[0];assert.ok(card,locale);
   const rows=all(card,n=>n.className==='key-row');assert.ok(rows.length>=3,locale);
   for(const row of rows.slice(0,3)){assert.ok(row.children[1].textContent.length>2);}
+  // The card leads with the reading's own conclusion; it is not repeated as a separate headline.
+  const conclusion=all(card,n=>n.className==='key-conclusion')[0];assert.ok(conclusion&&conclusion.textContent.length>8,locale);
+  assert.equal(all(result,n=>n.className==='reading-headline').length,0,locale);
+  assert.ok(all(card,n=>n.className==='key-plain').length>=3,locale+' plain lines');
   const chapters=all(result,n=>n.className==='reading-chapter');assert.deepEqual(chapters.map(c=>c.id),chapters.map((_,i)=>'free-ch-'+(i+1)));
   // The per-chapter reference moved into the card; no duplicate collapsible evidence in the free chapters.
   assert.equal(all(result,n=>n.className==='reading-chapter').flatMap(c=>all(c,n=>n.className==='evidence')).length,0);
