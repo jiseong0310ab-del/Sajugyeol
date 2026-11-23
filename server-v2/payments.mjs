@@ -276,7 +276,7 @@ async function reading(request,env,url,terms){
  try{row=(await paidOrders(request,env)).rows.find(r=>r.order_id===orderId);}catch{return fail('storage_unavailable',503)}
  if(!row||!coversCollection(row.product,collection))return fail('not_entitled',403);
  let chart;try{chart=JSON.parse(row.chart)}catch{return fail('storage_unavailable',503)}
- if(row.provider==='gumroad'&&await gumroadRevoked(env,row,chart))return fail('license_refunded',403);
+ if(row.provider==='gumroad'){const st=await gumroadStatus(env,row,chart);if(st==='revoked')return fail('license_refunded',403);if(st==='recheck')return fail('license_recheck',403);}
  if(collection==='relationships'&&!chart.b){
   // The complete pass is bought on one chart; the partner for the compatibility collection is
   // attached once, the first time that collection is opened, and stays fixed afterwards.
@@ -329,8 +329,10 @@ async function correct(request,env,url){
 // Settings: ENABLE_GLOBAL_PAYMENTS="true" and GUMROAD_PRODUCTS (JSON: product id → {id, url}).
 const GUMROAD_VERIFY='https://api.gumroad.com/v2/licenses/verify';
 const RECHECK_MS=12*3600000;
-export function globalConfig(env){
- if(env.ENABLE_GLOBAL_PAYMENTS!=='true'||!entitlementReady(env))return null;
+// Product map used to verify keys. It stays readable after new sales are closed (ENABLE_GLOBAL_PAYMENTS
+// off), so existing buyers keep their access and refunds are still checked; do not delete it while buyers exist.
+export function gumroadProducts(env){
+ if(!entitlementReady(env))return null;
  let map;try{map=JSON.parse(env.GUMROAD_PRODUCTS||'')}catch{return null}
  const out={};
  for(const id of PRODUCTS){
@@ -342,6 +344,8 @@ export function globalConfig(env){
  }
  return Object.keys(out).length?out:null;
 }
+// New international sales are open only with ENABLE_GLOBAL_PAYMENTS="true".
+export const globalConfig=env=>env.ENABLE_GLOBAL_PAYMENTS==='true'?gumroadProducts(env):null;
 async function verifyLicense(productId,key){
  let r;
  try{r=await fetch(GUMROAD_VERIFY,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({product_id:productId,license_key:key,increment_uses_count:'false'}).toString()});}
@@ -359,21 +363,31 @@ async function sealingKey(env){return crypto.subtle.importKey('raw',await crypto
 async function seal(env,text){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await sealingKey(env),new TextEncoder().encode(text)));return bytesToB64(iv)+'.'+bytesToB64(ct);}
 async function unseal(env,sealed){try{const [iv,ct]=String(sealed).split('.').map(b64ToBytes);return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},await sealingKey(env),ct));}catch{return null}}
 const licenseHash=key=>sha256('gumroad-license:'+normalizeCode(key));
-// Refunds and chargebacks close access: re-check a Gumroad order with Gumroad at most every 12 hours.
-async function gumroadRevoked(env,row,chart){
- const g=chart.gumroad,cfg=globalConfig(env);
- if(!g||!cfg?.[row.product]||Date.now()-(g.checked||0)<RECHECK_MS)return false;
- const key=await unseal(env,g.key);if(!key)return false;
- const verdict=await verifyLicense(cfg[row.product].id,key);
- if(verdict.unreachable)return false;
+// Refunds and chargebacks close access: a Gumroad order is re-checked with Gumroad at most every 12 hours.
+// Short Gumroad outages do not lock buyers out, but after 7 days without a successful check (Gumroad
+// unreachable, or the sealed key unreadable) the buyer is asked to enter the license key again, which
+// verifies it afresh and re-seals it.
+const GRACE_MS=7*24*3600000;
+async function gumroadStatus(env,row,chart){
+ const g=chart.gumroad;if(!g)return 'ok';
+ const last=Number(g.checked)||0;
+ if(Date.now()-last<RECHECK_MS)return 'ok';
+ const product=gumroadProducts(env)?.[row.product],key=product?await unseal(env,g.key):null;
+ const verdict=key?await verifyLicense(product.id,key):{unreachable:true};
+ if(verdict.unreachable){
+  if(Date.now()-last<=GRACE_MS)return 'ok';
+  console.error('v2_gumroad_recheck_overdue',JSON.stringify({order:row.order_id,days:Math.floor((Date.now()-last)/86400000),key:Boolean(key),product:Boolean(product)}));
+  return 'recheck';
+ }
  try{
-  if(!verdict.ok){await env.DB.prepare("UPDATE v2_orders SET status='cancelled',updated_at=datetime('now') WHERE order_id=?").bind(row.order_id).run();return true;}
+  if(!verdict.ok){await env.DB.prepare("UPDATE v2_orders SET status='cancelled',updated_at=datetime('now') WHERE order_id=?").bind(row.order_id).run();return 'revoked';}
   await env.DB.prepare("UPDATE v2_orders SET chart=json_set(chart,'$.gumroad.checked',?),updated_at=datetime('now') WHERE order_id=?").bind(Date.now(),row.order_id).run();
  }catch{}
- return false;
+ return 'ok';
 }
 async function licenseUnlock(request,env,url){
- const cfg=globalConfig(env);if(!cfg)return fail('payments_unavailable',503);
+ // Reopening an existing purchase only needs the product map; binding a new key needs sales to be open.
+ const cfg=gumroadProducts(env);if(!cfg)return fail('payments_unavailable',503);
  if(!sameOrigin(request,url))return fail('forbidden_origin',403);
  if(await limited(env,'license',request))return fail('rate_limited',429);
  const data=await readJson(request);if(!data)return fail('bad_request');
@@ -395,9 +409,11 @@ async function licenseUnlock(request,env,url){
  }
  const ids=await cookieOrders(request,env);
  if(row){
-  // Already bound to a chart: this key simply reopens it on this device.
+  // Already bound to a chart: this key reopens it on this device and counts as a fresh check.
+  try{await env.DB.prepare("UPDATE v2_orders SET chart=json_set(chart,'$.gumroad.checked',?,'$.gumroad.key',?),updated_at=datetime('now') WHERE order_id=?").bind(Date.now(),await seal(env,key),row.order_id).run();}catch{}
   return json({status:'paid',order:publicOrder(row)},200,{'Set-Cookie':await setCookie(env,[...ids.filter(x=>x!==row.order_id),row.order_id],url)});
  }
+ if(!globalConfig(env))return fail('payments_unavailable',503);
  const a=cleanPerson(data.a),b=data.b==null?null:cleanPerson(data.b);
  if(!a||(data.b!=null&&!b))return fail('chart_required');
  if(product==='relationships'&&!b)return fail('pair_required');
@@ -421,7 +437,7 @@ async function licenseUnlock(request,env,url){
 export async function handleV2(request,env,{terms=null}={}){
  const url=new URL(request.url),path=url.pathname,method=request.method;
  try{
-  if(path==='/api/v2/config'&&method==='GET'){const g=globalConfig(env);return json({payments:{krw:paymentsReady(env),usd:Boolean(g)},access:entitlementReady(env),gumroad:g?Object.fromEntries(Object.entries(g).map(([k,v])=>[k,v.url])):null});}
+  if(path==='/api/v2/config'&&method==='GET'){const g=globalConfig(env);return json({payments:{krw:paymentsReady(env),usd:Boolean(g)},access:entitlementReady(env),license:Boolean(gumroadProducts(env)),gumroad:g?Object.fromEntries(Object.entries(g).map(([k,v])=>[k,v.url])):null});}
   if(path==='/api/v2/license'&&method==='POST')return await licenseUnlock(request,env,url);
   if(path==='/api/v2/checkout'&&method==='POST')return await checkout(request,env,url);
   if(path==='/api/v2/payapp-feedback'&&method==='POST')return await payappFeedback(request,env);

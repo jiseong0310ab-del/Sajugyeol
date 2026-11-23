@@ -277,3 +277,37 @@ test('international purchase: Gumroad license key unlocks the collection for the
   down=true;assert.equal((await unlock('LOVE-KEY-0002')).status,502);
  }finally{globalThis.fetch=realFetch;}
 });
+
+test('Gumroad checks: short outages tolerated, 7 days without a check asks for the key again, closed sales keep buyers',{skip:!DatabaseSync&&'node:sqlite unavailable'},async()=>{
+ const db=d1(),products={love:{id:'prodLove',url:'https://milseo.gumroad.com/l/love'}};
+ const open={...env(db),ENABLE_GLOBAL_PAYMENTS:'true',GUMROAD_PRODUCTS:JSON.stringify(products)},closed={...open,ENABLE_GLOBAL_PAYMENTS:'false'};
+ const sales={'LOVE-KEY-1111':'g1','LOVE-KEY-2222':'g2'},refunded=new Set();let down=false;const realFetch=globalThis.fetch;
+ globalThis.fetch=async(url,init)=>{if(down)return new Response('down',{status:503});const f=new URLSearchParams(init.body),sale=sales[f.get('license_key')];
+  if(!sale||f.get('product_id')!=='prodLove')return Response.json({success:false},{status:404});
+  return Response.json({success:true,purchase:{product_id:'prodLove',sale_id:sale,price:1999,refunded:refunded.has(sale),chargebacked:false,disputed:false}});};
+ const unlock=(e,key,cookie='')=>worker.fetch(post('/api/v2/license',{key,product:'love',locale:'en',a:chart},cookie?{cookie}:{}),e);
+ const read=(e,orderId,cookie)=>worker.fetch(post('/api/v2/reading',{orderId,collection:'love',locale:'en'},{cookie}),e);
+ const setChecked=(id,daysAgo)=>db.raw.prepare("UPDATE v2_orders SET chart=json_set(chart,'$.gumroad.checked',?) WHERE order_id=?").run(Date.now()-daysAgo*86400000,id);
+ try{
+  let res=await unlock(open,'LOVE-KEY-1111');const cookie=cookieOf(res),{order}=await res.json();
+  down=true;setChecked(order.orderId,2);
+  assert.equal((await read(open,order.orderId,cookie)).status,200,'a two-day outage does not lock the buyer out');
+  setChecked(order.orderId,8);
+  res=await read(open,order.orderId,cookie);assert.equal(res.status,403);assert.equal((await res.json()).error,'license_recheck');
+  down=false;assert.equal((await unlock(open,'LOVE-KEY-1111',cookie)).status,200,'entering the key again re-verifies it');
+  assert.equal((await read(open,order.orderId,cookie)).status,200);
+  // An unreadable sealed key behaves like an outage: tolerated for 7 days, then the key is asked for again.
+  db.raw.prepare("UPDATE v2_orders SET chart=json_set(chart,'$.gumroad.key','broken') WHERE order_id=?").run(order.orderId);
+  setChecked(order.orderId,3);assert.equal((await read(open,order.orderId,cookie)).status,200);
+  setChecked(order.orderId,9);assert.equal((await (await read(open,order.orderId,cookie)).json()).error,'license_recheck');
+  assert.equal((await unlock(open,'LOVE-KEY-1111',cookie)).status,200);
+  setChecked(order.orderId,1);assert.equal((await read(open,order.orderId,cookie)).status,200,'the key was sealed again');
+  // New sales closed: existing buyers still reopen with their key and refunds are still checked; new keys are not bound.
+  const cfg=await (await worker.fetch(new Request(root+'/api/v2/config'),closed)).json();
+  assert.equal(cfg.payments.usd,false);assert.equal(cfg.license,true);
+  assert.equal((await unlock(closed,'LOVE-KEY-1111')).status,200);
+  assert.equal((await unlock(closed,'LOVE-KEY-2222')).status,503);
+  refunded.add('g1');setChecked(order.orderId,1);
+  assert.equal((await (await read(closed,order.orderId,cookie)).json()).error,'license_refunded');
+ }finally{globalThis.fetch=realFetch;}
+});
