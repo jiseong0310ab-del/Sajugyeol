@@ -16,7 +16,31 @@ export function factsFor(chart,terms=null){
  return facts;
 }
 
-// → {locale, topic, collection, opening, portraits:[{title,body,evidence}] (day-pillar story; partner second), headline, sections:[{title,body,evidence}], teaser:{title,body,evidence}, locked:[title]} or null
+// Key findings: for each chapter, its chart reference plus one plain-language line taken from that
+// chapter's own text (the first sentence that does not just repeat the reference). Nothing is invented.
+const sentencesOf=(body,locale)=>String(body||'').split('\n')[0].split(locale==='ja'?/(?<=。)/:/(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean);
+const listLike=s=>(s.match(/·/g)||[]).length>=3;
+// Sentences that point to the paid reading are not findings.
+const PROMO=/심층 감정서|full reading|詳細鑑定/i;
+// A line read on its own must not open with a connector ("So …") or lean on a pronoun ("It …") whose
+// subject is in the previous sentence.
+const CONNECTOR={ko:/^(그래서|그러니|따라서|그러므로|그렇기에|그리고|또한|다만|하지만|그러나)\s*,?\s*/,en:/^(So|Thus|That is why|And|Also|But|However|Still)\s*,?\s+/,ja:/^(だから|そのため|ですから|そして|また|ただし|しかし|でも)、?/};
+const DANGLING={ko:x=>/^(그것|이것|그는|그녀)/.test(x),en:x=>/^(It|Its|They|Their|Them|This|These)\b|\bwith (it|this)\b/.test(x)||(/\b(it|its|they|their|them)\b/i.test(x)&&!/\byou/i.test(x)),ja:x=>/^(それ|これ|その人)/.test(x)};
+const standalone=(x,locale)=>{const c=CONNECTOR[locale];if(!c||!c.test(x))return x;const rest=x.replace(c,'');return locale==='en'?rest.charAt(0).toUpperCase()+rest.slice(1):rest;};
+export function plainLine(section,locale,{year=false}={}){
+ const tokens=String(section?.evidence||'').split(/[\s·:：,、/()（）—-]+/).filter(t=>t&&!/^\d+$/.test(t)&&(t.length>=2||/[\u4e00-\u9fff]/.test(t)));
+ const list=sentencesOf(section?.body,locale).slice(0,5).filter(x=>!listLike(x)&&!PROMO.test(x)).map(x=>standalone(x,locale));
+ const clear=x=>!DANGLING[locale]?.(x),fresh=x=>!tokens.some(t=>x.includes(t));
+ if(year){const y=list.find(x=>/20\d\d/.test(x)&&clear(x));if(y)return y;}
+ return list.find(x=>fresh(x)&&clear(x))||list.find(clear)||list.find(fresh)||list[0]||'';
+}
+function findingsOf(out,locale){
+ const rows=out.sections.map(s=>({title:s.title,plain:plainLine(s,locale),evidence:s.evidence}));
+ if(out.teaser?.evidence)rows.push({title:out.teaser.title,plain:plainLine(out.teaser,locale,{year:true}),evidence:out.teaser.evidence,teaser:true});
+ return rows.filter(r=>r.evidence);
+}
+
+// → {locale, topic, collection, opening, portraits:[{title,body,evidence}] (day-pillar story; partner second), headline, sections:[{title,body,evidence}], teaser:{title,body,evidence}, locked:[title], findings:[{title,plain,evidence,teaser?}]} or null
 export function freeReading({topic,a,b=null,locale='ko',terms=null}){
  const build=LIBRARIES[locale]?.FREE?.[topic];
  if(!build||!a)return null;
@@ -24,5 +48,5 @@ export function freeReading({topic,a,b=null,locale='ko',terms=null}){
  if(!out)return null;
  const collection=COLLECTION_OF[topic];
  const lib=LIBRARIES[locale],portraits=[lib.portrait?.(a.day,false),b?lib.portrait?.(b.day,true):null].filter(Boolean);
- return {locale,topic,collection,opening:lib.opening(fa,collection),portraits,...out};
+ return {locale,topic,collection,opening:lib.opening(fa,collection),portraits,...out,findings:findingsOf(out,locale)};
 }

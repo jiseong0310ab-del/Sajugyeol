@@ -105,15 +105,17 @@ html[lang=ko] .seo-article p,html[lang=ko] .seo-article h1{word-break:keep-all}
 .seo-page .language{display:flex;flex-wrap:nowrap;gap:4px;white-space:nowrap}
 /* Key findings: the chart evidence behind this reading, each line linking to its chapter */
 .key-findings{margin:4px 0 22px;background:var(--white);border:1px solid #e0d6c2;border-radius:14px;padding:16px 16px 12px}
-.key-findings h5{font:600 17px/1.45 var(--serif);color:var(--ink);margin:2px 0 10px;word-break:keep-all}
+.key-conclusion{font:600 clamp(19px,3vw,23px)/1.5 var(--serif);color:var(--green);margin:4px 0 14px;word-break:keep-all;letter-spacing:-.02em}
+.key-findings h5.key-title{font-size:13px;font-weight:600;line-height:1.5;color:var(--muted);margin:0 0 8px;word-break:keep-all}
 .key-findings ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.key-row{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;width:100%;text-align:left;background:#f4efe4;border:0;border-radius:9px;padding:10px 12px;min-height:48px;cursor:pointer;color:var(--ink)}
+.key-row{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;width:100%;text-align:left;background:#f4efe4;border:0;border-radius:9px;padding:10px 12px;min-height:48px;cursor:pointer;color:var(--ink)}
 .key-row:hover{background:#efe8d9}
 .key-label{font-size:12px;line-height:1.5;color:var(--muted);word-break:keep-all}
-.key-value{font:600 15px/1.5 var(--serif);color:var(--green);overflow-wrap:anywhere;word-break:keep-all}
+.key-plain{font-size:15px;line-height:1.6;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+.key-value{font:600 12.5px/1.5 var(--serif);color:var(--gold);overflow-wrap:anywhere;word-break:keep-all}
 .key-note{font-size:12px;color:var(--muted);margin:8px 2px 0}
 .reading-chapter,.reading-teaser{scroll-margin-top:16px}
-@media(min-width:640px){.key-row{grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:14px;align-items:baseline}}
+
 .sealed-link{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
 .sealed-link p{margin:0;font-size:14px;color:var(--ink)}
 /* The offer, shown right after a successful free reading */
