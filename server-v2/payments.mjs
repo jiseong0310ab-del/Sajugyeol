@@ -122,7 +122,7 @@ const productTitle=id=>id===allPass.id?allPass.title.ko:findCategory(id)?.title.
 const priceTag=(product,amount)=>'MILSEO_'+product+'_'+amount;
 const coversCollection=(product,collection)=>product===allPass.id||product===collection;
 
-const ORDER_COLUMNS='order_id,product,status,amount,currency,paid_at,chart';
+const ORDER_COLUMNS='order_id,product,status,amount,currency,paid_at,provider,chart';
 const paidAtMs=v=>v?Date.parse(String(v).replace(' ','T')+'Z'):NaN;
 // What the browser may know about a paid order: never the claim or recovery secrets.
 function publicOrder(row){
@@ -276,6 +276,7 @@ async function reading(request,env,url,terms){
  try{row=(await paidOrders(request,env)).rows.find(r=>r.order_id===orderId);}catch{return fail('storage_unavailable',503)}
  if(!row||!coversCollection(row.product,collection))return fail('not_entitled',403);
  let chart;try{chart=JSON.parse(row.chart)}catch{return fail('storage_unavailable',503)}
+ if(row.provider==='gumroad'&&await gumroadRevoked(env,row,chart))return fail('license_refunded',403);
  if(collection==='relationships'&&!chart.b){
   // The complete pass is bought on one chart; the partner for the compatibility collection is
   // attached once, the first time that collection is opened, and stays fixed afterwards.
@@ -320,10 +321,108 @@ async function correct(request,env,url){
  return json({status:'corrected',order:publicOrder({...row,chart:JSON.stringify(next)})});
 }
 
+// ── International purchases through Gumroad license keys ──
+// Gumroad is the merchant of record (card payment, overseas tax, receipt). The buyer pastes the license
+// key from the receipt; we verify it with Gumroad, bind it to the chart entered at that moment and add
+// the order to the signed cookie. The same key reopens it on any device. We keep the sale id, a hash of
+// the key and the key sealed with AES-GCM (to re-check refunds later), never the buyer's e-mail.
+// Settings: ENABLE_GLOBAL_PAYMENTS="true" and GUMROAD_PRODUCTS (JSON: product id → {id, url}).
+const GUMROAD_VERIFY='https://api.gumroad.com/v2/licenses/verify';
+const RECHECK_MS=12*3600000;
+export function globalConfig(env){
+ if(env.ENABLE_GLOBAL_PAYMENTS!=='true'||!entitlementReady(env))return null;
+ let map;try{map=JSON.parse(env.GUMROAD_PRODUCTS||'')}catch{return null}
+ const out={};
+ for(const id of PRODUCTS){
+  const item=map?.[id];if(!item||typeof item!=='object')continue;
+  let u;try{u=new URL(String(item.url))}catch{continue}
+  if(u.protocol!=='https:'||!(u.hostname==='gumroad.com'||u.hostname.endsWith('.gumroad.com')))continue;
+  if(typeof item.id!=='string'||!/^[A-Za-z0-9_=-]{4,80}$/.test(item.id))continue;
+  out[id]={id:item.id,url:u.href};
+ }
+ return Object.keys(out).length?out:null;
+}
+async function verifyLicense(productId,key){
+ let r;
+ try{r=await fetch(GUMROAD_VERIFY,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({product_id:productId,license_key:key,increment_uses_count:'false'}).toString()});}
+ catch{return {unreachable:true}}
+ if(r.status>=500||r.status===429)return {unreachable:true};
+ let data=null;try{data=await r.json()}catch{}
+ const p=data?.purchase;
+ if(!r.ok||!data?.success||!p)return {ok:false};
+ const revoked=Boolean(p.refunded||p.chargebacked||(p.disputed&&!p.dispute_won));
+ return {ok:!revoked,revoked,saleId:String(p.sale_id||p.id||''),price:Number.isInteger(p.price)?p.price:null};
+}
+const bytesToB64=b=>btoa(String.fromCharCode(...b));
+const b64ToBytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function sealingKey(env){return crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',new TextEncoder().encode('gumroad-seal:'+entitlementSecret(env))),'AES-GCM',false,['encrypt','decrypt']);}
+async function seal(env,text){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await sealingKey(env),new TextEncoder().encode(text)));return bytesToB64(iv)+'.'+bytesToB64(ct);}
+async function unseal(env,sealed){try{const [iv,ct]=String(sealed).split('.').map(b64ToBytes);return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv},await sealingKey(env),ct));}catch{return null}}
+const licenseHash=key=>sha256('gumroad-license:'+normalizeCode(key));
+// Refunds and chargebacks close access: re-check a Gumroad order with Gumroad at most every 12 hours.
+async function gumroadRevoked(env,row,chart){
+ const g=chart.gumroad,cfg=globalConfig(env);
+ if(!g||!cfg?.[row.product]||Date.now()-(g.checked||0)<RECHECK_MS)return false;
+ const key=await unseal(env,g.key);if(!key)return false;
+ const verdict=await verifyLicense(cfg[row.product].id,key);
+ if(verdict.unreachable)return false;
+ try{
+  if(!verdict.ok){await env.DB.prepare("UPDATE v2_orders SET status='cancelled',updated_at=datetime('now') WHERE order_id=?").bind(row.order_id).run();return true;}
+  await env.DB.prepare("UPDATE v2_orders SET chart=json_set(chart,'$.gumroad.checked',?),updated_at=datetime('now') WHERE order_id=?").bind(Date.now(),row.order_id).run();
+ }catch{}
+ return false;
+}
+async function licenseUnlock(request,env,url){
+ const cfg=globalConfig(env);if(!cfg)return fail('payments_unavailable',503);
+ if(!sameOrigin(request,url))return fail('forbidden_origin',403);
+ if(await limited(env,'license',request))return fail('rate_limited',429);
+ const data=await readJson(request);if(!data)return fail('bad_request');
+ // Gumroad license keys are upper-case hex groups; accept them pasted in any case.
+ const key=String(data.key||'').trim().toUpperCase();
+ if(!/^[A-Z0-9-]{8,64}$/.test(key))return fail('license_invalid');
+ const hash=await licenseHash(key);
+ let row;
+ try{await ensureSchema(env.DB);row=await env.DB.prepare('SELECT '+ORDER_COLUMNS+' FROM v2_orders WHERE recovery_hash=?').bind(hash).first();}catch{return fail('storage_unavailable',503)}
+ // Which Gumroad product is this key for? A known key keeps its product; otherwise try the hint first.
+ const hint=PRODUCTS.has(String(data.product))?String(data.product):null;
+ const order=row?[row.product]:[hint,...Object.keys(cfg)].filter((id,i,all)=>id&&cfg[id]&&all.indexOf(id)===i);
+ let product=null,verdict=null;
+ for(const id of order){const v=await verifyLicense(cfg[id].id,key);if(v.unreachable)return fail('gumroad_unavailable',502);if(v.ok||v.revoked){product=id;verdict=v;break;}}
+ if(!product)return fail('license_invalid',404);
+ if(verdict.revoked||row?.status==='cancelled'){
+  if(row&&row.status!=='cancelled'){try{await env.DB.prepare("UPDATE v2_orders SET status='cancelled',updated_at=datetime('now') WHERE order_id=?").bind(row.order_id).run();}catch{}}
+  return fail('license_refunded',403);
+ }
+ const ids=await cookieOrders(request,env);
+ if(row){
+  // Already bound to a chart: this key simply reopens it on this device.
+  return json({status:'paid',order:publicOrder(row)},200,{'Set-Cookie':await setCookie(env,[...ids.filter(x=>x!==row.order_id),row.order_id],url)});
+ }
+ const a=cleanPerson(data.a),b=data.b==null?null:cleanPerson(data.b);
+ if(!a||(data.b!=null&&!b))return fail('chart_required');
+ if(product==='relationships'&&!b)return fail('pair_required');
+ let owned=[];try{owned=(await paidOrders(request,env)).rows.map(publicOrder);}catch{return fail('storage_unavailable',503)}
+ if(purchaseQuote(product,owned,chartKey(a),b?chartKey(b):null,'USD')?.owned)return fail('already_owned',409);
+ const orderId=crypto.randomUUID(),locale=LOCALES.has(data.locale)?data.locale:'en';
+ const chart={a,b:product==='relationships'||product===allPass.id?b:null,gumroad:{sale:verdict.saleId,key:await seal(env,key),checked:Date.now()}};
+ const amount=verdict.price??(product===allPass.id?allPass.price:findCategory(product).price);
+ try{
+  await env.DB.prepare("INSERT INTO v2_orders (order_id,product,locale,currency,amount,status,provider,mul_no,claim_hash,recovery_hash,chart,last_event_at,paid_at) VALUES (?,?,?,?,?,'paid','gumroad',?,?,?,?,?,datetime('now'))")
+   .bind(orderId,product,locale,'USD',amount,'gumroad:'+verdict.saleId,await sha256('claim:'+randomHex(32)),hash,JSON.stringify(chart),new Date().toISOString()).run();
+ }catch(e){
+  // A unique sale id that already exists means this sale was bound before under another key spelling.
+  if(/UNIQUE/i.test(String(e?.message)))return fail('license_used',409);
+  console.error('v2_license_storage',e?.message);return fail('storage_unavailable',503);
+ }
+ const fresh={order_id:orderId,product,status:'paid',amount,currency:'USD',paid_at:new Date().toISOString().slice(0,19).replace('T',' '),provider:'gumroad',chart:JSON.stringify(chart)};
+ return json({status:'paid',order:publicOrder(fresh)},200,{'Set-Cookie':await setCookie(env,[...ids,orderId],url)});
+}
+
 export async function handleV2(request,env,{terms=null}={}){
  const url=new URL(request.url),path=url.pathname,method=request.method;
  try{
-  if(path==='/api/v2/config'&&method==='GET')return json({payments:{krw:paymentsReady(env),usd:false},access:entitlementReady(env)});
+  if(path==='/api/v2/config'&&method==='GET'){const g=globalConfig(env);return json({payments:{krw:paymentsReady(env),usd:Boolean(g)},access:entitlementReady(env),gumroad:g?Object.fromEntries(Object.entries(g).map(([k,v])=>[k,v.url])):null});}
+  if(path==='/api/v2/license'&&method==='POST')return await licenseUnlock(request,env,url);
   if(path==='/api/v2/checkout'&&method==='POST')return await checkout(request,env,url);
   if(path==='/api/v2/payapp-feedback'&&method==='POST')return await payappFeedback(request,env);
   if(path==='/api/v2/claim'&&method==='POST')return await claimOrder(request,env,url);

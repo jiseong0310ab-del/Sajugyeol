@@ -223,3 +223,57 @@ test('price helpers: per-chart ownership and upgrade pricing are shared by brows
  assert.equal(correctionAllowed({correctable:true,birthYear:1990},{meta:{birthYear:1993}}),false);
  assert.equal(correctionAllowed({correctable:false,birthYear:1990},{meta:{birthYear:1990}}),false);
 });
+
+test('international purchase: Gumroad license key unlocks the collection for the entered chart',{skip:!DatabaseSync&&'node:sqlite unavailable'},async()=>{
+ const db=d1(),products={love:{id:'prodLove',url:'https://milseo.gumroad.com/l/love'},relationships:{id:'prodPair',url:'https://milseo.gumroad.com/l/pair'},'all-access':{id:'prodAll',url:'https://milseo.gumroad.com/l/all'}};
+ const e={...env(db),ENABLE_GLOBAL_PAYMENTS:'true',GUMROAD_PRODUCTS:JSON.stringify(products)};
+ const sales={'LOVE-KEY-0001':{product:'prodLove',price:1999,sale:'s1'},'LOVE-KEY-0002':{product:'prodLove',price:1999,sale:'s2'},'ALL-KEY-0001':{product:'prodAll',price:5999,sale:'s3'},'PAIR-KEY-0001':{product:'prodPair',price:2499,sale:'s4'}};
+ const refunded=new Set();let down=false,calls=0;const realFetch=globalThis.fetch;
+ globalThis.fetch=async(url,init)=>{
+  assert.equal(url,'https://api.gumroad.com/v2/licenses/verify');calls++;
+  if(down)return new Response('oops',{status:500});
+  const f=new URLSearchParams(init.body),sale=sales[f.get('license_key')];
+  assert.equal(f.get('increment_uses_count'),'false');
+  if(!sale||sale.product!==f.get('product_id'))return Response.json({success:false,message:'That license does not exist for the provided product.'},{status:404});
+  return Response.json({success:true,purchase:{product_id:sale.product,sale_id:sale.sale,price:sale.price,currency:'usd',email:'buyer@example.com',refunded:refunded.has(sale.sale),chargebacked:false,disputed:false}});
+ };
+ const unlock=(key,body={},cookie='')=>worker.fetch(post('/api/v2/license',{key,product:'love',locale:'en',a:chart,...body},cookie?{cookie}:{}),e);
+ try{
+  const config=await (await worker.fetch(new Request(root+'/api/v2/config'),e)).json();
+  assert.equal(config.payments.usd,true);
+  assert.deepEqual(config.gumroad,{love:products.love.url,relationships:products.relationships.url,'all-access':products['all-access'].url});
+  const off=await (await worker.fetch(new Request(root+'/api/v2/config'),{...e,GUMROAD_PRODUCTS:JSON.stringify({love:{id:'prodLove',url:'https://evil.example/l/love'}})})).json();
+  assert.equal(off.payments.usd,false,'only gumroad.com product links are accepted');
+
+  assert.equal((await unlock('NOT-A-KEY-999')).status,404);
+  let res=await unlock('LOVE-KEY-0001');assert.equal(res.status,200);
+  const cookie=cookieOf(res),first=await res.json();
+  assert.equal(first.order.currency,'USD');assert.equal(first.order.amount,1999);assert.deepEqual(first.order.collections,['love']);
+  const stored=db.raw.prepare('SELECT * FROM v2_orders').get();
+  assert.equal(stored.provider,'gumroad');assert.equal(stored.mul_no,'gumroad:s1');
+  assert.doesNotMatch(JSON.stringify(stored),/LOVE-KEY-0001|buyer@example/,'no raw key or e-mail stored');
+  res=await worker.fetch(post('/api/v2/reading',{orderId:first.order.orderId,collection:'love',locale:'en'},{cookie}),e);
+  assert.equal(res.status,200);const paid=await res.json();assert.equal(paid.locale,'en');assert.ok(paid.topics.every(t=>t.sections.length>=5));
+
+  // The same key reopens the same purchase in another browser; no second order.
+  res=await unlock('love-key-0001',{a:{...chart,day:{s:1,b:1}}});assert.equal(res.status,200);
+  assert.equal((await res.json()).order.orderId,first.order.orderId);
+  assert.equal(db.raw.prepare('SELECT count(*) n FROM v2_orders').get().n,1);
+  // A second key for the same chart in the same browser is refused (keep it for someone else).
+  assert.equal((await unlock('LOVE-KEY-0002',{},cookie)).status,409);
+  // A complete-pass key is recognised even when the buyer is on the love page.
+  res=await unlock('ALL-KEY-0001',{a:{...chart,day:{s:1,b:1}}});assert.equal(res.status,200);
+  assert.equal((await res.json()).order.product,'all-access');
+  assert.equal((await unlock('PAIR-KEY-0001',{product:'relationships'})).status,400,'compatibility needs the partner');
+
+  // Refunds close access at the next re-check (every 12 hours).
+  refunded.add('s1');
+  db.raw.prepare("UPDATE v2_orders SET chart=json_set(chart,'$.gumroad.checked',0) WHERE order_id=?").run(first.order.orderId);
+  res=await worker.fetch(post('/api/v2/reading',{orderId:first.order.orderId,collection:'love',locale:'en'},{cookie}),e);
+  assert.equal(res.status,403);assert.equal((await res.json()).error,'license_refunded');
+  assert.equal(db.raw.prepare('SELECT status FROM v2_orders WHERE order_id=?').get(first.order.orderId).status,'cancelled');
+  assert.equal((await unlock('LOVE-KEY-0001')).status,403,'a refunded key stays closed');
+
+  down=true;assert.equal((await unlock('LOVE-KEY-0002')).status,502);
+ }finally{globalThis.fetch=realFetch;}
+});
