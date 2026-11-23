@@ -37,7 +37,8 @@ export function plainLine(section,locale,{year=false}={}){
 function findingsOf(out,locale){
  const rows=out.sections.map(s=>({title:s.title,plain:plainLine(s,locale),evidence:s.evidence}));
  if(out.teaser?.evidence)rows.push({title:out.teaser.title,plain:plainLine(out.teaser,locale,{year:true}),evidence:out.teaser.evidence,teaser:true});
- return rows.filter(r=>r.evidence);
+ // A chapter that only says the ten-year cycles were not calculated (no sex given) is not a finding.
+ return rows.filter(r=>r.evidence&&!/대운 미계산|Luck cycles not calculated|大運は未計算/.test(r.evidence));
 }
 
 // → {locale, topic, collection, opening, portraits:[{title,body,evidence}] (day-pillar story; partner second), headline, sections:[{title,body,evidence}], teaser:{title,body,evidence}, locked:[title], findings:[{title,plain,evidence,teaser?}]} or null

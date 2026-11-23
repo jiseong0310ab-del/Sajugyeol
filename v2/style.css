@@ -132,7 +132,7 @@ html[lang=ko] .seo-article p,html[lang=ko] .seo-article h1{word-break:keep-all}
 .offer-q{font-size:13px;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:999px;padding:8px 12px;min-height:40px;word-break:keep-all;cursor:pointer;text-align:left}
 .offer-q:hover{border-color:var(--green)}
 .offer-questions li.current .offer-q{border-color:var(--green);color:var(--green);font-weight:650}
-.offer-current{font-size:11px;font-weight:500;color:var(--muted);margin-left:6px}
+.offer-current{font-size:11px;font-weight:500;color:var(--muted);margin-left:2px}
 .price-grid{display:grid;gap:10px;margin:6px 0 4px}
 .price-grid .price-option{margin:0;display:flex;flex-direction:column;align-items:flex-start}
 .price-grid .price-option .buy-button,.price-grid .price-option .pay-form{width:100%;margin-top:auto}
