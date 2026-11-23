@@ -487,3 +487,5 @@ const T={
  }
 };
 export const {FREE,opening,portrait}=makeLibrary(T);
+// The paid library (server-v2/content/en/paid.mjs) reuses these names and tables.
+export const PACK=T;
