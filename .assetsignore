@@ -29,3 +29,6 @@ GLOBAL_LAUNCH_PLAN.md
 server-v2/**
 V2_REBUILD_PLAN.md
 V2_CONTENT_RECIPES.md
+
+# Build scripts (they generate the static pages; not served)
+scripts/**

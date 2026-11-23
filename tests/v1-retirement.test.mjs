@@ -38,7 +38,7 @@ test('v1 pages and scripts are deleted; shared calculation and data files remain
 test('every retired v1 address redirects permanently to the v2 home',()=>{
  const rules=Object.fromEntries(read('_redirects').split('\n').filter(l=>l.trim()&&!l.startsWith('#')).map(l=>{const [from,to,code]=l.trim().split(/\s+/);return [from,[to,code]];}));
  for(const page of ['compatibility','2027-fortune','2027-newyear','guide','global-owner-review'])for(const path of ['/'+page+'.html','/'+page])assert.deepEqual(rules[path],['/','301'],path);
- for(const [page,lang] of [['en','en'],['en-compatibility','en'],['ja','ja'],['ja-compatibility','ja']])for(const path of ['/'+page+'.html','/'+page])assert.deepEqual(rules[path],['/?lang='+lang,'301'],path);
+ for(const [page,to] of [['en','/en/'],['en-compatibility','/en/q/partner/'],['ja','/ja/'],['ja-compatibility','/ja/q/partner/']])for(const path of ['/'+page+'.html','/'+page])assert.deepEqual(rules[path],[to,'301'],path);
  for(const path of ['/v2','/v2/','/v2/index.html'])assert.deepEqual(rules[path],['/','301'],path);
- assert.equal(read('sitemap.xml').match(/<loc>/g).length,1);
+ assert.equal(read('sitemap.xml').match(/<loc>/g).length,99,'3 language homes and 32 question pages in each language');
 });
