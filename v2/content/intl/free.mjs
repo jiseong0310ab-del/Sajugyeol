@@ -216,7 +216,7 @@ export function makeLibrary(T){
   }
  };
  // Japanese runs sentences together without spaces; the shared builder joins parts with a space.
- const tidy=T.tight?(v=>v.replace(/([。」』）！？])\s+/g,'$1').replace(/\s+([。、）])/g,'$1')):(v=>v);
+ const tidy=T.tight?(v=>v.replace(/([。」』）！？：、])\s+/g,'$1').replace(/\s+([。、）])/g,'$1')):(v=>v);
  const deep=v=>typeof v==='string'?tidy(v):Array.isArray(v)?v.map(deep):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,deep(x)])):v;
  for(const k of Object.keys(FREE)){const build=FREE[k];FREE[k]=(...args)=>deep(build(...args));}
  return {FREE,opening:(...a)=>deep(opening(...a)),portrait:(...a)=>deep(portrait(...a))};

@@ -117,3 +117,21 @@ test('English and Japanese free readings: every topic, native text, same chart f
  assert.match(en.headline,new RegExp(hanja));
  assert.match(ja.sections[0].evidence,/日支/);
 });
+
+test('English and Japanese paid collections: every topic deepened, no repeats, native text',()=>{
+ for(const locale of ['en','ja'])for(const category of categories)for(let i=0;i<charts.length;i+=4){
+  const out=paidCollection({collection:category.id,a:charts[i],b:category.id==='relationships'?charts[i+1]:null,locale,terms:TERMS});
+  assert.ok(out,locale+' '+category.id);
+  assert.equal(out.locale,locale);
+  assert.equal(out.topics.length,category.questions.length);
+  const bodies=out.topics.flatMap(t=>t.sections.map(s=>s.body));
+  assert.equal(bodies.length-new Set(bodies).size,0,locale+' '+category.id+' repeats a paragraph');
+  for(const t of out.topics){
+   assert.ok(t.sections.length>=5,locale+' '+t.id+' has only '+t.sections.length+' sections');
+   const text=[t.headline,...t.sections.flatMap(s=>[s.title,s.body,s.evidence])].join('\n');
+   assert.doesNotMatch(text,BAD,locale+' '+t.id);
+   assert.doesNotMatch(text,/[가-힣]|\{when\}|\{where\}/,locale+' '+t.id+' leaks Korean or a placeholder');
+   assert.doesNotMatch(text,locale==='en'?/\bdeath\b|\bdie\b|lifespan will|guaranteed (profit|return)/i:/死亡|死ぬ|寿命が|必ず離婚|必ず儲か/,locale+' '+t.id);
+  }
+ }
+});

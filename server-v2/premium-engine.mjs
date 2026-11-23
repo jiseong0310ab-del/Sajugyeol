@@ -3,8 +3,10 @@
 import {freeReading,factsFor} from '../v2/reading-engine.mjs';
 import {findCategory} from '../v2/catalog.mjs';
 import * as KO from './content/ko/paid.mjs';
+import * as EN from './content/en/paid.mjs';
+import * as JA from './content/ja/paid.mjs';
 
-const PAID_LIBRARIES={ko:KO};
+const PAID_LIBRARIES={ko:KO,en:EN,ja:JA};
 export const supportsPaidLocale=locale=>Boolean(PAID_LIBRARIES[locale]);
 
 // → {collection, locale, topics:[{id,title,opening,headline,sections:[{title,body,evidence}]}]} or null
