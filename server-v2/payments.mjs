@@ -132,6 +132,7 @@ function publicOrder(row){
  return {orderId:row.order_id,product:row.product,collections:row.product===allPass.id?categories.map(c=>c.id):[row.product],
   amount:row.amount,currency:row.currency,aKey:chartKey(chart?.a),bKey:chartKey(chart?.b),a:who(chart?.a),b:who(chart?.b),
   birthYear:chart?.a?.meta?.birthYear??null,corrected:Boolean(chart?.corrected),
+  partners:Object.fromEntries(Object.entries(chart?.partners||{}).map(([topic,p])=>[topic,{key:chartKey(p),...who(p)}])),
   correctable:row.status==='paid'&&!chart?.corrected&&Number.isFinite(paid)&&Date.now()-paid<CORRECTION_HOURS*3600000};
 }
 
@@ -290,7 +291,7 @@ async function reading(request,env,url,terms){
   }catch{return fail('storage_unavailable',503)}
  }
  const locale=supportsPaidLocale(data.locale)?data.locale:'ko';
- const out=paidCollection({collection,a:chart.a,b:collection==='relationships'?chart.b:null,locale,terms});
+ const out=paidCollection({collection,a:chart.a,b:collection==='relationships'?chart.b:null,partners:collection==='relationships'?chart.partners||null:null,locale,terms});
  if(!out)return fail('reading_unavailable',500);
  return json({...out,order:publicOrder({...row,chart:JSON.stringify(chart)}),hourKnown:{a:Boolean(chart.a.hour),b:chart.b?Boolean(chart.b.hour):null}});
 }
@@ -385,6 +386,34 @@ async function gumroadStatus(env,row,chart){
  }catch{}
  return 'ok';
 }
+// Compatibility: one purchase covers seven questions, and each may be about a different person. The partner
+// given at purchase is the default; each question can be given its own partner once, and is then fixed.
+const PAIR_TOPICS=new Set(findCategory('relationships').questions.map(q=>q.id));
+async function assignPartner(request,env,url){
+ if(!entitlementReady(env))return fail('payments_unavailable',503);
+ if(!sameOrigin(request,url))return fail('forbidden_origin',403);
+ const data=await readJson(request);if(!data)return fail('bad_request');
+ const orderId=String(data.orderId||'').toLowerCase(),topic=String(data.topic||'');
+ if(!PAIR_TOPICS.has(topic))return fail('unknown_topic');
+ const b=cleanPerson(data.b);if(!b)return fail('chart_required');
+ let row;
+ try{row=(await paidOrders(request,env)).rows.find(r=>r.order_id===orderId);}catch{return fail('storage_unavailable',503)}
+ if(!row||!coversCollection(row.product,'relationships'))return fail('not_entitled',403);
+ let chart;try{chart=JSON.parse(row.chart)}catch{return fail('storage_unavailable',503)}
+ if(row.provider==='gumroad'){const st=await gumroadStatus(env,row,chart);if(st==='revoked')return fail('license_refunded',403);if(st==='recheck')return fail('license_recheck',403);}
+ // Re-read: the license check above may have touched the row.
+ let current;
+ try{current=(await env.DB.prepare('SELECT chart FROM v2_orders WHERE order_id=?').bind(orderId).first())?.chart;chart=JSON.parse(current);}catch{return fail('storage_unavailable',503)}
+ if(chart.partners?.[topic])return fail('partner_fixed',409);
+ if(chart.b&&chartKey(chart.b)===chartKey(b))return fail('partner_same',409);
+ // A complete pass opened before any partner was set: this person becomes the default for every question.
+ const next=chart.b?{...chart,partners:{...(chart.partners||{}),[topic]:b}}:{...chart,b};
+ try{
+  const r=await env.DB.prepare("UPDATE v2_orders SET chart=?,updated_at=datetime('now') WHERE order_id=? AND chart=?").bind(JSON.stringify(next),orderId,current).run();
+  if(r?.meta?.changes===0)return fail('partner_conflict',409);
+ }catch{return fail('storage_unavailable',503)}
+ return json({order:publicOrder({...row,chart:JSON.stringify(next)})});
+}
 async function licenseUnlock(request,env,url){
  // Reopening an existing purchase only needs the product map; binding a new key needs sales to be open.
  const cfg=gumroadProducts(env);if(!cfg)return fail('payments_unavailable',503);
@@ -446,6 +475,7 @@ export async function handleV2(request,env,{terms=null}={}){
   if(path==='/api/v2/entitlements'&&method==='GET')return await entitlements(request,env,url);
   if(path==='/api/v2/reading'&&method==='POST')return await reading(request,env,url,terms);
   if(path==='/api/v2/correct'&&method==='POST')return await correct(request,env,url);
+  if(path==='/api/v2/partner'&&method==='POST')return await assignPartner(request,env,url);
   return fail('not_found',404);
  }catch(e){console.error('v2_api_error',path,e?.message);return fail('server_error',500);}
 }

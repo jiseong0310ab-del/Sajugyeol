@@ -150,3 +150,7 @@ html[lang=ko] .seo-article p,html[lang=ko] .seo-article h1{word-break:keep-all}
 #detail[data-reading="paid"] #owned-banner,#detail[data-reading="paid"] #topic-picker,#detail[data-reading="paid"] #form-stage,#detail[data-reading="paid"] #edit-birth,#detail[data-reading="paid"] #result,#detail[data-reading="paid"] #purchase-panel,#detail[data-reading="paid"] #other-collections{display:none!important}
 .paid-close{background:none;border:0;color:var(--green);font-size:14px;font-weight:650;padding:10px 0;min-height:44px;cursor:pointer;display:block}
 @media print{.paid-close{display:none!important}}
+.pair-choice{background:#fbf7ee;border:1px solid #d9cdb3;border-radius:14px;padding:16px 18px;margin:14px 0 18px}
+.pair-choice h4{font-size:16px;margin:0 0 6px;word-break:keep-all}
+.pair-choice .primary{width:100%;margin-top:8px}
+.paid-partner{font-size:13px;font-weight:650;color:var(--gold);margin:-4px 0 10px}

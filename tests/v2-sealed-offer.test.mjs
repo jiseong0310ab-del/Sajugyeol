@@ -139,7 +139,7 @@ class Node{
 }
 const visible=n=>n.hidden?'':[n.textContent,...n.children.map(visible)].join(' ');
 const all=(n,pred,out=[])=>{if(pred(n))out.push(n);for(const x of n.children)all(x,pred,out);return out;};
-function boot(locale,{search='?lang='+locale,pathname='/',config=null,orders=[],reading=null}={}){
+function boot(locale,{search='?lang='+locale,pathname='/',config=null,orders=[],reading=null,partner=null}={}){
  const root=new Node('body'),nodes=new Map;for(const m of read('index.html').matchAll(/\bid="([^"]+)"/g)){const n=new Node('static');n.id=m[1];nodes.set(m[1],n);root.append(n)}
  for(const id of ['detail','result','purchase-panel','owner-panel','other-collections','edit-birth','pay-status'])nodes.get(id).hidden=true;
  const find=(n,id)=>n.id===id?n:n.children.map(x=>find(x,id)).find(Boolean);
@@ -151,6 +151,7 @@ function boot(locale,{search='?lang='+locale,pathname='/',config=null,orders=[],
   if(path==='/api/v2/config')return new Response(JSON.stringify(config||{payments:{krw:false,usd:false},access:false,license:false,gumroad:null}));
   if(path==='/api/v2/entitlements')return new Response(JSON.stringify({orders}));
   if(path==='/api/v2/reading'&&reading)return new Response(JSON.stringify(reading(body)));
+  if(path==='/api/v2/partner'&&partner)return new Response(JSON.stringify(partner(body)));
   if(path==='/api/v2/excerpt'){const x=paidExcerpt({...body,terms:TERMS});return new Response(JSON.stringify(x?{excerpt:x}:{error:'unavailable'}),{status:x?200:404});}
   if(path==='/api/v2/event')return new Response(null,{status:204});
   return new Response('{}',{status:404});
@@ -260,6 +261,50 @@ test('after purchase, the free reading links straight to the owned reading inste
  assert.equal(nodes.get('detail').dataset.reading,'paid');
 });
 const read_css=()=>read('v2/style.css');
+
+test('compatibility bought once: a new person can be given to one question, then that question reads with them',async()=>{
+ const W={};new Function('window',read('global-calendar-data.js'))(W);new Function('window','document',read('global-saju.js'))(W,undefined);
+ const calc=(y,m,d,h,mi)=>{const c=W.SajuGlobal.calculate({y,m,d,h,mi,unknownHour:false,zone:'Asia/Seoul',longitude:null,fold:0,method:'clock'});c.meta={sex:null,birthYear:y,startYears:null};return c};
+ const a=calc(1988,11,3,7,20),mother=calc(1962,4,9,6,10),lover=calc(1990,10,2,21,10);
+ const base={orderId:'33333333-3333-4333-8333-333333333333',product:'relationships',collections:['relationships'],aKey:chartKey(a),bKey:chartKey(lover),a:{day:a.day,birthYear:1988},b:{day:lover.day,birthYear:1990},birthYear:1988,partners:{}};
+ const fill=(nodes,document,prefix,[y,m,d,h,mi])=>{for(const [k,v] of Object.entries({year:y,month:m,day:d,hour:h,minute:mi,zone:'Asia/Seoul',fold:'0'}))document.getElementById(prefix+k).value=String(v);};
+ // 1. Not yet given: the offer lets the buyer give "parent and child" to the mother.
+ let assigned=null;
+ const reading=body=>({...paidCollection({collection:'relationships',a,b:lover,partners:assigned?{family:mother}:null,locale:body.locale,terms:TERMS}),order:base,hourKnown:{a:true,b:true}});
+ const run=boot('ko',{orders:[base],reading,partner:body=>{assigned=body;return {order:{...base,partners:{family:{key:chartKey(mother),day:mother.day,birthYear:1962}}}};}});
+ await settle();await settle();
+ const doc=run.context.document;
+ run.nodes.get('category-grid').children[1].click();
+ fill(run.nodes,doc,'a-',[1988,11,3,7,20]);fill(run.nodes,doc,'b-',[1962,4,9,6,10]);
+ const family=categories[1].questions.findIndex(q=>q.id==='family');
+ run.nodes.get('questions').children[family].click();run.nodes.get('reading-form').listeners.submit({preventDefault(){}});await settle();
+ const panel=run.nodes.get('purchase-panel');
+ assert.match(visible(panel),/이미 궁합 감정서를 갖고 계십니다/);
+ assert.equal(all(panel,n=>n.className==='sealed-page').length,0);
+ assert.match(all(run.nodes.get('result'),n=>n.id==='sealed-jump')[0].textContent,/상대를 이 분으로 정하면/);
+ const give=all(panel,n=>n.tagName==='button'&&/이 분으로 정하고 읽기/.test(n.textContent))[0];assert.ok(give);
+ give.click();await settle();await settle();await settle();
+ assert.equal(assigned.topic,'family');assert.equal(assigned.orderId,base.orderId);
+ assert.deepEqual(Object.keys(assigned.b).sort(),['day','hour','meta','month','year']);
+ assert.equal(run.nodes.get('detail').dataset.reading,'paid');
+ const label=all(run.nodes.get('paid-reading'),n=>n.className==='paid-partner');assert.equal(label.length,1,'only the family question names its own person');
+ // 2. Already given to the mother: the free reading links straight to that question.
+ const done={...base,partners:{family:{key:chartKey(mother),day:mother.day,birthYear:1962}}};
+ const again=boot('ko',{orders:[done],reading});await settle();await settle();
+ again.nodes.get('category-grid').children[1].click();
+ fill(again.nodes,again.context.document,'a-',[1988,11,3,7,20]);fill(again.nodes,again.context.document,'b-',[1962,4,9,6,10]);
+ again.nodes.get('questions').children[family].click();again.nodes.get('reading-form').listeners.submit({preventDefault(){}});await settle();
+ const jump=all(again.nodes.get('result'),n=>n.id==='sealed-jump')[0];assert.match(jump.textContent,/감정서 읽기/);
+ // 3. Given to someone else: says so, and the person can still be bought separately.
+ const other={...base,partners:{family:{key:'someone-else',day:{s:0,b:0},birthYear:1970}}};
+ const third=boot('ko',{orders:[other],reading});await settle();await settle();
+ third.nodes.get('category-grid').children[1].click();
+ fill(third.nodes,third.context.document,'a-',[1988,11,3,7,20]);fill(third.nodes,third.context.document,'b-',[1962,4,9,6,10]);
+ third.nodes.get('questions').children[family].click();third.nodes.get('reading-form').listeners.submit({preventDefault(){}});await settle();
+ assert.match(visible(third.nodes.get('purchase-panel')),/이미 甲子일주 · 1970년생/);
+ assert.match(visible(third.nodes.get('purchase-panel')),/24,900원/);
+ assert.equal(all(third.nodes.get('purchase-panel'),n=>n.className==='sealed-page').length,1,'the sealed page stays for a person who still needs buying');
+});
 
 test('the home page and collection entry still show no price; search pages stay price-free',()=>{
  const html=read('index.html');assert.doesNotMatch(html,/\$\d|원<|all-pass|checkout/);
