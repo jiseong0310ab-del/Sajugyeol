@@ -22,14 +22,16 @@ function paidSections(library,topic,fa,fb,locked){
 // Builds every topic of a collection. A paragraph that already appeared in an earlier topic is replaced
 // by a cross-reference plus this topic's own tip, so a buyer never reads the same paragraph twice.
 // Internal fields: paidFrom (index of the first paid section) and original (sections not cross-referenced).
-function assemble({collection,a,b,locale,terms}){
+function assemble({collection,a,b,locale,terms,partners=null}){
  const category=findCategory(collection),library=PAID_LIBRARIES[locale];
  if(!category||!library||!a)return null;
  if(collection==='relationships'&&!b)return null;
- const fa=factsFor(a,terms),fb=b?factsFor(b,terms):null;
+ const fa=factsFor(a,terms),fbDefault=b?factsFor(b,terms):null;
  const seen=new Map();
  const topics=category.questions.map(q=>{
-  const free=freeReading({topic:q.id,a,b,locale,terms});
+  // Compatibility questions may each be about a different person (partners[topic]); the purchase partner is the default.
+  const own=collection==='relationships'&&partners?.[q.id]?partners[q.id]:null,pb=own||b,fb=own?factsFor(own,terms):fbDefault;
+  const free=freeReading({topic:q.id,a,b:pb,locale,terms});
   if(!free)return null;
   const title=q.title[locale]||q.title.ko;
   const sections=[],original=new Set();let paidFrom=null;
@@ -50,14 +52,15 @@ function assemble({collection,a,b,locale,terms}){
    if(body===section.body)original.add(sections.length);
    sections.push(body===section.body?section:{...section,body});
   }
-  return {id:q.id,title,opening:free.opening,headline:free.headline,sections,paidFrom:paidFrom??sections.length,original};
+  const partner=own?{day:{s:own.day.s,b:own.day.b},birthYear:own.meta?.birthYear??null}:undefined;
+  return {id:q.id,title,opening:free.opening,headline:free.headline,sections,...(partner?{partner}:{}),paidFrom:paidFrom??sections.length,original};
  }).filter(Boolean);
  return topics.length?{category,topics}:null;
 }
 
-// → {collection, locale, portraits, topics:[{id,title,opening,headline,sections:[{title,body,evidence}]}]} or null
-export function paidCollection({collection,a,b=null,locale='ko',terms=null}){
- const built=assemble({collection,a,b,locale,terms});
+// → {collection, locale, portraits, topics:[{id,title,opening,headline,sections:[{title,body,evidence}],partner?}]} or null
+export function paidCollection({collection,a,b=null,locale='ko',terms=null,partners=null}){
+ const built=assemble({collection,a,b,locale,terms,partners});
  if(!built)return null;
  const first=freeReading({topic:built.category.questions[0].id,a,b,locale,terms});
  return {collection,locale,portraits:first?.portraits||[],topics:built.topics.map(({paidFrom,original,...t})=>t)};

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import worker from '../_worker.js';
+import {chartKey} from '../v2/catalog.mjs';
+import {paidCollection} from '../server-v2/premium-engine.mjs';
 
 let DatabaseSync=null;
 try{({DatabaseSync}=await import('node:sqlite'));}catch{}
@@ -147,6 +149,48 @@ test('compatibility and complete pass: prices, pair binding and coverage',{skip:
   const other={...partner,day:{s:3,b:3}};
   const again=await (await read(all.out.orderId,'relationships',{b:other})).json();
   assert.deepEqual(again.order.b.day,partner.day,'the first partner stays bound');
+ }finally{globalThis.fetch=realFetch;}
+});
+
+test('compatibility: each question can be given its own partner once; the purchase partner is the default',{skip:!DatabaseSync&&'node:sqlite unavailable'},async()=>{
+ const db=d1(),e=env(db),calls=[],realFetch=globalThis.fetch;globalThis.fetch=payappStub(calls);
+ try{
+  const pair=await buy(e,calls,'relationships',{b:partner}),love=await buy(e,calls,'love');
+  for(const x of [pair,love])assert.equal(await (await worker.fetch(feedback(e,x.form,'4'),e)).text(),'SUCCESS');
+  let cookie='';
+  for(const x of [pair,love]){const res=await worker.fetch(post('/api/v2/claim',{orderId:x.out.orderId,claim:x.out.claim},cookie?{cookie}:{}),e);cookie=cookieOf(res);}
+  const mother={year:{s:4,b:4},month:{s:2,b:2},day:{s:9,b:11},hour:null,meta:{sex:'female',birthYear:1964,startYears:6}};
+  const assign=(body,headers={})=>worker.fetch(post('/api/v2/partner',{orderId:pair.out.orderId,locale:'ko',...body},{cookie,...headers}),e);
+  // Validation: known compatibility question, a valid chart, same origin, an order that covers compatibility.
+  assert.equal((await assign({topic:'soulmate',b:mother})).status,400);
+  assert.equal((await assign({topic:'family',b:{year:{s:99,b:0}}})).status,400);
+  assert.equal((await assign({topic:'family',b:mother},{Origin:'https://evil.test'})).status,403);
+  assert.equal((await worker.fetch(post('/api/v2/partner',{orderId:love.out.orderId,topic:'family',b:mother},{cookie}),e)).status,403,'a love purchase has no partners');
+  assert.equal((await worker.fetch(post('/api/v2/partner',{orderId:pair.out.orderId,topic:'family',b:mother}),e)).status,403,'needs the purchase cookie');
+  // The purchase partner is already the default: nothing to assign.
+  assert.equal((await (await assign({topic:'family',b:partner})).json()).error,'partner_same');
+  // Assign the mother to the parent-child question.
+  let res=await assign({topic:'family',b:mother});assert.equal(res.status,200);
+  const order=(await res.json()).order;
+  assert.equal(order.partners.family.key,chartKey(mother));assert.deepEqual(order.partners.family.day,mother.day);
+  assert.equal(order.bKey,chartKey(partner),'the default partner is unchanged');
+  // Fixed once assigned.
+  res=await assign({topic:'family',b:{...mother,day:{s:1,b:1}}});assert.equal(res.status,409);assert.equal((await res.json()).error,'partner_fixed');
+  // The reading uses the mother for that question only, and says so.
+  const reading=await (await worker.fetch(post('/api/v2/reading',{orderId:pair.out.orderId,collection:'relationships',locale:'ko'},{cookie}),e)).json();
+  const family=reading.topics.find(t=>t.id==='family'),lover=reading.topics.find(t=>t.id==='partner');
+  assert.deepEqual(family.partner.day,mother.day);assert.equal(lover.partner,undefined);
+  const expected=paidCollection({collection:'relationships',a:chart,b:partner,partners:{family:mother},locale:'ko'});
+  assert.deepEqual(family.sections.map(s=>s.body),expected.topics.find(t=>t.id==='family').sections.map(s=>s.body));
+  const plain=paidCollection({collection:'relationships',a:chart,b:partner,locale:'ko'});
+  assert.notDeepEqual(family.sections.map(s=>s.body),plain.topics.find(t=>t.id==='family').sections.map(s=>s.body));
+  assert.deepEqual(lover.sections.map(s=>s.body),plain.topics.find(t=>t.id==='partner').sections.map(s=>s.body));
+  // Only pillars and calculation inputs are stored for the new person.
+  const stored=JSON.parse(db.raw.prepare('SELECT chart FROM v2_orders WHERE order_id=?').get(pair.out.orderId).chart);
+  assert.deepEqual(Object.keys(stored.partners.family).sort(),['day','hour','meta','month','year']);
+  // Entitlements report the partners so the browser can tell which question belongs to whom.
+  const ent=await (await worker.fetch(new Request(root+'/api/v2/entitlements',{headers:{cookie}}),e)).json();
+  assert.equal(ent.orders.find(o=>o.orderId===pair.out.orderId).partners.family.key,chartKey(mother));
  }finally{globalThis.fetch=realFetch;}
 });
 
