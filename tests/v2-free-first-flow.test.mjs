@@ -16,7 +16,7 @@ class Node{
  click(){this.listeners.click?.({target:this})}
 }
 const visible=n=>n.hidden?'':[n.textContent,...n.children.map(visible)].join(' ');
-test('functional free-first flow in all locales, price cleared on input change',()=>{
+test('functional free-first flow in all locales: offer after the reading, cleared on input change',()=>{
  for(const locale of locales){
  const root=new Node('body'),nodes=new Map;for(const m of read('index.html').matchAll(/\bid="([^"]+)"/g)){const n=new Node('static');n.id=m[1];nodes.set(m[1],n);root.append(n)}
  for(const id of ['detail','result','purchase-panel','owner-panel','other-collections','edit-birth'])nodes.get(id).hidden=true;
@@ -28,8 +28,9 @@ test('functional free-first flow in all locales, price cleared on input change',
  vm.runInNewContext(script,context);
  const grid=nodes.get('category-grid'),panel=nodes.get('purchase-panel');assert.equal(grid.children.length,6);const price=locale==='ko'?/19,900원/:/\$19\.99/,all=locale==='ko'?/59,000원/:/\$59\.99/;assert.doesNotMatch(visible(grid),/\$\s*\d|원/);grid.children[0].click();assert.equal(panel.hidden,true);assert.equal(panel.children.length,0);
  for(const [id,v] of Object.entries({year:'1999',month:'5',day:'24',hour:'12',minute:'0',zone:'Asia/Seoul',fold:'0'}))document.getElementById('a-'+id).value=v;
- nodes.get('questions').children[2].click();nodes.get('reading-form').listeners.submit({preventDefault(){}});assert.equal(nodes.get('result').hidden,false);assert.equal(panel.hidden,false);assert.equal(nodes.get('form-stage').hidden,true);assert.match(visible(nodes.get('result')),new RegExp(categories[0].questions[2].title[locale]));{const text=visible(nodes.get('result')),marks={ko:/심층 감정서에서 이어지는 이야기/,en:/Continued in the full reading/,ja:/詳細鑑定で続く物語/};assert.match(text,marks[locale]);assert.ok(text.length>(locale==='en'?3000:1200),locale+' free reading is a full multi-section reading: '+text.length);}assert.doesNotMatch(visible(panel),price);
- const toggle=panel.children.find(x=>x.tagName==='button');toggle.click();assert.match(visible(panel),price);assert.match(visible(panel),all);toggle.click();assert.doesNotMatch(visible(panel),price);
+ nodes.get('questions').children[2].click();nodes.get('reading-form').listeners.submit({preventDefault(){}});assert.equal(nodes.get('result').hidden,false);assert.equal(panel.hidden,false);assert.equal(nodes.get('form-stage').hidden,true);assert.match(visible(nodes.get('result')),new RegExp(categories[0].questions[2].title[locale]));{const text=visible(nodes.get('result')),marks={ko:/심층 감정서에서 이어지는 이야기/,en:/Continued in the full reading/,ja:/詳細鑑定で続く物語/},keys={ko:/핵심 발견/,en:/Key findings/,ja:/核心の発見/};assert.match(visible(panel),marks[locale]);assert.match(text,keys[locale]);assert.ok(text.length>(locale==='en'?3000:1200),locale+' free reading is a full multi-section reading: '+text.length);}
+ // The offer follows the free reading directly: the sealed page, the collection price and the complete pass.
+ assert.match(visible(panel),price);assert.match(visible(panel),all);{const seal={ko:/봉인된 밀서/,en:/Sealed page/,ja:/封印された密書/};assert.match(visible(panel),seal[locale]);}
  const other=nodes.get('other-list').children[1];other.click();assert.equal(nodes.get('result').hidden,false);assert.equal(nodes.get('form-stage').hidden,true);assert.match(visible(nodes.get('result')),new RegExp(categories[2].questions[0].title[locale]));nodes.get('edit-birth').click();assert.equal(nodes.get('form-stage').hidden,false);assert.equal(nodes.get('result').hidden,true);assert.equal(panel.hidden,true);assert.equal(panel.children.length,0);
  }
 });

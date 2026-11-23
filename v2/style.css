@@ -103,3 +103,44 @@ html[lang=ko] .reading-body,html[lang=ko] .reading-opening,html[lang=ko] .paid-r
 .question-index a{font-size:12px;padding:3px 0}
 html[lang=ko] .seo-article p,html[lang=ko] .seo-article h1{word-break:keep-all}
 .seo-page .language{display:flex;flex-wrap:nowrap;gap:4px;white-space:nowrap}
+/* Key findings: the chart evidence behind this reading, each line linking to its chapter */
+.key-findings{margin:4px 0 22px;background:var(--white);border:1px solid #e0d6c2;border-radius:14px;padding:16px 16px 12px}
+.key-findings h5{font:600 17px/1.45 var(--serif);color:var(--ink);margin:2px 0 10px;word-break:keep-all}
+.key-findings ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.key-row{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;width:100%;text-align:left;background:#f4efe4;border:0;border-radius:9px;padding:10px 12px;min-height:48px;cursor:pointer;color:var(--ink)}
+.key-row:hover{background:#efe8d9}
+.key-label{font-size:12px;line-height:1.5;color:var(--muted);word-break:keep-all}
+.key-value{font:600 15px/1.5 var(--serif);color:var(--green);overflow-wrap:anywhere;word-break:keep-all}
+.key-note{font-size:12px;color:var(--muted);margin:8px 2px 0}
+.reading-chapter,.reading-teaser{scroll-margin-top:16px}
+@media(min-width:640px){.key-row{grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:14px;align-items:baseline}}
+.sealed-link{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
+.sealed-link p{margin:0;font-size:14px;color:var(--ink)}
+/* The offer, shown right after a successful free reading */
+.sealed-page{background:#fbf7ee;border:1px solid #d9cdb3;border-radius:14px;padding:18px 18px 14px;margin:14px 0 20px;box-shadow:0 1px 0 #e9e0cc}
+.sealed-page h4{font:600 19px/1.45 var(--serif);color:var(--ink);margin:4px 0 10px;word-break:keep-all}
+.sealed-text{font:400 16px/1.9 var(--serif);color:var(--ink);margin:0 0 10px;overflow-wrap:anywhere}
+.sealed-blur{filter:blur(4.5px);user-select:none;-webkit-user-select:none;pointer-events:none}
+.sealed-note{font-size:13px;color:var(--muted);margin:0 0 12px}
+.sealed-label{font-size:12px;letter-spacing:.06em;color:var(--gold);font-weight:700;margin:14px 0 8px}
+.sealed-chapters{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.sealed-chapters li{font-size:14px;color:var(--ink);padding:10px 12px 10px 34px;background:#f1ece1;border-radius:8px;position:relative;word-break:keep-all}
+.sealed-chapters li:before{content:"密";position:absolute;left:11px;top:9px;font:600 13px var(--serif);color:var(--gold)}
+.offer-scope h4{font-size:15px;margin:18px 0 8px;word-break:keep-all}
+.offer-questions{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.offer-questions li{font-size:13px;color:var(--ink);background:var(--white);border:1px solid var(--line);border-radius:999px;padding:6px 11px;word-break:keep-all}
+.offer-questions li.current{border-color:var(--green);color:var(--green);font-weight:650}
+.offer-current{font-size:11px;font-weight:500;color:var(--muted);margin-left:6px}
+.price-grid{display:grid;gap:10px;margin:6px 0 4px}
+.price-grid .price-option{margin:0;display:flex;flex-direction:column;align-items:flex-start}
+.price-grid .price-option .buy-button,.price-grid .price-option .pay-form{width:100%;margin-top:auto}
+.price-option.all-option{border-color:var(--gold);background:#fffaf0}
+.option-badge{font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--gold);background:#f5ecd9;border-radius:999px;padding:3px 9px;margin-bottom:8px}
+@media(min-width:680px){.price-grid{grid-template-columns:1fr 1fr}}
+/* Paid reader */
+.paid-cover{font-size:13px;color:var(--muted);margin:2px 0 12px}
+.toc-link{white-space:normal;word-break:keep-all}
+.toc-back{background:none;border:0;color:var(--green);font-size:13px;padding:10px 0;min-height:44px;cursor:pointer}
+.paid-jump{position:sticky;bottom:12px;display:flex;justify-content:flex-end;pointer-events:none;margin-top:8px}
+.paid-jump-button{pointer-events:auto;background:var(--green);color:#fff;border:0;border-radius:999px;padding:10px 16px;font-size:13px;font-weight:650;min-height:44px;box-shadow:0 4px 14px rgba(32,46,43,.22)}
+@media print{.key-note,.sealed-link,.toc-back,.paid-jump,.paid-topic .evidence:not([open]){display:none!important}.key-row{background:none;padding:4px 0;min-height:0}.paid-topic{break-before:page}.paid-topic:first-of-type{break-before:auto}.paid-cover{color:#333}}

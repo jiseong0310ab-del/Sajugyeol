@@ -34,3 +34,13 @@ CREATE TABLE IF NOT EXISTS v2_orders (
   paid_at TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_v2_orders_mul_no ON v2_orders(mul_no);
+
+-- Anonymous daily funnel counts (no cookie, IP or birth data). Created on first use by server-v2/preview-api.mjs.
+CREATE TABLE IF NOT EXISTS v2_funnel (
+  day TEXT NOT NULL,
+  event TEXT NOT NULL,
+  locale TEXT NOT NULL,
+  collection TEXT NOT NULL,
+  count INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day,event,locale,collection)
+);
