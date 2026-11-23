@@ -28,6 +28,24 @@ test('every question has a page in each language with its own title, canonical a
  assert.equal(titles.size,96,'titles are unique');
 });
 
+test('every question page opens with its own introduction in its own language',async()=>{
+ const {INTRO}=await import('../scripts/seo-intros.mjs');
+ const ids=categories.flatMap(c=>c.questions.map(q=>q.id));
+ for(const [lang,prefix,min] of [['ko','',120],['en','en/',250],['ja','ja/',95]]){
+  assert.deepEqual(Object.keys(INTRO[lang]).sort(),[...ids].sort(),lang+' intros cover exactly the 32 questions');
+  assert.equal(new Set(Object.values(INTRO[lang])).size,32,lang+' intros are unique');
+  for(const id of ids){
+   const text=INTRO[lang][id],html=read(prefix+'q/'+id+'/index.html');
+   assert.ok(text.length>=min,lang+' '+id+' intro too short: '+text.length);
+   assert.ok(html.includes('<p class="seo-lead">'+text.replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'</p>'),lang+' '+id+' intro not under the title');
+   assert.doesNotMatch(text,/\$\s?\d|\d원|USD|price|가격|価格/i);
+   if(lang!=='ko')assert.doesNotMatch(text,/[가-힣]/,lang+' '+id+' leaks Korean');
+  }
+ }
+ const descriptions=new Set();for(const c of categories)for(const q of c.questions)for(const p of ['','en/','ja/'])descriptions.add(read(p+'q/'+q.id+'/index.html').match(/<meta name="description" content="([^"]+)">/)[1]);
+ assert.equal(descriptions.size,96,'search snippets are unique');
+});
+
 test('language homes and the app read the language from the path; old v1 links land on them',()=>{
  for(const lang of ['en','ja']){const html=read(lang+'/index.html');assert.match(html,new RegExp('<html lang="'+lang+'">'));assert.match(html,new RegExp('<link rel="canonical" href="'+SITE+'/'+lang+'/">'));assert.match(html,new RegExp('<option value="'+lang+'" selected>'));assert.match(html,/class="question-index"/);}
  const home=read('index.html');assert.match(home,/hreflang="en" href="[^"]+\/en\/"/);assert.equal((home.match(/href="\/q\//g)||[]).length,32,'the Korean home links every question page');
