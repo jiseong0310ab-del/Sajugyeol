@@ -178,7 +178,11 @@ test('free reading opens with key findings that link to each chapter, and the se
   const conclusion=all(card,n=>n.className==='key-conclusion')[0];assert.ok(conclusion&&conclusion.textContent.length>8,locale);
   assert.equal(all(result,n=>n.className==='reading-headline').length,0,locale);
   assert.ok(all(card,n=>n.className==='key-plain').length>=3,locale+' plain lines');
-  const chapters=all(result,n=>n.className==='reading-chapter');assert.deepEqual(chapters.map(c=>c.id),chapters.map((_,i)=>'free-ch-'+(i+1)));
+  const chapters=all(result,n=>n.className==='reading-chapter');assert.deepEqual(chapters.map(c=>c.id),[...chapters.slice(0,-1).map((_,i)=>'free-ch-'+(i+1)),'free-ch-year']);
+  // One preview of the paid reading only: the sealed page in the offer. The free year chapter is not faded or labelled as a preview.
+  assert.equal(all(result,n=>/reading-teaser|teaser-body/.test(n.className)).length,0,locale);
+  assert.equal(all(result,n=>n.className==='sealed-jump').length,1,locale);
+  assert.equal(all(panel,n=>n.className==='sealed-page').length,1,locale);
   // The per-chapter reference moved into the card; no duplicate collapsible evidence in the free chapters.
   assert.equal(all(result,n=>n.className==='reading-chapter').flatMap(c=>all(c,n=>n.className==='evidence')).length,0);
   // The excerpt request carries pillars only, never the birth date or time.

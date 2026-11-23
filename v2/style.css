@@ -116,8 +116,7 @@ html[lang=ko] .seo-article p,html[lang=ko] .seo-article h1{word-break:keep-all}
 .key-note{font-size:12px;color:var(--muted);margin:8px 2px 0}
 .reading-chapter,.reading-teaser{scroll-margin-top:16px}
 
-.sealed-link{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)}
-.sealed-link p{margin:0;font-size:14px;color:var(--ink)}
+.sealed-jump{display:block;width:100%;margin:18px 0 4px;padding:12px 14px;min-height:48px;text-align:left;background:#f4efe4;border:1px dashed #d9cdb3;border-radius:10px;color:var(--green);font-size:14px;font-weight:650;word-break:keep-all;cursor:pointer}
 /* The offer, shown right after a successful free reading */
 .sealed-page{background:#fbf7ee;border:1px solid #d9cdb3;border-radius:14px;padding:18px 18px 14px;margin:14px 0 20px;box-shadow:0 1px 0 #e9e0cc}
 .sealed-page h4{font:600 19px/1.45 var(--serif);color:var(--ink);margin:4px 0 10px;word-break:keep-all}
@@ -145,4 +144,4 @@ html[lang=ko] .seo-article p,html[lang=ko] .seo-article h1{word-break:keep-all}
 .toc-back{background:none;border:0;color:var(--green);font-size:13px;padding:10px 0;min-height:44px;cursor:pointer}
 .paid-jump{position:sticky;bottom:12px;display:flex;justify-content:flex-end;pointer-events:none;margin-top:8px}
 .paid-jump-button{pointer-events:auto;background:var(--green);color:#fff;border:0;border-radius:999px;padding:10px 16px;font-size:13px;font-weight:650;min-height:44px;box-shadow:0 4px 14px rgba(32,46,43,.22)}
-@media print{.key-note,.sealed-link,.toc-back,.paid-jump,.paid-topic .evidence:not([open]){display:none!important}.key-row{background:none;padding:4px 0;min-height:0}.paid-topic{break-before:page}.paid-topic:first-of-type{break-before:auto}.paid-cover{color:#333}}
+@media print{.key-note,.sealed-jump,.toc-back,.paid-jump,.paid-topic .evidence:not([open]){display:none!important}.key-row{background:none;padding:4px 0;min-height:0}.paid-topic{break-before:page}.paid-topic:first-of-type{break-before:auto}.paid-cover{color:#333}}
