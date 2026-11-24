@@ -289,6 +289,7 @@ test('compatibility bought once: a new person can be given to one question, then
  assert.equal(all(panel,n=>n.className==='sealed-page').length,0);
  assert.match(all(run.nodes.get('result'),n=>n.id==='sealed-jump')[0].textContent,/상대를 이 분으로 정하면/);
  const give=all(panel,n=>n.tagName==='button'&&/이 분으로 정하고 읽기/.test(n.textContent))[0];assert.ok(give);
+ assert.equal(all(panel,n=>n.className?.includes('buy-button')).length,0,'no paid offer while assignment is available');
  give.click();await settle();await settle();await settle();
  assert.equal(assigned.topic,'family');assert.equal(assigned.orderId,base.orderId);
  assert.deepEqual(Object.keys(assigned.b).sort(),['day','hour','meta','month','year']);
@@ -310,6 +311,13 @@ test('compatibility bought once: a new person can be given to one question, then
  assert.match(visible(third.nodes.get('purchase-panel')),/이미 甲子일주 · 1970년생/);
  assert.match(visible(third.nodes.get('purchase-panel')),/24,900원/);
  assert.equal(all(third.nodes.get('purchase-panel'),n=>n.className==='sealed-page').length,1,'the sealed page stays for a person who still needs buying');
+ // Even the original default partner must not silently open a question fixed to another person.
+ const fourth=boot('ko',{orders:[done],reading});await settle();await settle();
+ fourth.nodes.get('category-grid').children[1].click();
+ fill(fourth.nodes,fourth.context.document,'a-',[1988,11,3,7,20]);fill(fourth.nodes,fourth.context.document,'b-',[1990,10,2,21,10]);
+ fourth.nodes.get('questions').children[family].click();fourth.nodes.get('reading-form').listeners.submit({preventDefault(){}});await settle();
+ assert.equal(all(fourth.nodes.get('purchase-panel'),n=>n.className==='sealed-page').length,1);
+ assert.match(visible(fourth.nodes.get('purchase-panel')),/24,900원/);
 });
 
 test('the home page and collection entry still show no price; search pages stay price-free',()=>{

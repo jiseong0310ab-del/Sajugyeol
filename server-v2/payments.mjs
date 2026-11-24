@@ -155,17 +155,22 @@ async function checkout(request,env,url){
  // is charged as an upgrade minus what this browser already paid for the same chart.
  let owned=[];
  try{owned=(await paidOrders(request,env)).rows.map(publicOrder);}catch{return fail('storage_unavailable',503);}
- const pq=purchaseQuote(product,owned,chartKey(a),b?chartKey(b):null,'KRW');
+ const topic=typeof data.topic==='string'?data.topic:null;
+ const pq=purchaseQuote(product,owned,chartKey(a),b?chartKey(b):null,'KRW',topic);
  if(!pq)return fail('chart_required');
  if(pq.owned)return json({error:'already_owned',order:pq.order},409);
  const amount=pq.amount;
  const claim=randomHex(32),code=await recoveryCode(entitlementSecret(env),orderId);
+ // A short-lived duplicate guard across tabs, even before an entitlement cookie exists.
+ // Only a keyed fingerprint is stored, never the telephone number itself.
+ const pendingKey=await hmac(entitlementSecret(env),JSON.stringify(['pending',phone,product,chartKey(a),product==='relationships'?chartKey(b):null]));
  try{
   await ensureSchema(env.DB);
   const existing=await env.DB.prepare('SELECT status FROM v2_orders WHERE order_id=?').bind(orderId).first();
   if(existing)return fail(existing.status==='cancelled'?'order_cancelled':'order_in_progress',409);
-  await env.DB.prepare('INSERT INTO v2_orders (order_id,product,locale,currency,amount,claim_hash,recovery_hash,chart) VALUES (?,?,?,?,?,?,?,?)')
-   .bind(orderId,product,locale,'KRW',amount,await sha256('claim:'+claim),await recoveryHash(code),JSON.stringify({a,b:product==='relationships'||product===allPass.id?b:null,...(pq.credit?{upgrade:{credit:pq.credit,from:pq.creditOrders}}:{})})).run();
+  const inserted=await env.DB.prepare("INSERT INTO v2_orders (order_id,product,locale,currency,amount,claim_hash,recovery_hash,chart) SELECT ?,?,?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM v2_orders WHERE provider='payapp' AND status IN ('pending','paid') AND created_at>=datetime('now','-15 minutes') AND json_extract(chart,'$.pendingKey')=?)")
+   .bind(orderId,product,locale,'KRW',amount,await sha256('claim:'+claim),await recoveryHash(code),JSON.stringify({a,b:product==='relationships'||product===allPass.id?b:null,pendingKey,...(pq.credit?{upgrade:{credit:pq.credit,from:pq.creditOrders}}:{})}),pendingKey).run();
+  if(inserted?.meta?.changes===0)return fail('order_in_progress',409);
  }catch(e){console.error('v2_checkout_storage',e?.message);return fail('storage_unavailable',503);}
  const abandon=async()=>{try{await env.DB.prepare("UPDATE v2_orders SET status='cancelled',updated_at=datetime('now') WHERE order_id=? AND status='pending' AND mul_no IS NULL").bind(orderId).run();}catch{}};
  const form=new URLSearchParams({cmd:'payrequest',userid:env.PAYAPP_USERID,goodname:'사주밀서 '+productTitle(product)+' 심층 감정서',price:String(amount),recvphone:phone,
@@ -316,7 +321,7 @@ async function correct(request,env,url){
  if(chartKey(a)===chartKey(chart.a)&&(!chart.b||chartKey(b)===chartKey(chart.b)))return fail('correction_same',409);
  const next={...chart,a,b:chart.b?b:null,corrected:true,correctedFrom:{a:chartKey(chart.a),b:chart.b?chartKey(chart.b):null}};
  try{
-  const r=await env.DB.prepare("UPDATE v2_orders SET chart=?,updated_at=datetime('now') WHERE order_id=? AND status='paid' AND json_extract(chart,'$.corrected') IS NULL").bind(JSON.stringify(next),orderId).run();
+  const r=await env.DB.prepare("UPDATE v2_orders SET chart=?,updated_at=datetime('now') WHERE order_id=? AND status='paid' AND json_extract(chart,'$.corrected') IS NULL AND chart=?").bind(JSON.stringify(next),orderId,row.chart).run();
   if(r?.meta?.changes===0)return fail('already_corrected',409);
  }catch{return fail('storage_unavailable',503)}
  return json({status:'corrected',order:publicOrder({...row,chart:JSON.stringify(next)})});
@@ -409,7 +414,7 @@ async function assignPartner(request,env,url){
  // A complete pass opened before any partner was set: this person becomes the default for every question.
  const next=chart.b?{...chart,partners:{...(chart.partners||{}),[topic]:b}}:{...chart,b};
  try{
-  const r=await env.DB.prepare("UPDATE v2_orders SET chart=?,updated_at=datetime('now') WHERE order_id=? AND chart=?").bind(JSON.stringify(next),orderId,current).run();
+  const r=await env.DB.prepare("UPDATE v2_orders SET chart=?,updated_at=datetime('now') WHERE order_id=? AND status='paid' AND chart=?").bind(JSON.stringify(next),orderId,current).run();
   if(r?.meta?.changes===0)return fail('partner_conflict',409);
  }catch{return fail('storage_unavailable',503)}
  return json({order:publicOrder({...row,chart:JSON.stringify(next)})});
@@ -439,7 +444,10 @@ async function licenseUnlock(request,env,url){
  const ids=await cookieOrders(request,env);
  if(row){
   // Already bound to a chart: this key reopens it on this device and counts as a fresh check.
-  try{await env.DB.prepare("UPDATE v2_orders SET chart=json_set(chart,'$.gumroad.checked',?,'$.gumroad.key',?),updated_at=datetime('now') WHERE order_id=?").bind(Date.now(),await seal(env,key),row.order_id).run();}catch{}
+  try{
+   const updated=await env.DB.prepare("UPDATE v2_orders SET chart=json_set(chart,'$.gumroad.checked',?,'$.gumroad.key',?),updated_at=datetime('now') WHERE order_id=? AND status='paid'").bind(Date.now(),await seal(env,key),row.order_id).run();
+   if(updated?.success===false||updated?.meta?.changes===0)return fail('storage_unavailable',503);
+  }catch{return fail('storage_unavailable',503)}
   return json({status:'paid',order:publicOrder(row)},200,{'Set-Cookie':await setCookie(env,[...ids.filter(x=>x!==row.order_id),row.order_id],url)});
  }
  if(!globalConfig(env))return fail('payments_unavailable',503);
@@ -447,7 +455,7 @@ async function licenseUnlock(request,env,url){
  if(!a||(data.b!=null&&!b))return fail('chart_required');
  if(product==='relationships'&&!b)return fail('pair_required');
  let owned=[];try{owned=(await paidOrders(request,env)).rows.map(publicOrder);}catch{return fail('storage_unavailable',503)}
- if(purchaseQuote(product,owned,chartKey(a),b?chartKey(b):null,'USD')?.owned)return fail('already_owned',409);
+ if(purchaseQuote(product,owned,chartKey(a),b?chartKey(b):null,'USD',data.topic)?.owned)return fail('already_owned',409);
  const orderId=crypto.randomUUID(),locale=LOCALES.has(data.locale)?data.locale:'en';
  const chart={a,b:product==='relationships'||product===allPass.id?b:null,gumroad:{sale:verdict.saleId,key:await seal(env,key),checked:Date.now()}};
  const amount=verdict.price??(product===allPass.id?allPass.price:findCategory(product).price);
