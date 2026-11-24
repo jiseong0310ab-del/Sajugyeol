@@ -338,7 +338,11 @@ test('Gumroad checks: short outages tolerated, 7 days without a check asks for t
   assert.equal((await read(open,order.orderId,cookie)).status,200,'a two-day outage does not lock the buyer out');
   setChecked(order.orderId,8);
   res=await read(open,order.orderId,cookie);assert.equal(res.status,403);assert.equal((await res.json()).error,'license_recheck');
-  down=false;assert.equal((await unlock(open,'LOVE-KEY-1111',cookie)).status,200,'entering the key again re-verifies it');
+  down=false;
+  db.raw.exec("CREATE TRIGGER deny_reseal BEFORE UPDATE OF chart ON v2_orders BEGIN SELECT RAISE(ABORT,'storage failure'); END");
+  const failed=await unlock(open,'LOVE-KEY-1111',cookie);assert.equal(failed.status,503);assert.equal(failed.headers.get('set-cookie'),null);
+  db.raw.exec("DROP TRIGGER deny_reseal");
+  assert.equal((await unlock(open,'LOVE-KEY-1111',cookie)).status,200,'entering the key again re-verifies it');
   assert.equal((await read(open,order.orderId,cookie)).status,200);
   // An unreadable sealed key behaves like an outage: tolerated for 7 days, then the key is asked for again.
   db.raw.prepare("UPDATE v2_orders SET chart=json_set(chart,'$.gumroad.key','broken') WHERE order_id=?").run(order.orderId);
@@ -354,4 +358,25 @@ test('Gumroad checks: short outages tolerated, 7 days without a check asks for t
   refunded.add('g1');setChecked(order.orderId,1);
   assert.equal((await (await read(closed,order.orderId,cookie)).json()).error,'license_refunded');
  }finally{globalThis.fetch=realFetch;}
+});
+
+test('concurrent PayApp requests for the same phone, chart and product do not create two payment links',{skip:!DatabaseSync&&'node:sqlite unavailable'},async()=>{
+ const db=d1(),e=env(db),calls=[],realFetch=globalThis.fetch;globalThis.fetch=payappStub(calls);
+ try{
+  const send=(phone='01012345678')=>worker.fetch(post('/api/v2/checkout',{product:'love',locale:'ko',phone,a:chart}),e);
+  const results=await Promise.all([send(),send()]);
+  assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);
+  assert.equal((await results.find(r=>r.status===409).json()).error,'order_in_progress');
+  assert.equal(calls.length,1);
+  assert.equal((await send('01098765432')).status,200,'another customer is not blocked');
+ }finally{globalThis.fetch=realFetch}
+});
+
+test('compatibility ownership follows the specific question, not just the default partner',async()=>{
+ const {purchaseQuote}=await import('../v2/catalog.mjs');
+ const A=chartKey(chart),B=chartKey(partner),C=chartKey({...partner,day:{s:3,b:3}});
+ const order={product:'relationships',orderId:'1',aKey:A,bKey:B,partners:{family:{key:C}},amount:24900,currency:'KRW'};
+ assert.equal(purchaseQuote('relationships',[order],A,B,'KRW','family').owned,false);
+ assert.equal(purchaseQuote('relationships',[order],A,C,'KRW','family').owned,true);
+ assert.equal(purchaseQuote('relationships',[order],A,B,'KRW','couple').owned,true);
 });

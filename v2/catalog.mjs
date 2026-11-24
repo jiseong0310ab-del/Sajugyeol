@@ -356,12 +356,16 @@ export const MIN_CHECKOUT_KRW=1000;
 // orders: the buyer's paid orders [{orderId, product, amount, currency, aKey, bKey}].
 // Returns {owned, order} when this chart (pair) already has the product, otherwise the price to pay:
 // the complete pass is offered as an upgrade, minus what was already paid for the same chart.
-export function purchaseQuote(product,orders,aKey,bKey=null,currency='KRW'){
+export function purchaseQuote(product,orders,aKey,bKey=null,currency='KRW',topic=null){
  const base=quote(product,currency);if(!base||!aKey)return null;
  const mine=(orders||[]).filter(o=>o.aKey===aKey);
  const covers=(o,id)=>{
   if(o.product!==allPass.id&&o.product!==id)return false;
   if(id!=='relationships')return true;
+  if(topic&&bKey&&findCategory('relationships').questions.some(q=>q.id===topic)){
+   const assigned=o.partners?.[topic];
+   return assigned?assigned.key===bKey:(!o.bKey&&o.product===allPass.id)||o.bKey===bKey;
+  }
   return o.product===allPass.id?(!o.bKey||!bKey||o.bKey===bKey):o.bKey===bKey;
  };
  if(product!==allPass.id){const order=mine.find(o=>covers(o,product));return order?{owned:true,order}:{owned:false,...base,fullAmount:base.amount,credit:0,creditOrders:[]};}
