@@ -1,0 +1,1 @@
+Filtered, modified character mapping derived from OpenCC STCharacters.txt (https://github.com/BYVoid/OpenCC/blob/master/data/dictionary/STCharacters.txt), Apache License 2.0. Contextual phrase mappings maintained in v2/content/zh/catalog.mjs.

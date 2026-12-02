@@ -7,7 +7,7 @@ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 
 test('committed search pages are up to date with the generator',()=>{
  const pages=buildPages();
- assert.equal(pages.size,100);
+ assert.equal(pages.size,166);
  for(const [path,content] of pages){assert.ok(existsSync(new URL('../'+path,import.meta.url)),path+' missing: run node scripts/seo-pages.mjs');assert.equal(read(path),content,path+' is stale: run node scripts/seo-pages.mjs');}
 });
 
