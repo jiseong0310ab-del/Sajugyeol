@@ -7,9 +7,10 @@
 - `/en/`, `/ja/`: 언어별 첫 페이지(앱과 같은 화면, 언어는 주소로 정해짐). `/en`, `/en.html` 같은 예전 주소는 여기로 301 이동합니다.
 - `/q/<주제>/`, `/en/q/<주제>/`, `/ja/q/<주제>/`: 32개 질문 × 3개 언어 = 96개 페이지. 질문 제목, 분야 소개, 무료로 읽는 장과 심층 감정서의 장 목록, 읽는 방법, 자주 묻는 질문(FAQ 구조화 데이터), 같은 분야의 다른 질문, "무료 풀이 보기"(앱에서 그 질문이 바로 열림, `?topic=<주제>`).
 - 질문 페이지에는 가격을 표시하지 않습니다(무료 풀이 먼저, 가격은 앱에서 심층 감정서를 열 때). 테스트가 가격 표기를 막습니다.
-- 모든 페이지에 언어 연결(hreflang)과 대표 주소(canonical), 첫 페이지 하단에 질문별 링크 목록, `sitemap.xml`에 99개 주소.
-- 만드는 법: `node scripts/seo-pages.mjs` (질문 제목이나 원고 장 제목을 바꾼 뒤 실행). 테스트가 커밋된 페이지와 생성 결과가 다르면 실패합니다.
-- 도메인을 바꾸면 `scripts/seo-pages.mjs`의 `SITE`, `index.html`의 canonical, `robots.txt`를 함께 바꾸고 다시 생성하십시오. Google Search Console에 `sitemap.xml`을 제출하면 수집이 빨라집니다.
+- `/zh/`: 중국어(간체) 입구 미리보기. 손으로 쓴 페이지(`zh/index.html`, `zh/chart.mjs`, `zh/style.css`)로, 브라우저에서 양력 생일의 명식과 오행 개수만 계산하고 32개 질문은 영어 무료 풀이로 연결합니다. 중국어 심층 감정서와 중국어 결제는 아직 없으며 페이지에 그렇게 안내합니다. 세 언어 첫 페이지 머리글에 `简体中文` 링크가 있습니다.
+- 모든 페이지에 언어 연결(hreflang)과 대표 주소(canonical), 첫 페이지 하단에 질문별 링크 목록, `sitemap.xml`에 100개 주소(세 언어 99개 + `/zh/`).
+- 만드는 법: `node scripts/seo-pages.mjs` (질문 제목이나 원고 장 제목을 바꾼 뒤 실행). 테스트가 커밋된 페이지와 생성 결과가 다르면 실패합니다. `zh/index.html`은 생성 대상이 아니므로 직접 고칩니다.
+- 도메인을 바꾸면 `scripts/seo-pages.mjs`의 `SITE`, `index.html`의 canonical, `zh/index.html`의 canonical·공유 태그, `robots.txt`를 함께 바꾸고 다시 생성하십시오. Google Search Console에 `sitemap.xml`을 제출하면 수집이 빨라집니다.
 
 ## 링크 공유 미리보기
 
