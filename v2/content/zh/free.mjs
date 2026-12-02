@@ -31,10 +31,10 @@ export function chineseLibrary(locale){
  if(pair&&!b)return null;
  const core=pair?tenGod(f.dayMaster.stem,b.dayMaster.stem):g;
  const aDay=pillar(f._chart.day),bDay=b?pillar(b._chart.day):'';
- const pairRel=pair?(branchPair(f._chart.day.b,b._chart.day.b)||'none'):rel;
+ const pairRel=pair?(branchPair(f._chart.day.b,b._chart.day.b)||(f._chart.day.b===b._chart.day.b?'same':'none')):rel;
  const counts=f.elements.counts.map((n,i)=>'木火土金水'[i]+n).join(' · ');
  const missing=f.elements.missing.map(x=>E[x]).join('、');
- const anchor=pair?'从你的日主看对方日主，十神关系为'+GOD[core]+'。'+GOD_LENS[core]+'。这提供一种观察互动的角度，而不是替对方表达真实想法。':id==='annual'?'2027年丁未流年与本命的十神关系是'+GOD[y.stemGod]+'、'+GOD[y.branchGod]+'。'+YEAR_LENS[group(y.stemGod)]+'，可以作为年度反思主题。':'这个问题从命盘中的'+GOD[g]+'出发，关注'+GOD_LENS[g]+'。';
+ const anchor=pair?'从你的日主看对方日主，十神关系为'+GOD[core]+'。'+GOD_LENS[core]+'。这提供一种观察互动的角度，而不是替对方表达真实想法。':id==='annual'?'2027年丁未流年与本命的十神关系是'+GOD[y.stemGod]+'、'+GOD[y.branchGod]+'。'+YEAR_LENS[group(y.stemGod)]+'，可以作为年度反思主题。':'这个问题从命盘中的'+GOD[g]+'出发，值得观察的是：'+GOD_LENS[g]+'。';
  const sec2=pair?'你的日柱为'+aDay+'，对方为'+bDay+'。两人的日支关系：'+(REL[pairRel]||'无明显合冲')+'。'+(REL_LENS[pairRel]||REL_LENS.none):'你的日主意象是'+STEM_IMG[f.dayMaster.stem]+'。'+STEM_LENS[f.dayMaster.stem]+'。结合五行分布'+(missing?'，命盘计数中未出现'+missing:'，五类元素均有出现')+'，可以观察自己的生活方式，而不是将数量当作命运的强弱。';
  const sec3=pair?'两人显性十神中，较多的组别分别为'+G[f.tenGods.dominantGroup]+'与'+G[b.tenGods.dominantGroup]+'。这让我们有机会比较'+GROUP_LENS[f.tenGods.dominantGroup]+'与'+GROUP_LENS[b.tenGods.dominantGroup]+'。'+action+'。':(REL_LENS[rel]||REL_LENS.none)+action+'。';
  return convert({headline:title+' · '+(pair?GOD[core]:GOD[g])+'的观察线索',sections:[
