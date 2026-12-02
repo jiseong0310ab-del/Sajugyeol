@@ -6,7 +6,9 @@ import * as KO from './content/ko/paid.mjs';
 import * as EN from './content/en/paid.mjs';
 import * as JA from './content/ja/paid.mjs';
 
-const PAID_LIBRARIES={ko:KO,en:EN,ja:JA};
+import {HANS,HANT} from './content/zh/paid.mjs';
+import {topicTitle,ZH_LOCALES} from '../v2/content/zh/catalog.mjs';
+const PAID_LIBRARIES={ko:KO,en:EN,ja:JA,'zh-Hans':HANS,'zh-Hant':HANT};
 export const supportsPaidLocale=locale=>Boolean(PAID_LIBRARIES[locale]);
 const COLLECTION_OF=Object.fromEntries(categories.flatMap(c=>c.questions.map(q=>[q.id,c.id])));
 
@@ -33,7 +35,7 @@ function assemble({collection,a,b,locale,terms,partners=null}){
   const own=collection==='relationships'&&partners?.[q.id]?partners[q.id]:null,pb=own||b,fb=own?factsFor(own,terms):fbDefault;
   const free=freeReading({topic:q.id,a,b:pb,locale,terms});
   if(!free)return null;
-  const title=q.title[locale]||q.title.ko;
+  const title=ZH_LOCALES.includes(locale)?topicTitle(q.id,locale):(q.title[locale]||q.title.ko);
   const sections=[],original=new Set();let paidFrom=null;
   const parts=[...free.sections.map(s=>[s,false]),...paidSections(library,q.id,fa,fb,free.locked).map(s=>[s,true])];
   for(const [section,paid] of parts){
@@ -70,14 +72,14 @@ export function paidCollection({collection,a,b=null,locale='ko',terms=null,partn
 // paid chapter that is not a cross-reference, or the next one when that chapter is too short to keep part
 // of it sealed. The only paid text that leaves the server before purchase, shown with everything after
 // its first sentence blurred.
-const EXCERPT_LENGTH={ko:110,en:200,ja:100};
+const EXCERPT_LENGTH={ko:110,en:200,ja:100,'zh-Hans':100,'zh-Hant':100};
 export function paidExcerpt({topic,a,b=null,locale='ko',terms=null}){
  const collection=COLLECTION_OF[topic];
  if(!collection)return null;
  const built=assemble({collection,a,b:collection==='relationships'?b:null,locale,terms});
  const t=built?.topics.find(x=>x.id===topic);
  if(!t)return null;
- const split=body=>body.split('\n')[0].split(locale==='ja'?/(?<=。)/:/(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean);
+ const split=body=>body.split('\n')[0].split((locale==='ja'||ZH_LOCALES.includes(locale))?/(?<=。)/:/(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean);
  const chapters=t.sections.filter((s,i)=>i>=t.paidFrom&&t.original.has(i)&&s.body);
  // Prefer the first chapter long enough to show its opening and still keep part of it sealed.
  const first=chapters.find(s=>s.body.includes('\n')||split(s.body).length>=3)||chapters[0];
@@ -90,5 +92,5 @@ export function paidExcerpt({topic,a,b=null,locale='ko',terms=null}){
  if(most<1){const cut=Math.max(12,Math.floor(sentences[0].length*0.55));return {topic,title:first.title,lead:sentences[0].slice(0,cut).trimEnd()+'…',rest:''};}
  const picked=[];
  for(const x of sentences.slice(0,most)){picked.push(x);if(picked.join(' ').length>=EXCERPT_LENGTH[locale])break;}
- return {topic,title:first.title,lead:picked[0],rest:picked.slice(1).join(locale==='ja'?'':' ')};
+ return {topic,title:first.title,lead:picked[0],rest:picked.slice(1).join((locale==='ja'||ZH_LOCALES.includes(locale))?'':' ')};
 }
