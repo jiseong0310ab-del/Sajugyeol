@@ -46,8 +46,14 @@ const T={
 };
 
 const alternates=paths=>LANGS.map(l=>`<link rel="alternate" hreflang="${l}" href="${SITE}${paths[l]}">`).join('')+`<link rel="alternate" hreflang="x-default" href="${SITE}${paths.en}">`;
-const head=(lang,title,desc,path,paths,extra='')=>`<!doctype html>
-<html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${SITE}${path}">${alternates(paths)}<meta property="og:type" content="article"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${SITE}${path}"><meta name="theme-color" content="#f6f2e9"><link rel="stylesheet" href="/v2/style.css">${extra}</head>`;
+// Public share cards use static PNG images (1200 × 630) so social crawlers need no JavaScript.
+const shareTags=(category,alt)=>`<meta property="og:site_name" content="Saju Milseo"><meta property="og:image" content="${SITE}/share/${category}.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${alt}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${SITE}/share/${category}.png"><meta name="twitter:image:alt" content="${alt}">`;
+function homeShare(html){
+ const title=html.match(/<title>([^<]*)<\/title>/)[1],desc=html.match(/<meta name="description" content="([^"]*)">/)[1],url=html.match(/<link rel="canonical" href="([^"]*)">/)[1];
+ return html.replace(/<!--share:meta-->[\s\S]*?<!--\/share:meta-->/,'').replace('<meta name="theme-color"',`<!--share:meta--><meta property="og:type" content="website"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${url}">${shareTags('home',title)}<!--/share:meta--><meta name="theme-color"`);
+}
+const head=(lang,title,desc,path,paths,extra='',category='home')=>`<!doctype html>
+<html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${SITE}${path}">${alternates(paths)}<meta property="og:type" content="article"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${SITE}${path}">${shareTags(category,esc(title))}<meta name="theme-color" content="#f6f2e9"><link rel="stylesheet" href="/v2/style.css">${extra}</head>`;
 const brandHeader=(lang)=>`<header class="site-header"><a class="brand" href="${HOME[lang]}"><span class="brand-mark" aria-hidden="true">命</span><span>${lang==='ko'?'四柱密書':esc(T[lang].brand)}<small>${lang==='ko'?'SAJU MILSEO':esc(T[lang].brandSub)}</small></span></a><nav class="language" aria-label="Language">${LANGS.map(l=>`<a href="${HOME[l]}" hreflang="${l}"${l===lang?' aria-current="page"':''}>${({ko:'한국어',en:'English',ja:'日本語'})[l]}</a>`).join(' · ')}</nav></header>`;
 
 function readingFacts(topic,collection,lang){
@@ -67,7 +73,7 @@ function questionPage(lang,c,q){
  const crumbs={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:t.home,item:SITE+HOME[lang]},{'@type':'ListItem',position:2,name:ctitle,item:SITE+HOME[lang]+'?topic='+c.questions[0].id},{'@type':'ListItem',position:3,name:title,item:SITE+paths[lang]}]};
  const app=HOME[lang]+'?topic='+q.id;
  const related=c.questions.filter(x=>x.id!==q.id).map(x=>`<li><a href="${qPath(lang,x.id)}">${esc(x.title[lang])}</a></li>`).join('');
- return head(lang,title+' — '+t.titleTail,desc,paths[lang],paths,`<script type="application/ld+json">${JSON.stringify(ld)}</script><script type="application/ld+json">${JSON.stringify(crumbs)}</script>`)+`
+ return head(lang,title+' — '+t.titleTail,desc,paths[lang],paths,`<script type="application/ld+json">${JSON.stringify(ld)}</script><script type="application/ld+json">${JSON.stringify(crumbs)}</script>`,c.id)+`
 <body class="seo-page">${brandHeader(lang)}<main>
 <nav class="crumbs" aria-label="breadcrumb"><a href="${HOME[lang]}">${esc(t.home)}</a> › <span>${esc(ctitle)}</span></nav>
 <article class="seo-article">
@@ -96,16 +102,16 @@ function homePage(template,lang){
  let html=template
   .replace(/<!--seo:alternates-->[\s\S]*?<!--\/seo:alternates-->/,'<!--seo:alternates-->'+alternates(homes)+'<!--/seo:alternates-->')
   .replace(/<!--seo:nav-->[\s\S]*?<!--\/seo:nav-->/,questionNav(lang));
- if(lang==='ko')return html;
+ if(lang==='ko')return homeShare(html);
  const desc={en:'Saju Milseo: free Korean Saju (Four Pillars) readings from your birth date — love and destiny, compatibility, wealth, career, self and the years ahead, with your day-pillar story. In Korean, English and Japanese.',ja:'四柱密書：生年月日時から読む無料の韓国式四柱推命。恋愛と運命、相性、お金、仕事、自分自身、これからの流れを、日柱の物語とともに。韓国語・英語・日本語。'}[lang];
  const h1={en:'What story is written<br>in your four pillars?',ja:'あなたの四柱には、<br>どんな物語があるのでしょう。'}[lang];
- return html
+ return homeShare(html
   .replace('<html lang="ko">','<html lang="'+lang+'">')
   .replace(/<title>[^<]*<\/title>/,'<title>'+esc(t.homeTitle)+'</title>')
   .replace(/<meta name="description" content="[^"]*">/,'<meta name="description" content="'+esc(desc)+'">')
   .replace(/<link rel="canonical" href="[^"]*">/,'<link rel="canonical" href="'+SITE+homes[lang]+'">')
   .replace(/<h1 id="headline">[\s\S]*?<\/h1>/,'<h1 id="headline">'+h1+'</h1>')
-  .replace(new RegExp('<option value="'+lang+'">'),'<option value="'+lang+'" selected>');
+  .replace(new RegExp('<option value="'+lang+'">'),'<option value="'+lang+'" selected>'));
 }
 
 function sitemap(){
