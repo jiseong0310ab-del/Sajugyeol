@@ -3,10 +3,11 @@ import {chartFacts} from './saju-core.mjs';
 import * as KO from './content/ko/free.mjs';
 import * as EN from './content/en/free.mjs';
 import * as JA from './content/ja/free.mjs';
+import {HANS,HANT} from './content/zh/free.mjs';
 import {categories} from './catalog.mjs';
 const COLLECTION_OF=Object.fromEntries(categories.flatMap(c=>c.questions.map(q=>[q.id,c.id])));
 
-const LIBRARIES={ko:KO,en:EN,ja:JA};
+const LIBRARIES={ko:KO,en:EN,ja:JA,'zh-Hans':HANS,'zh-Hant':HANT};
 export const supportsLocale=locale=>Boolean(LIBRARIES[locale]);
 
 // chartFacts + a hidden reference to the pillars (non-enumerable, so facts stay JSON-clean).
@@ -18,7 +19,7 @@ export function factsFor(chart,terms=null){
 
 // Key findings: for each chapter, its chart reference plus one plain-language line taken from that
 // chapter's own text (the first sentence that does not just repeat the reference). Nothing is invented.
-const sentencesOf=(body,locale)=>String(body||'').split('\n')[0].split(locale==='ja'?/(?<=。)/:/(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean);
+const sentencesOf=(body,locale)=>String(body||'').split('\n')[0].split((locale==='ja'||locale.startsWith('zh-'))?/(?<=。)/:/(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean);
 const listLike=s=>(s.match(/·/g)||[]).length>=3;
 // Sentences that point to the paid reading are not findings.
 const PROMO=/심층 감정서|full reading|詳細鑑定/i;
