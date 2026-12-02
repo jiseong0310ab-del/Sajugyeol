@@ -42,5 +42,8 @@
       "ENABLE_CHINESE_PAYMENTS": "false"
     }
   },
-  "keep_vars": true
+  "keep_vars": true,
+  "vars": {
+    "ENABLE_CHINESE_PAYMENTS": "true"
+  }
 }
