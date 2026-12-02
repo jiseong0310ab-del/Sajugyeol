@@ -451,6 +451,7 @@ async function licenseUnlock(request,env,url){
   return json({status:'paid',order:publicOrder(row)},200,{'Set-Cookie':await setCookie(env,[...ids.filter(x=>x!==row.order_id),row.order_id],url)});
  }
  if(!globalConfig(env))return fail('payments_unavailable',503);
+ if(['zh-Hans','zh-Hant'].includes(data.locale)&&env.ENABLE_CHINESE_PAYMENTS!=='true')return fail('payments_unavailable',503);
  const a=cleanPerson(data.a),b=data.b==null?null:cleanPerson(data.b);
  if(!a||(data.b!=null&&!b))return fail('chart_required');
  if(product==='relationships'&&!b)return fail('pair_required');
@@ -474,7 +475,7 @@ async function licenseUnlock(request,env,url){
 export async function handleV2(request,env,{terms=null}={}){
  const url=new URL(request.url),path=url.pathname,method=request.method;
  try{
-  if(path==='/api/v2/config'&&method==='GET'){const g=globalConfig(env);return json({payments:{krw:paymentsReady(env),usd:Boolean(g)},access:entitlementReady(env),license:Boolean(gumroadProducts(env)),gumroad:g?Object.fromEntries(Object.entries(g).map(([k,v])=>[k,v.url])):null});}
+  if(path==='/api/v2/config'&&method==='GET'){const g=globalConfig(env);return json({payments:{krw:paymentsReady(env),usd:Boolean(g)},chinesePayments:Boolean(g)&&env.ENABLE_CHINESE_PAYMENTS==='true',access:entitlementReady(env),license:Boolean(gumroadProducts(env)),gumroad:g?Object.fromEntries(Object.entries(g).map(([k,v])=>[k,v.url])):null});}
   if(path==='/api/v2/license'&&method==='POST')return await licenseUnlock(request,env,url);
   if(path==='/api/v2/checkout'&&method==='POST')return await checkout(request,env,url);
   if(path==='/api/v2/payapp-feedback'&&method==='POST')return await payappFeedback(request,env);

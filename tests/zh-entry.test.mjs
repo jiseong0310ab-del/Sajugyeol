@@ -10,23 +10,13 @@ import {categories} from '../v2/catalog.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const html=read('zh/index.html');
 
-test('Chinese entry links every question to its English free reading and says reports are not in Chinese yet',()=>{
- const links=[...html.matchAll(/href="\/en\/\?topic=([a-z-]+)"/g)].map(m=>m[1]);
- const ids=categories.flatMap(c=>c.questions.map(q=>q.id));
- assert.equal(ids.length,32);
- assert.deepEqual([...links].sort(),[...ids].sort(),'each of the 32 questions is linked exactly once');
- assert.match(html,/中文付费报告尚未上线/,'paid reports are disclosed as English only');
- assert.doesNotMatch(html,/\$\s*\d|¥\s*\d|\d+\s*元/,'no prices on the Chinese entry page');
- for(const p of ['index.html','en/index.html','ja/index.html'])assert.equal((read(p).match(/href="\/zh\/"/g)||[]).length,1,p+' links to /zh/ once');
-});
-
-test('Chinese entry has its own canonical address and a share card like the other homes',()=>{
- assert.match(html,new RegExp('<link rel="canonical" href="'+SITE+'/zh/">'));
- assert.match(html,new RegExp('<meta property="og:url" content="'+SITE+'/zh/">'));
- assert.match(html,new RegExp('<meta property="og:image" content="'+SITE+'/share/home.png">'));
- assert.match(html,/<meta name="twitter:card" content="summary_large_image">/);
- assert.doesNotMatch(html,/<script(?![^>]*\ssrc=)[^>]*>/,'no inline scripts (CSP)');
-});
+import {freeReading,supportsLocale} from '../v2/reading-engine.mjs';
+import {paidCollection,paidExcerpt,supportsPaidLocale} from '../server-v2/premium-engine.mjs';
+import {chinesePages} from '../scripts/seo-zh.mjs';
+const sample={year:{s:6,b:6},month:{s:4,b:2},day:{s:2,b:6},hour:{s:0,b:6},meta:{sex:'female',birthYear:1990,startYears:5}},partner={year:{s:4,b:4},month:{s:8,b:2},day:{s:7,b:11},hour:null,meta:{sex:null,birthYear:1988,startYears:null}};
+test('both Chinese homes and 64 topic pages are generated, local and shareable',()=>{const pages=chinesePages(SITE);assert.equal(pages.size,66);for(const [path,body] of pages){assert.equal(read(path),body,path);assert.match(body,/hreflang="zh-Hans"/);assert.match(body,/hreflang="zh-Hant"/);assert.match(body,/property="og:image" content="https:[^"]+\/share\/[a-z]+\.png"/);assert.doesNotMatch(body,/href="\/en\/\?topic=/);}for(const [locale,prefix] of [['zh-Hans','zh/'],['zh-Hant','zh-tw/']]){assert.match(read(prefix+'index.html'),/id="zh-form"/);assert.match(read(prefix+'index.html'),/src="\/zh\/app.mjs"/);for(const c of categories)for(const q of c.questions){const page=read(prefix+'q/'+q.id+'/index.html');assert.ok(page.includes('lang="'+locale+'"'));assert.ok(page.includes('href="/'+prefix+'?topic='+q.id+'#zh-app"'));}}});
+for(const locale of ['zh-Hans','zh-Hant'])test(locale+' free and server-only paid chapters cover all 32 topics',()=>{assert.ok(supportsLocale(locale)&&supportsPaidLocale(locale));let count=0;for(const c of categories){const b=c.id==='relationships'?partner:null;const full=paidCollection({collection:c.id,a:sample,b,locale});assert.equal(full?.locale,locale);assert.equal(full?.topics.length,c.questions.length);for(const q of c.questions){const free=freeReading({topic:q.id,a:sample,b,locale});assert.ok(free,q.id);assert.equal(free.sections.length,3);assert.equal(free.locked.length,3);const paid=full.topics.find(x=>x.id===q.id);assert.ok(paid);for(const s of [...free.sections,free.teaser,...paid.sections]){assert.ok(s.title&&s.body.length>10);assert.doesNotMatch(s.body,/undefined|NaN|[가-힣]/);}for(const title of free.locked)assert.ok(paid.sections.some(x=>x.title===title),q.id+' '+title);assert.ok(paidExcerpt({topic:q.id,a:sample,b,locale})?.lead,q.id);count++;}}assert.equal(count,32);assert.equal(freeReading({topic:'partner',a:sample,locale}),null);});
+test('Chinese new purchases are gated independently from existing international purchases',()=>{assert.match(read('zh/app.mjs'),/config\?\.chinesePayments/);assert.match(read('server-v2/payments.mjs'),/ENABLE_CHINESE_PAYMENTS/);assert.equal(JSON.parse(read('wrangler.jsonc')).previews.vars.ENABLE_CHINESE_PAYMENTS,'false');});
 
 // Runs zh/chart.mjs against a minimal page so the free chart is checked end to end.
 function element(extra={}){return Object.assign({hidden:false,textContent:'',value:'',checked:false,disabled:false,required:false,children:[],listeners:{},

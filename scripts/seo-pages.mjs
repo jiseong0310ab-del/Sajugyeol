@@ -10,6 +10,8 @@ import {fileURLToPath} from 'node:url';
 import {categories} from '../v2/catalog.mjs';
 import {freeReading} from '../v2/reading-engine.mjs';
 import {INTRO} from './seo-intros.mjs';
+import {chinesePages} from './seo-zh.mjs';
+function chineseSitemap(categories,SITE){const lang=['zh-Hans','zh-Hant'],roots=['/zh/','/zh-tw/'];return ['',...categories.flatMap(c=>c.questions.map(q=>'q/'+q.id+'/'))].flatMap(t=>roots.map((p,i)=>`<url><loc>${SITE}${p}${t}</loc>${roots.map((r,j)=>`<xhtml:link rel="alternate" hreflang="${lang[j]}" href="${SITE}${r}${t}"/>`).join('')}</url>`)).join('\n');}
 
 export const SITE='https://sajugyeol.dark-smoke-6a9b.workers.dev';
 const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..');
@@ -117,7 +119,7 @@ function homePage(template,lang){
 function sitemap(){
  const urls=[HOME,...categories.flatMap(c=>c.questions.map(q=>Object.fromEntries(LANGS.map(l=>[l,qPath(l,q.id)]))))];
  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+
-  urls.flatMap(paths=>LANGS.map(l=>`<url><loc>${SITE}${paths[l]}</loc>${LANGS.map(x=>`<xhtml:link rel="alternate" hreflang="${x}" href="${SITE}${paths[x]}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${paths.en}"/></url>`)).join('\n')+'\n<url><loc>'+SITE+'/zh/</loc></url>\n</urlset>\n';
+  urls.flatMap(paths=>LANGS.map(l=>`<url><loc>${SITE}${paths[l]}</loc>${LANGS.map(x=>`<xhtml:link rel="alternate" hreflang="${x}" href="${SITE}${paths[x]}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${paths.en}"/></url>`)).join('\n')+'\n'+chineseSitemap(categories,SITE)+'\n</urlset>\n';
 }
 
 // path (relative to the repository) → file content
@@ -126,6 +128,7 @@ export function buildPages(){
  if(!template.includes('<!--seo:nav-->')||!template.includes('<!--seo:alternates-->'))throw Error('index.html is missing the seo markers');
  const out=new Map([['index.html',homePage(template,'ko')],['en/index.html',homePage(template,'en')],['ja/index.html',homePage(template,'ja')],['sitemap.xml',sitemap()]]);
  for(const lang of LANGS)for(const c of categories)for(const q of c.questions)out.set(qPath(lang,q.id).slice(1)+'index.html',questionPage(lang,c,q));
+ for(const [path,html] of chinesePages(SITE))out.set(path,html);
  return out;
 }
 

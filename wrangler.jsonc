@@ -21,18 +21,25 @@
     {
       "name": "CHECKOUT_LIMITER",
       "namespace_id": "41001",
-      "simple": { "limit": 8, "period": 60 }
+      "simple": {
+        "limit": 8,
+        "period": 60
+      }
     },
     {
       "name": "PREVIEW_LIMITER",
       "namespace_id": "41002",
-      "simple": { "limit": 30, "period": 60 }
+      "simple": {
+        "limit": 30,
+        "period": 60
+      }
     }
   ],
   "previews": {
     "vars": {
       "ENABLE_PAYMENTS": "false",
-      "LEGAL_READY": "false"
+      "LEGAL_READY": "false",
+      "ENABLE_CHINESE_PAYMENTS": "false"
     }
   },
   "keep_vars": true

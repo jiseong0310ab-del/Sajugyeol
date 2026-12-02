@@ -41,6 +41,6 @@ test('every retired v1 address redirects permanently to the v2 home',()=>{
  for(const [page,to] of [['en','/en/'],['en-compatibility','/en/q/partner/'],['ja','/ja/'],['ja-compatibility','/ja/q/partner/']])for(const path of ['/'+page+'.html','/'+page])assert.deepEqual(rules[path],[to,'301'],path);
  for(const path of ['/v2','/v2/','/v2/index.html'])assert.deepEqual(rules[path],['/','301'],path);
  const locs=read('sitemap.xml').match(/<loc>[^<]*<\/loc>/g);
- assert.equal(locs.length,100,'3 language homes, 32 question pages in each language, and the Chinese entry page');
+ assert.equal(locs.length,165,'five language homes and 32 questions each');
  assert.equal(locs.filter(l=>/\/zh\/<\/loc>$/.test(l)).length,1,'the Chinese entry page is listed once');
 });
