@@ -22,7 +22,7 @@ const CANCEL_STATES=new Set(['9','64','70','71','8','32']);
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const RECOVERY_ALPHABET='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const PRODUCTS=new Set([...categories.map(c=>c.id),allPass.id]);
-const LOCALES=new Set(['ko','en','ja']);
+const LOCALES=new Set(['ko','en','ja','zh-Hans','zh-Hant']);
 
 const SCHEMA=[
  `CREATE TABLE IF NOT EXISTS v2_orders (
