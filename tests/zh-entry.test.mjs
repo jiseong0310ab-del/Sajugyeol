@@ -64,3 +64,6 @@ test('Chinese free chart calculates pillars and five elements, and handles unkno
   for(const [k,v] of Object.entries(saved)){if(v===undefined)delete globalThis[k];else globalThis[k]=v;}
  }
 });
+
+import {localize} from '../v2/content/zh/catalog.mjs';
+test('Traditional editorial vocabulary preserves stems and Taiwan wording',()=>{assert.equal(localize('从命盘了解对方是否愿意兑现承诺。','zh-Hant'),'從命盤了解對方是否願意兌現承諾。');assert.equal(localize('丑月 · 天干 · 日柱 · 关系 · 软件 · 台湾','zh-Hant'),'丑月 · 天干 · 日柱 · 關係 · 軟體 · 台灣');});
