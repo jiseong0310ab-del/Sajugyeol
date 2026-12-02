@@ -8,7 +8,7 @@ import {categories} from '../v2/catalog.mjs';
 import {paidExcerpt} from './premium-engine.mjs';
 import {cleanPerson} from './payments.mjs';
 
-const LOCALES=new Set(['ko','en','ja']);
+const LOCALES=new Set(['ko','en','ja','zh-Hans','zh-Hant']);
 const TOPICS=new Set(categories.flatMap(c=>c.questions.map(q=>q.id)));
 const COLLECTIONS=new Set([...categories.map(c=>c.id),'all-access']);
 export const FUNNEL_EVENTS=new Set(['free_view','offer_view','buy_click','gumroad_return']);
