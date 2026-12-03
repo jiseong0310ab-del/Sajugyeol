@@ -200,7 +200,7 @@ test('free reading opens with key findings that link to each chapter, and the se
   assert.ok(lead&&lead.textContent.length>10,locale+' lead shown');
   if(blur)assert.equal(blur.attrs['aria-hidden'],'true');
   // Both prices are visible without any extra click, and the complete pass names its scope.
-  const text=visible(panel);assert.match(text,locale==='ko'?/19,900원/:/\$19\.99/);assert.match(text,locale==='ko'?/59,000원/:/\$59\.99/);
+  const text=visible(panel);assert.match(text,locale==='ko'?/9,900원/:/\$19\.99/);assert.match(text,locale==='ko'?/29,900원/:/\$59\.99/);
   assert.match(text,/32/);
   // Counters: one free view for this collection, with no chart data in the event.
   const events=calls.filter(c=>c.path==='/api/v2/event').map(c=>c.body);
@@ -309,7 +309,7 @@ test('compatibility bought once: a new person can be given to one question, then
  fill(third.nodes,third.context.document,'a-',[1988,11,3,7,20]);fill(third.nodes,third.context.document,'b-',[1962,4,9,6,10]);
  third.nodes.get('questions').children[family].click();third.nodes.get('reading-form').listeners.submit({preventDefault(){}});await settle();
  assert.match(visible(third.nodes.get('purchase-panel')),/이미 甲子일주 · 1970년생/);
- assert.match(visible(third.nodes.get('purchase-panel')),/24,900원/);
+ assert.match(visible(third.nodes.get('purchase-panel')),/12,900원/);
  assert.equal(all(third.nodes.get('purchase-panel'),n=>n.className==='sealed-page').length,1,'the sealed page stays for a person who still needs buying');
  // Even the original default partner must not silently open a question fixed to another person.
  const fourth=boot('ko',{orders:[done],reading});await settle();await settle();
@@ -317,7 +317,7 @@ test('compatibility bought once: a new person can be given to one question, then
  fill(fourth.nodes,fourth.context.document,'a-',[1988,11,3,7,20]);fill(fourth.nodes,fourth.context.document,'b-',[1990,10,2,21,10]);
  fourth.nodes.get('questions').children[family].click();fourth.nodes.get('reading-form').listeners.submit({preventDefault(){}});await settle();
  assert.equal(all(fourth.nodes.get('purchase-panel'),n=>n.className==='sealed-page').length,1);
- assert.match(visible(fourth.nodes.get('purchase-panel')),/24,900원/);
+ assert.match(visible(fourth.nodes.get('purchase-panel')),/12,900원/);
 });
 
 test('the home page and collection entry still show no price; search pages stay price-free',()=>{

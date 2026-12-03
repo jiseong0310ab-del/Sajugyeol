@@ -64,14 +64,14 @@ test('Korean checkout: KRW price, PayApp request, verified feedback, cookie acce
   assert.equal((await worker.fetch(post('/api/v2/checkout',{product:'love',phone:'12345',a:chart}),e)).status,400);
   assert.equal((await worker.fetch(post('/api/v2/checkout',{product:'relationships',phone:'01012345678',a:chart}),e)).status,400,'compatibility needs two charts');
   const {out,form}=await buy(e,calls);
-  assert.equal(form.get('price'),'19900');
-  assert.equal(form.get('var2'),'MILSEO_love_19900');
+  assert.equal(form.get('price'),'9900');
+  assert.equal(form.get('var2'),'MILSEO_love_9900');
   assert.equal(form.get('recvphone'),'01012345678');
   assert.equal(form.get('feedbackurl'),root+'/api/v2/payapp-feedback');
   assert.match(form.get('returnurl'),new RegExp('^'+root+'/\\?order='+out.orderId+'&claim=[0-9a-f]{64}$'));
   assert.match(form.get('goodname'),/사랑과 운명/);
   const stored=db.raw.prepare('SELECT * FROM v2_orders').get();
-  assert.equal(stored.amount,19900);assert.equal(stored.currency,'KRW');
+  assert.equal(stored.amount,9900);assert.equal(stored.currency,'KRW');
   assert.doesNotMatch(stored.chart,/1234|5678|phone/,'no phone number stored');
   assert.notEqual(stored.claim_hash,out.claim,'claim token stored only as a hash');
 
@@ -132,9 +132,9 @@ test('compatibility and complete pass: prices, pair binding and coverage',{skip:
  const db=d1(),e=env(db),calls=[],realFetch=globalThis.fetch;globalThis.fetch=payappStub(calls);
  try{
   const pair=await buy(e,calls,'relationships',{b:partner});
-  assert.equal(pair.form.get('price'),'24900');
+  assert.equal(pair.form.get('price'),'12900');
   const all=await buy(e,calls,'all-access');
-  assert.equal(all.form.get('price'),'59000');
+  assert.equal(all.form.get('price'),'29900');
   for(const x of [pair,all])assert.equal(await (await worker.fetch(feedback(e,x.form,'4'),e)).text(),'SUCCESS');
   let cookie='';
   for(const x of [pair,all]){const res=await worker.fetch(post('/api/v2/claim',{orderId:x.out.orderId,claim:x.out.claim},cookie?{cookie}:{}),e);cookie=cookieOf(res);}
@@ -217,16 +217,16 @@ test('purchase policy: per-chart ownership, no duplicates, upgrade credit, one c
   assert.equal(res.status,409,'same chart, same collection');assert.equal((await res.json()).error,'already_owned');
   res=await checkout('love',stranger,love.cookie);
   assert.equal(res.status,200,'another person can be bought for');
-  // Complete pass as an upgrade: 59,000 - 19,900 already paid for this chart.
+  // Complete pass as an upgrade: 29,900 - 9,900 already paid for this chart.
   res=await checkout('all-access',chart,love.cookie);assert.equal(res.status,200);
-  assert.equal(calls.at(-1).get('price'),'39100');assert.equal(calls.at(-1).get('var2'),'MILSEO_all-access_39100');
+  assert.equal(calls.at(-1).get('price'),'20000');assert.equal(calls.at(-1).get('var2'),'MILSEO_all-access_20000');
   const pass=await pay(res,love.cookie);
   const stored=JSON.parse(db.raw.prepare('SELECT chart FROM v2_orders WHERE order_id=?').get(pass.orderId).chart);
-  assert.deepEqual(stored.upgrade,{credit:19900,from:[love.orderId]});
+  assert.deepEqual(stored.upgrade,{credit:9900,from:[love.orderId]});
   assert.equal((await checkout('all-access',chart,pass.cookie)).status,409);
   assert.equal((await checkout('wealth',chart,pass.cookie)).status,409,'the pass already covers wealth for this chart');
   // A stranger's chart pays the full price, even in the same browser.
-  assert.equal((await checkout('all-access',stranger,pass.cookie)).status,200);assert.equal(calls.at(-1).get('price'),'59000');
+  assert.equal((await checkout('all-access',stranger,pass.cookie)).status,200);assert.equal(calls.at(-1).get('price'),'29900');
 
   // Correction: once, within 24 hours, same person.
   const ent=await (await worker.fetch(new Request(root+'/api/v2/entitlements',{headers:{cookie:pass.cookie}}),e)).json();
@@ -252,7 +252,7 @@ test('purchase policy: per-chart ownership, no duplicates, upgrade credit, one c
 test('price helpers: per-chart ownership and upgrade pricing are shared by browser and server',async()=>{
  const {purchaseQuote,chartKey,correctionAllowed}=await import('../v2/catalog.mjs');
  const A=chartKey(chart),B=chartKey(partner);
- assert.equal(purchaseQuote('love',[],A).amount,19900);
+ assert.equal(purchaseQuote('love',[],A).amount,9900);
  const paid=[{orderId:'1',product:'love',amount:19900,currency:'KRW',aKey:A,bKey:null},{orderId:'2',product:'relationships',amount:24900,currency:'KRW',aKey:A,bKey:B},{orderId:'3',product:'wealth',amount:19900,currency:'KRW',aKey:A,bKey:null}];
  assert.equal(purchaseQuote('love',paid,A).owned,true);
  assert.equal(purchaseQuote('love',paid,B).owned,false);
@@ -260,7 +260,7 @@ test('price helpers: per-chart ownership and upgrade pricing are shared by brows
  assert.equal(purchaseQuote('relationships',paid,A,chartKey({...partner,day:{s:3,b:3}})).owned,false,'another partner is another purchase');
  const up=purchaseQuote('all-access',paid,A);
  assert.equal(up.amount,1000,'already paid more than the pass: the minimum upgrade charge');
- assert.ok(up.amount+up.credit===59000);
+ assert.ok(up.amount+up.credit===29900);
  const all=[...paid,...['career','self','future'].map((id,i)=>({orderId:'x'+i,product:id,amount:19900,currency:'KRW',aKey:A}))];
  assert.equal(purchaseQuote('all-access',all,A).owned,true,'all six owned individually');
  assert.equal(correctionAllowed({correctable:true,birthYear:1990},{meta:{birthYear:1991}}),true);
@@ -379,4 +379,14 @@ test('compatibility ownership follows the specific question, not just the defaul
  assert.equal(purchaseQuote('relationships',[order],A,B,'KRW','family').owned,false);
  assert.equal(purchaseQuote('relationships',[order],A,C,'KRW','family').owned,true);
  assert.equal(purchaseQuote('relationships',[order],A,B,'KRW','couple').owned,true);
+});
+
+// Existing orders retain their original paid amounts after a catalog price cut.
+test('KRW repricing preserves historical credits and leaves USD quotes unchanged',async()=>{
+ const {quote,purchaseQuote}=await import('../v2/catalog.mjs');
+ assert.equal(quote('love','USD').amount,1999);assert.equal(quote('relationships','USD').amount,2499);assert.equal(quote('all-access','USD').amount,5999);
+ const old={orderId:'historical',product:'love',amount:19900,currency:'KRW',aKey:'A',bKey:null};
+ assert.equal(purchaseQuote('love',[old],'A').owned,true);
+ const upgrade=purchaseQuote('all-access',[old],'A');assert.equal(upgrade.amount,10000);assert.equal(upgrade.credit,19900);
+ const two=[old,{...old,orderId:'historical2',product:'wealth'}];assert.equal(purchaseQuote('all-access',two,'A').amount,1000);
 });

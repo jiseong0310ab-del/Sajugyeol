@@ -10,7 +10,7 @@ export const categories = [
       "ja": "恋愛と運命"
     },
     "price": 1999,
-    "priceKrw": 19900,
+    "priceKrw": 9900,
     "questions": [
       {
         "id": "soulmate",
@@ -71,7 +71,7 @@ export const categories = [
       "ja": "相性と人間関係"
     },
     "price": 2499,
-    "priceKrw": 24900,
+    "priceKrw": 12900,
     "questions": [
       {
         "id": "partner",
@@ -140,7 +140,7 @@ export const categories = [
       "ja": "お金と成功"
     },
     "price": 1999,
-    "priceKrw": 19900,
+    "priceKrw": 9900,
     "questions": [
       {
         "id": "wealth-flow",
@@ -193,7 +193,7 @@ export const categories = [
       "ja": "仕事と進路"
     },
     "price": 1999,
-    "priceKrw": 19900,
+    "priceKrw": 9900,
     "questions": [
       {
         "id": "vocation",
@@ -246,7 +246,7 @@ export const categories = [
       "ja": "自分と人生"
     },
     "price": 1999,
-    "priceKrw": 19900,
+    "priceKrw": 9900,
     "questions": [
       {
         "id": "personality",
@@ -307,7 +307,7 @@ export const categories = [
       "ja": "未来と運勢"
     },
     "price": 2499,
-    "priceKrw": 24900,
+    "priceKrw": 12900,
     "questions": [
       {
         "id": "annual",
@@ -336,7 +336,7 @@ export const categories = [
     ]
   }
 ];
-export const allPass={id:'all-access',price:5999,priceKrw:59000,title:{ko:'전체 밀서',en:'Complete collection',ja:'全鑑定コレクション'}};
+export const allPass={id:'all-access',price:5999,priceKrw:29900,title:{ko:'전체 밀서',en:'Complete collection',ja:'全鑑定コレクション'}};
 export const locales=['ko','en','ja'];
 export function findCategory(id){return categories.find(c=>c.id===id);}
 export function quote(id,currency='USD'){const p=id===allPass.id?allPass:findCategory(id);if(!p)return null;return currency==='KRW'?{productId:p.id,amount:p.priceKrw,currency:'KRW'}:{productId:p.id,amount:p.price,currency:'USD'};}
