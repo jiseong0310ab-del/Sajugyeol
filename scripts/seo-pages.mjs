@@ -1,6 +1,7 @@
 // Builds the static, crawlable pages for search engines:
 //   /en/ and /ja/ (language homes made from index.html), /q/<topic>/, /en/q/<topic>/, /ja/q/<topic>/
-//   (32 question pages per language), the shared footer link list, hreflang alternates and sitemap.xml.
+//   (32 question pages per language), the shared footer link list, hreflang alternates (all five
+//   languages, see seo-shared.mjs) and sitemap.xml. The Chinese pages come from seo-zh.mjs.
 // The free readings themselves stay in the app; these pages describe each question in its own language
 // and send the visitor into the app with the question already selected (?topic=<id>).
 // Run: node scripts/seo-pages.mjs   (tests fail when the committed pages are out of date)
@@ -11,7 +12,8 @@ import {categories} from '../v2/catalog.mjs';
 import {freeReading} from '../v2/reading-engine.mjs';
 import {INTRO} from './seo-intros.mjs';
 import {chinesePages} from './seo-zh.mjs';
-function chineseSitemap(categories,SITE){const lang=['zh-Hans','zh-Hant'],roots=['/zh/','/zh-tw/'];return ['',...categories.flatMap(c=>c.questions.map(q=>'q/'+q.id+'/'))].flatMap(t=>roots.map((p,i)=>`<url><loc>${SITE}${p}${t}</loc>${roots.map((r,j)=>`<xhtml:link rel="alternate" hreflang="${lang[j]}" href="${SITE}${r}${t}"/>`).join('')}</url>`)).join('\n');}
+import {ALL_LANGS,langPaths,alternateLinks,ICONS,LANG_SCRIPT,languageMenu} from './seo-shared.mjs';
+import {topicTitle as zhTopicTitle} from '../v2/content/zh/catalog.mjs';
 
 export const SITE='https://sajugyeol.dark-smoke-6a9b.workers.dev';
 const ROOT=join(dirname(fileURLToPath(import.meta.url)),'..');
@@ -47,7 +49,7 @@ const T={
   METHOD:{love:'生年月日時を節入り基準で四つの柱に変換し、日干を基準に通変星を定め、配偶者の座の気、神殺、十二運星、2027年の年運との合・沖を合わせて見ます。性別を選ぶと伝統的な配偶者の星（男性は財星、女性は官星）と大運まで読み解きます。',relationships:'二人の出生情報からそれぞれの命式を計算し、自分の日干から見た相手の通変星と相手から見た自分の通変星、二人の日支・月支・年支の関係、五行の補い合いを比べます。',wealth:'日干を基準に財星・食傷・比劫が命式にいくつ表れているか、蔵干に隠れているかを数え、財星の座の沖と気の偏りを合わせて見ます。',career:'月支の通変星、日干の五行、神殺と十二運星、2027年の年運の通変星を合わせて読み、合う仕事と環境、動く時と踏みとどまる時を見極めます。',self:'日干と月支、五行の数とあふれる気・足りない気、自分を支える気と外へ使う気の比率を合わせて見ます。',future:'立春を基準にした年の干支と節入りを基準にした月の干支を命式と照らし合わせて合・沖・刑を確かめ、大運の向きと開始年齢を計算します。'}}
 };
 
-const alternates=paths=>LANGS.map(l=>`<link rel="alternate" hreflang="${l}" href="${SITE}${paths[l]}">`).join('')+`<link rel="alternate" hreflang="x-default" href="${SITE}${paths.en}">`;
+const alternates=paths=>alternateLinks(SITE,paths);
 // Public share cards use static PNG images (1200 × 630) so social crawlers need no JavaScript.
 const shareTags=(category,alt)=>`<meta property="og:site_name" content="Saju Milseo"><meta property="og:image" content="${SITE}/share/${category}.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${alt}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${SITE}/share/${category}.png"><meta name="twitter:image:alt" content="${alt}">`;
 function homeShare(html){
@@ -55,8 +57,8 @@ function homeShare(html){
  return html.replace(/<!--share:meta-->[\s\S]*?<!--\/share:meta-->/,'').replace('<meta name="theme-color"',`<!--share:meta--><meta property="og:type" content="website"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${url}">${shareTags('home',title)}<!--/share:meta--><meta name="theme-color"`);
 }
 const head=(lang,title,desc,path,paths,extra='',category='home')=>`<!doctype html>
-<html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${SITE}${path}">${alternates(paths)}<meta property="og:type" content="article"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${SITE}${path}">${shareTags(category,esc(title))}<meta name="theme-color" content="#f6f2e9"><link rel="stylesheet" href="/v2/style.css">${extra}</head>`;
-const brandHeader=(lang)=>`<header class="site-header"><a class="brand" href="${HOME[lang]}"><span class="brand-mark" aria-hidden="true">命</span><span>${lang==='ko'?'四柱密書':esc(T[lang].brand)}<small>${lang==='ko'?'SAJU MILSEO':esc(T[lang].brandSub)}</small></span></a><nav class="language" aria-label="Language">${LANGS.map(l=>`<a href="${HOME[l]}" hreflang="${l}"${l===lang?' aria-current="page"':''}>${({ko:'한국어',en:'English',ja:'日本語'})[l]}</a>`).join(' · ')}</nav></header>`;
+<html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${SITE}${path}">${alternates(paths)}<meta property="og:type" content="article"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${SITE}${path}">${shareTags(category,esc(title))}<meta name="theme-color" content="#f6f2e9">${ICONS}<link rel="stylesheet" href="/v2/style.css">${LANG_SCRIPT}${extra}</head>`;
+const brandHeader=(lang,paths)=>`<header class="site-header"><a class="brand" href="${HOME[lang]}"><span class="brand-mark" aria-hidden="true">命</span><span>${lang==='ko'?'四柱密書':esc(T[lang].brand)}<small>${lang==='ko'?'SAJU MILSEO':esc(T[lang].brandSub)}</small></span></a>${languageMenu(lang,paths)}</header>`;
 
 function readingFacts(topic,collection,lang){
  const r=freeReading({topic,a:SAMPLE_A,b:collection==='relationships'?SAMPLE_B:null,locale:lang});
@@ -66,7 +68,7 @@ function readingFacts(topic,collection,lang){
 
 function questionPage(lang,c,q){
  const t=T[lang],title=q.title[lang],ctitle=c.title[lang],f=readingFacts(q.id,c.id,lang);
- const paths=Object.fromEntries(LANGS.map(l=>[l,qPath(l,q.id)]));
+ const paths=langPaths(q.id);
  const intro=INTRO[lang][q.id];
  if(!intro)throw Error('missing intro for '+lang+' '+q.id);
  const desc=clip(intro,lang==='en'?160:120);
@@ -76,7 +78,7 @@ function questionPage(lang,c,q){
  const app=HOME[lang]+'?topic='+q.id;
  const related=c.questions.filter(x=>x.id!==q.id).map(x=>`<li><a href="${qPath(lang,x.id)}">${esc(x.title[lang])}</a></li>`).join('');
  return head(lang,title+' — '+t.titleTail,desc,paths[lang],paths,`<script type="application/ld+json">${JSON.stringify(ld)}</script><script type="application/ld+json">${JSON.stringify(crumbs)}</script>`,c.id)+`
-<body class="seo-page">${brandHeader(lang)}<main>
+<body class="seo-page">${brandHeader(lang,paths)}<main>
 <nav class="crumbs" aria-label="breadcrumb"><a href="${HOME[lang]}">${esc(t.home)}</a> › <span>${esc(ctitle)}</span></nav>
 <article class="seo-article">
 <p class="eyebrow">${esc(ctitle)}</p>
@@ -91,7 +93,7 @@ function questionPage(lang,c,q){
 <section><h2>${esc(t.related)}</h2><ul class="seo-list">${related}</ul></section>
 <p><a class="primary" href="${app}">${esc(t.cta)}  →</a></p>
 </article>
-<footer><p>${esc(t.disclaimer)}</p><p>${esc(t.other)}: ${LANGS.filter(l=>l!==lang).map(l=>`<a href="${paths[l]}" hreflang="${l}">${esc(q.title[l])}</a>`).join(' · ')}</p></footer>
+<footer><p>${esc(t.disclaimer)}</p><p>${esc(t.other)}: ${ALL_LANGS.filter(l=>l!==lang).map(l=>`<a href="${paths[l]}" hreflang="${l}" lang="${l}">${esc(q.title[l]||zhTopicTitle(q.id,l))}</a>`).join(' · ')}</p></footer>
 </main></body></html>
 `;
 }
@@ -102,24 +104,25 @@ const questionNav=lang=>`<!--seo:nav--><nav class="question-index" aria-labelled
 function homePage(template,lang){
  const t=T[lang],homes=HOME;
  let html=template
-  .replace(/<!--seo:alternates-->[\s\S]*?<!--\/seo:alternates-->/,'<!--seo:alternates-->'+alternates(homes)+'<!--/seo:alternates-->')
+  .replace(/<!--seo:alternates-->[\s\S]*?<!--\/seo:alternates-->/,'<!--seo:alternates-->'+alternates(langPaths(''))+'<!--/seo:alternates-->')
   .replace(/<!--seo:nav-->[\s\S]*?<!--\/seo:nav-->/,questionNav(lang));
  if(lang==='ko')return homeShare(html);
  const desc={en:'Saju Milseo: free Korean Saju (Four Pillars) readings from your birth date — love and destiny, compatibility, wealth, career, self and the years ahead, with your day-pillar story. In Korean, English and Japanese.',ja:'四柱密書：生年月日時から読む無料の韓国式四柱推命。恋愛と運命、相性、お金、仕事、自分自身、これからの流れを、日柱の物語とともに。韓国語・英語・日本語。'}[lang];
- const h1={en:'What story is written<br>in your four pillars?',ja:'あなたの四柱には、<br>どんな物語があるのでしょう。'}[lang];
+ const h1={en:'What story is written<br>in your four pillars?',ja:'あなたの四柱には、<br>どんな物語が<br>あるのでしょう。'}[lang];
  return homeShare(html
   .replace('<html lang="ko">','<html lang="'+lang+'">')
   .replace(/<title>[^<]*<\/title>/,'<title>'+esc(t.homeTitle)+'</title>')
   .replace(/<meta name="description" content="[^"]*">/,'<meta name="description" content="'+esc(desc)+'">')
   .replace(/<link rel="canonical" href="[^"]*">/,'<link rel="canonical" href="'+SITE+homes[lang]+'">')
   .replace(/<h1 id="headline">[\s\S]*?<\/h1>/,'<h1 id="headline">'+h1+'</h1>')
-  .replace(new RegExp('<option value="'+lang+'">'),'<option value="'+lang+'" selected>'));
+  .replace(new RegExp('(<option value="'+lang+'"[^>]*)>'),'$1 selected>'));
 }
 
 function sitemap(){
- const urls=[HOME,...categories.flatMap(c=>c.questions.map(q=>Object.fromEntries(LANGS.map(l=>[l,qPath(l,q.id)]))))];
+ const sets=['',...categories.flatMap(c=>c.questions.map(q=>q.id))].map(langPaths);
+ const alt=paths=>ALL_LANGS.map(x=>`<xhtml:link rel="alternate" hreflang="${x}" href="${SITE}${paths[x]}"/>`).join('')+`<xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${paths.en}"/>`;
  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+
-  urls.flatMap(paths=>LANGS.map(l=>`<url><loc>${SITE}${paths[l]}</loc>${LANGS.map(x=>`<xhtml:link rel="alternate" hreflang="${x}" href="${SITE}${paths[x]}"/>`).join('')}<xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${paths.en}"/></url>`)).join('\n')+'\n'+chineseSitemap(categories,SITE)+'\n</urlset>\n';
+  sets.flatMap(paths=>ALL_LANGS.map(l=>`<url><loc>${SITE}${paths[l]}</loc>${alt(paths)}</url>`)).join('\n')+'\n</urlset>\n';
 }
 
 // path (relative to the repository) → file content

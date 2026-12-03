@@ -1,1 +1,68 @@
-.zh-main{max-width:960px;margin:auto;padding:0 20px 28px}.zh-main [hidden]{display:none!important}.zh-main .zh-panel{margin:28px auto;padding:24px;border:1px solid #d8cdb8;border-radius:14px;background:#faf7ef}.zh-main .hero{margin-top:20px}.zh-main .zh-panel label{display:flex;flex-direction:column;gap:5px;margin:8px 0}.zh-main .zh-panel label:has(input[type=checkbox]){flex-direction:row;align-items:center}.zh-main input:not([type=checkbox]),.zh-main select{width:100%;min-width:0;border:1px solid #c9baa3;border-radius:7px;padding:10px;background:#fff;color:#27231e;font-size:16px}.zh-main .birth-grid,.zh-main .time-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.zh-main .time-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.zh-collections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.zh-collection{padding:16px;background:#fffdf7;border:1px solid #d8cdb8;border-radius:10px}.zh-collection ul{padding-left:18px}.zh-collection li{margin:10px 0}.zh-collection small{font-size:11px;opacity:.7}.zh-pillars,.zh-elements{display:flex;flex-wrap:wrap;gap:8px}.zh-pillars>div,.zh-elements>div{flex:1;min-width:54px;text-align:center;background:#eee5d4;border-radius:8px;padding:12px 5px}.zh-pillars strong{display:block;font-size:24px}.zh-main .primary{max-width:100%;white-space:normal}.zh-main #zh-error{color:#992e27}.zh-main footer{padding:16px 0}@media(max-width:600px){.zh-collections{grid-template-columns:1fr}.zh-main{padding:0 12px 20px}.zh-main .zh-panel{padding:16px}.site-header .language{flex-wrap:wrap;font-size:12px}}
+.zh-main{max-width:960px;margin:auto;padding:0 20px 28px}
+/* Home: as wide as the other language homes; forms and readings keep a readable column. */
+.seo-page .zh-home{max-width:1100px;padding:0 34px 36px}
+.zh-home .zh-panel,.zh-home footer{max-width:760px}
+.zh-home footer{margin:auto}
+.zh-main [hidden]{display:none!important}
+.zh-main .zh-panel{margin:28px auto;padding:24px;border:1px solid #d8cdb8;border-radius:14px;background:#faf7ef}
+.zh-main .zh-panel>h2{margin-bottom:12px}
+.zh-main .hero{margin-top:20px}
+.zh-home .hero h1{word-break:normal;line-break:strict}
+.zh-main .zh-panel label{display:flex;flex-direction:column;gap:5px;margin:8px 0}
+.zh-main .zh-panel label:has(input[type=checkbox]){flex-direction:row;align-items:center}
+.zh-main input:not([type=checkbox]),.zh-main select{width:100%;min-width:0;border:1px solid #c9baa3;border-radius:7px;padding:10px;background:#fff;color:#27231e;font-size:16px}
+.zh-main .birth-grid,.zh-main .time-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.zh-main .time-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.zh-main .primary{max-width:100%;white-space:normal}
+.zh-main #zh-error{color:#992e27}
+#zh-form .primary{margin-top:14px}
+#zh-status:empty{display:none}
+
+/* Free reading */
+#zh-results{margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
+#zh-results>h2{font:600 26px/1.3 var(--serif);margin:0 0 10px}
+#zh-results>h3{font:600 20px/1.45 var(--serif);margin:30px 0 4px}
+#zh-results>.premium-toggle{margin-top:20px}
+.zh-chapter{margin:18px 0}
+.zh-chapter h3{font:600 18px/1.45 var(--serif);margin:0 0 8px;color:var(--ink)}
+.zh-chapter h4{font-size:14px;margin:14px 0 8px}
+.zh-body{font-size:16px;line-height:1.9;color:var(--ink)}
+.zh-pillars,.zh-elements{display:flex;flex-wrap:wrap;gap:8px}
+.zh-pillars>div,.zh-elements>div{flex:1;min-width:54px;text-align:center;background:#eee5d4;border-radius:8px;padding:12px 5px}
+.zh-pillars strong{display:block;font-size:24px}
+
+/* Offer after the free reading: same panel and price cards as the Korean page */
+#zh-purchase{margin-top:24px;background:#e8eee4;border:1px solid #cbd8c9;border-radius:16px;padding:22px}
+#zh-purchase>h2{font:600 24px/1.3 var(--serif);margin:0 0 8px}
+#zh-purchase>p{font-size:14px}
+#zh-purchase .price-grid{margin-top:16px}
+#zh-purchase .price-option strong{display:block;margin:2px 0}
+#zh-purchase .price-option h4{margin:0 0 4px}
+#zh-purchase>.primary{margin-top:14px}
+
+/* Licence key and purchased reports */
+#zh-license-form .primary{margin-top:12px}
+#zh-orders{margin-top:24px}
+#zh-orders>h2{font:600 20px/1.35 var(--serif);margin:0 0 6px}
+#zh-orders .zh-chapter{padding:14px;border:1px solid var(--line);border-radius:10px;background:#fffdf7}
+#zh-orders .zh-chapter button{margin-top:8px}
+#zh-paid{margin-top:24px}
+#zh-paid>.premium-toggle{margin-bottom:16px}
+
+/* Six themes · 32 questions, inside a panel (not the footer list of the other homes) */
+.zh-panel .question-index{border-top:0;margin-top:0;padding-top:0;display:block}
+.zh-panel .question-index h2{font:600 22px/1.3 var(--serif);margin:0 0 14px}
+.zh-collections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.zh-collection{padding:16px;background:#fffdf7;border:1px solid #d8cdb8;border-radius:10px;display:grid;grid-template-columns:52px 1fr;gap:4px 12px;align-items:center}
+.zh-collection img{width:52px;height:auto;border-radius:6px}
+.zh-collection h3{font-size:15px;margin:0;color:var(--ink)}
+.zh-collection ul{grid-column:1/-1;list-style:none;margin:10px 0 0;padding:0;columns:2;column-gap:14px}
+.zh-collection li{margin:0;padding:6px 0;break-inside:avoid}
+.zh-collection a{font-size:14px;padding:0}
+.zh-collection small{font-size:11px;opacity:.7}
+.zh-main footer{padding:16px 0}
+@media(max-width:760px){.seo-page .zh-home{padding:0 18px 24px}}
+@media(max-width:600px){.zh-collections{grid-template-columns:1fr}
+.zh-main{padding:0 18px 20px}
+.zh-main .zh-panel{padding:18px}
+#zh-purchase{padding:16px}}

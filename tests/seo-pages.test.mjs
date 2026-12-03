@@ -23,7 +23,7 @@ test('every question has a page in each language with its own title, canonical a
   assert.match(html,new RegExp('href="/'+prefix+'\\?topic='+q.id+'"'),'call to action opens the question in the app');
   assert.match(html,/<meta name="description" content="[^"]{60,}">/);
   assert.doesNotMatch(html,/\$\s?\d|\d원|USD|price|가격|価格/i,path+' shows a price: prices appear only when the visitor opens the full reading in the app');
-  if(lang!=='ko')assert.doesNotMatch(html.replace(/hreflang="ko"[^>]*>[^<]*/g,''),/[가-힣]/,path+' leaks Korean');
+  if(lang!=='ko')assert.doesNotMatch(html.replace(/<div class="language">[\s\S]*?<\/div>/,'').replace(/hreflang="ko"[^>]*>[^<]*/g,''),/[가-힣]/,path+' leaks Korean (the language menu may name 한국어)');
  }
  assert.equal(titles.size,96,'titles are unique');
 });
@@ -47,7 +47,7 @@ test('every question page opens with its own introduction in its own language',a
 });
 
 test('language homes and the app read the language from the path; old v1 links land on them',()=>{
- for(const lang of ['en','ja']){const html=read(lang+'/index.html');assert.match(html,new RegExp('<html lang="'+lang+'">'));assert.match(html,new RegExp('<link rel="canonical" href="'+SITE+'/'+lang+'/">'));assert.match(html,new RegExp('<option value="'+lang+'" selected>'));assert.match(html,/class="question-index"/);}
+ for(const lang of ['en','ja']){const html=read(lang+'/index.html');assert.match(html,new RegExp('<html lang="'+lang+'">'));assert.match(html,new RegExp('<link rel="canonical" href="'+SITE+'/'+lang+'/">'));assert.match(html,new RegExp('<option value="'+lang+'"[^>]* selected>'));assert.match(html,/class="question-index"/);}
  const home=read('index.html');assert.match(home,/hreflang="en" href="[^"]+\/en\/"/);assert.equal((home.match(/href="\/q\//g)||[]).length,32,'the Korean home links every question page');
  const app=read('v2/app.mjs');assert.match(app,/const pathLang=/);assert.match(app,/get\('topic'\)/);
  assert.match(read('robots.txt'),/Sitemap: .*sitemap\.xml/);
