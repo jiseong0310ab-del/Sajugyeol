@@ -21,15 +21,22 @@ test('lunar dates are converted before the chart is calculated, and bad dates ge
  assert.match(app,/startsWith\('LUNAR_'\)\?t\.lunarError:t\.error/);
 });
 
-test('sex only feeds the traditional luck direction; birth inputs stay in memory, never in storage',()=>{
+test('sex only feeds the traditional luck direction; birth inputs stay in memory unless checkout recovery is explicitly selected',()=>{
  assert.match(app,/sex=sexValue==='female'\|\|sexValue==='male'\?sexValue:null/);
  assert.match(app,/startYears:dir\?startYearsFromTerms\(chart\.instant,window\.SAJU_GLOBAL_TERMS,dir\):null/);
- assert.equal((app.match(/\['calendar','year','month','day','hour','minute','unknown','sex','zone','fold'\]/g)||[]).length,2,'remember and restore keep the new fields');
+ const memory=app.slice(app.indexOf('function remember()'),app.indexOf('function person('));
+ assert.equal((memory.match(/\['calendar','year','month','day','hour','minute','unknown','sex','zone','fold'\]/g)||[]).length,2,'remember and restore keep the new fields');
  assert.doesNotMatch(app,/sessionStorage|document\.cookie/);
- // The only browser storage is the pending payment claim (order id + claim token), never birth data.
+ // Domestic payment claim storage is unchanged. Overseas recovery is a separate opt-in draft.
  assert.deepEqual([...new Set(app.match(/keep\('[^']+'/g))],["keep('milseo_pending'"]);
  assert.match(app,/keep\('milseo_pending',\{orderId:res\.data\.orderId,claim:res\.data\.claim,collection:selected,at:Date\.now\(\)\}\)/);
- assert.equal((app.match(/localStorage\./g)||[]).length,3,'only the three storage helpers touch localStorage');
+ assert.equal((app.match(/localStorage\./g)||[]).length,6,'only claim and optional checkout draft storage helpers touch localStorage');
+ const checkout=app.slice(app.indexOf('function checkoutOptions('),app.indexOf('function resumeCheckout('));
+ assert.match(checkout,/opt\.type='checkbox'/);assert.doesNotMatch(checkout,/opt\.checked\s*=|opt\.defaultChecked\s*=/);
+ assert.match(checkout,/if\(opt\.checked&&lastChart\)\{remember\(\)/);
+ assert.match(checkout,/writeCheckoutDraft\(\{locale:lang,topic:selectedTopic,product,fields,aKey:/);
+ assert.match(app,/CHECKOUT_TTL=30\*60\*1000/);
+ assert.match(app,/input\.value='';unlockIntent=false;clearCheckoutDraft\(\)/);
 });
 
 test('Japanese headings may wrap on phones',()=>{
