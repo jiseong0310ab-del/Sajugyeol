@@ -176,6 +176,8 @@ function adSlot(kind){
  const conf=ADS[kind]||{},src=adSrc(conf.script);if(!src)return null;
  const u=EXTRA[lang],box=el('aside',null,'ad-slot ad-'+kind),f=el('iframe'),q=new URLSearchParams({kind,src});
  if(kind==='banner'){q.set('w',String(conf.width||320));q.set('h',String(conf.height||50));}
+ // ?ads=diagnose shows inside each ad box whether its script loaded (for checking on a phone).
+ if(new URLSearchParams(location.search).get('ads')==='diagnose')q.set('diag','1');
  f.src='/ads/frame.html#'+q;f.title=u.ad;
  f.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');
  f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');f.setAttribute('loading','lazy');
