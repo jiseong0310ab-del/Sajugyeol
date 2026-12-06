@@ -13,8 +13,9 @@
 // the URL fragment (never sent to any server); this frame is sandboxed without same-origin access.
 (function(){
  var q=new URLSearchParams(location.hash.slice(1)),kind=q.get('kind'),src=q.get('src')||'';
- if(!/^https:\/\/[A-Za-z0-9.-]+\/[A-Za-z0-9_.\/-]+\.js$/.test(src))return;
- var key=src.split('/').slice(-2)[0];
+ if(!/^https:\/\/[A-Za-z0-9.-]+\/[A-Za-z0-9_.\/-]+$/.test(src))return;
+ // The unit key is the last path segment (…/<key>), or the one before invoke.js (…/<key>/invoke.js).
+ var parts=src.split('/'),key=/\.js$/.test(src)?parts[parts.length-2]:parts[parts.length-1];
  if(kind==='native'){
   var s=document.createElement('script');s.async=true;s.setAttribute('data-cfasync','false');s.src=src;
   var box=document.createElement('div');box.id='container-'+key;
@@ -22,7 +23,7 @@
  }else if(kind==='banner'){
   var w=Math.min(970,Math.max(1,Number(q.get('w'))||320)),h=Math.min(600,Math.max(1,Number(q.get('h'))||50));
   window.atOptions={key:key,format:'iframe',height:h,width:w,params:{}};
-  var b=document.createElement('script');b.src=src;document.body.appendChild(b);
+  var b=document.createElement('script');b.setAttribute('data-cfasync','false');b.src=src;document.body.appendChild(b);
  }
 })();
 </script>

@@ -170,7 +170,7 @@ const EXTRA={"ko":{"eyebrow":"도사의 세부 풀이 · 무료","title":"여기
 "en":{"eyebrow":"Free detail chapters","title":"More of your reading, free","note":"Only the chapters about timing stay in the full reading.","open":"Open the detail chapters","openAd":"Open the detail chapters · 1 ad","adNote":"An ad opens once in a new tab; the chapters open right here.","loading":"Opening…","fail":"Could not load the chapters. Please try again shortly.","ad":"Advertisement"},
 "ja":{"eyebrow":"無料の詳細鑑定","title":"ここからは、さらに詳しい鑑定です","note":"時期を読む章だけを詳細鑑定に残しています。","open":"詳細鑑定を開く","openAd":"詳細鑑定を開く・広告1回","adNote":"新しいタブで広告が一度開き、鑑定はこの画面にすぐ表示されます。","loading":"開いています…","fail":"読み込めませんでした。少し後でもう一度押してください。","ad":"広告"}};
 const adsOn=()=>!ownerMode&&!owned.length;
-const adSrc=x=>{const v=String(x||'').trim().replace(/^\/\//,'https://');return /^https:\/\/[A-Za-z0-9.-]+\/[A-Za-z0-9_.\/-]+\.js$/.test(v)?v:'';};
+const adSrc=x=>{const v=String(x||'').trim().replace(/^\/\//,'https://');return /^https:\/\/[A-Za-z0-9.-]+\/[A-Za-z0-9_.\/-]+$/.test(v)?v:'';};
 function adSlot(kind){
  if(!adsOn())return null;
  const conf=ADS[kind]||{},src=adSrc(conf.script);if(!src)return null;
