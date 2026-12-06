@@ -58,7 +58,7 @@
 
 ### 익명 방문 흐름 집계
 
-무료 풀이 표시(`free_view`) → 구매 화면이 화면에 보임(`offer_view`) → 구매 버튼 누름(`buy_click`) → Gumroad에서 돌아옴(`gumroad_return`)을 날짜(한국 시간)·언어·분야별 숫자로만 셉니다(`v2_funnel` 테이블, 첫 기록 때 자동 생성). 쿠키·IP 주소·출생정보는 쓰지 않으며, 브라우저의 Global Privacy Control·Do Not Track 설정을 따릅니다. 실제 결제 수는 주문 테이블에서 셉니다. 구매 버튼 클릭은 결제가 아닙니다. 또 Gumroad에서 샀지만 아직 라이선스 키를 입력하지 않은 구매는 주문 테이블에 없으므로, **해외 매출은 Gumroad 판매 내역(Sales)을 기준**으로 보고 주문 테이블과는 키 등록 여부만 대조합니다.
+무료 풀이 표시(`free_view`) → 세부 풀이 열기(`extra_open`) → 구매 화면이 화면에 보임(`offer_view`) → 구매 버튼 누름(`buy_click`) → Gumroad에서 돌아옴(`gumroad_return`)을 날짜(한국 시간)·언어·분야별 숫자로만 셉니다(`v2_funnel` 테이블, 첫 기록 때 자동 생성). 쿠키·IP 주소·출생정보는 쓰지 않으며, 브라우저의 Global Privacy Control·Do Not Track 설정을 따릅니다. 실제 결제 수는 주문 테이블에서 셉니다. 구매 버튼 클릭은 결제가 아닙니다. 또 Gumroad에서 샀지만 아직 라이선스 키를 입력하지 않은 구매는 주문 테이블에 없으므로, **해외 매출은 Gumroad 판매 내역(Sales)을 기준**으로 보고 주문 테이블과는 키 등록 여부만 대조합니다.
 
 ```sql
 -- 최근 14일 흐름
@@ -68,6 +68,17 @@ SELECT date(paid_at,'+9 hours') AS day, provider, product, count(*) FROM v2_orde
 ```
 
 `npx wrangler d1 execute sajugyeol-orders --remote --command "<위 SQL>"`로 실행합니다. 미리보기·집계 API의 요청 수 제한은 `wrangler.jsonc`의 `PREVIEW_LIMITER`(IP당 1분 30회)입니다.
+
+## 세부 풀이(무료)와 광고 (2026-12)
+
+- **세부 풀이:** 무료 풀이 아래 "도사의 세부 풀이" 카드에서 각 질문의 잠긴 장 중 **시기(해·달·대운)를 짚지 않는 장**을 무료로 엽니다. 시기 장, 그리고 `two-lives`·`annual`·`decade`·`lifetime`은 그대로 유료입니다. 어떤 장이 열리는지는 `v2/free-extras.mjs`의 `FREE_LOCKED`(잠긴 장 목록의 위치)에서 바꿉니다. 서버는 `POST /api/v2/more`로 그 장들만 돌려주며(저장 없음), 봉인된 밀서 미리보기는 유료로 남은 장에서만 뽑습니다. 구매자는 지금처럼 모든 장을 읽습니다.
+- **광고(애드스테라):** `v2/ads-config.mjs`에 코드 값을 넣으면 켜집니다. 비워 두면 광고가 전혀 나오지 않습니다.
+  - `smartlink`: Direct Link 주소. "세부 풀이 열기"를 누를 때 새 탭으로 한 번 열립니다(같은 방문에서 `smartlinkEveryMinutes`분에 한 번). 광고를 안 봐도 풀이는 열립니다.
+  - `native.script`: Native Banner 코드의 `src`(…/invoke.js). 무료 풀이 2장과 3장 사이에 한 번.
+  - `banner.script`: Banner 코드의 `src`와 크기. 세부 풀이를 연 뒤 그 아래에 한 번.
+- 광고가 나오지 않는 곳: 홈, 출생정보 입력, 구매 영역(봉인된 밀서·가격), 유료 감정서, 이 기기에서 구매한 방문자, 운영자 검수 화면.
+- 광고 코드는 `/ads/frame.html` 안에서만 실행됩니다. 사이트는 이 페이지를 `sandbox`(same-origin 없음) iframe으로 넣으므로 광고 코드는 출생정보·풀이·복구 코드에 접근할 수 없습니다. `/ads/*`에만 별도 보안 헤더가 붙습니다(`_headers`). 배포 뒤 `curl -I https://<도메인>/ads/frame.html`로 `X-Frame-Options`가 없고 `frame-ancestors 'self'`가 붙었는지 확인하세요.
+- 방문 흐름 집계에 `extra_open`(세부 풀이 열기)이 추가되었습니다.
 
 ## 해외 결제 켜기 (Gumroad 라이선스 키)
 

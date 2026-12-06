@@ -2066,7 +2066,7 @@ export default {
   if(path==='/api/health')return json({ok:true,version:2});
   // v2 checkout (PayApp, KRW), signed-cookie entitlements and paid readings. Loaded on demand so the
   // private manuscripts in server-v2/ are only parsed for these routes.
-  if(path==='/api/v2/excerpt'||path==='/api/v2/event'){const {handlePreview}=await import('./server-v2/preview-api.mjs');return handlePreview(request,env,{terms:COMPAT_SOLAR_TERMS});}
+  if(path==='/api/v2/excerpt'||path==='/api/v2/event'||path==='/api/v2/more'){const {handlePreview}=await import('./server-v2/preview-api.mjs');return handlePreview(request,env,{terms:COMPAT_SOLAR_TERMS});}
   if(path.startsWith('/api/v2/')){const {handleV2}=await import('./server-v2/payments.mjs');return handleV2(request,env,{terms:COMPAT_SOLAR_TERMS});}
   if(path.startsWith('/api/'))return deny('지원하지 않는 API입니다.',404);
   return env.ASSETS.fetch(request);

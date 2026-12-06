@@ -3,6 +3,8 @@ import {chartSnapshot,topicInsight,annualPreview} from '../v2/reading-insight.mj
 import {DISCOVERY,searchTopics,suggestedTopics} from '../v2/discovery.mjs';
 import {lunarToSolar,luckDirection,startYearsFromTerms} from '../v2/saju-core.mjs';
 import {freeReading,supportsLocale} from '../v2/reading-engine.mjs';
+import {freeLockedTitles,paidLockedTitles} from '../v2/free-extras.mjs';
+import {ADS} from '../v2/ads-config.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 class Node{
  constructor(tag){this.tagName=tag;this.children=[];this.attrs={};this.listeners={};this.dataset={};this.hidden=false;this.value='';this.textContent='';}
@@ -24,7 +26,7 @@ test('functional free-first flow in all locales: offer after the reading, cleare
  const document={body:root,documentElement:{},getElementById:id=>nodes.get(id)||find(root,id),createElement:t=>new Node(t),createTextNode:s=>{let n=new Node('text');n.textContent=s;return n}};
  const window={scrollTo(){}};new Function('window',read('global-calendar-data.js'))(window);new Function('window','document',read('global-saju.js'))(window,undefined);
  const script=read('v2/app.mjs').replace(/^import .*;\s*$/gm,'');
- const context={document,window,location:{search:'?lang='+locale},URLSearchParams,Intl,categories,allPass,locales,findCategory,chartKey,purchaseQuote,correctionAllowed,collectionPreview,chartSnapshot,topicInsight,annualPreview,DISCOVERY,searchTopics,suggestedTopics,lunarToSolar,luckDirection,startYearsFromTerms,freeReading,supportsLocale};
+ const context={document,window,location:{search:'?lang='+locale},URLSearchParams,Intl,categories,allPass,locales,findCategory,chartKey,purchaseQuote,correctionAllowed,collectionPreview,chartSnapshot,topicInsight,annualPreview,DISCOVERY,searchTopics,suggestedTopics,lunarToSolar,luckDirection,startYearsFromTerms,freeReading,supportsLocale,freeLockedTitles,paidLockedTitles,ADS};
  vm.runInNewContext(script,context);
  const grid=nodes.get('category-grid'),panel=nodes.get('purchase-panel');assert.equal(grid.children.length,6);const price=locale==='ko'?/9,900원/:/\$19\.99/,all=locale==='ko'?/29,900원/:/\$59\.99/;assert.doesNotMatch(visible(grid),/\$\s*\d|원/);grid.children[0].click();assert.equal(panel.hidden,true);assert.equal(panel.children.length,0);
  for(const [id,v] of Object.entries({year:'1999',month:'5',day:'24',hour:'12',minute:'0',zone:'Asia/Seoul',fold:'0'}))document.getElementById('a-'+id).value=v;
