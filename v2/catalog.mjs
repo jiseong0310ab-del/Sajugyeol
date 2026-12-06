@@ -1,4 +1,7 @@
 // Public package catalog. price = USD cents (global), priceKrw = KRW (Korea, PayApp). No question-level checkout.
+// Only two collections are sold (SOLD): compatibility (relationships) and the 2027 / life-cycle reading (future),
+// plus the bundle of both (allPass). Every chapter of the other collections is free (v2/free-extras.mjs);
+// their old purchases still open as before.
 // Korea is priced lower on purpose (crowded domestic market); global prices are higher.
 export const categories = [
   {
@@ -307,7 +310,7 @@ export const categories = [
       "ja": "未来と運勢"
     },
     "price": 2499,
-    "priceKrw": 12900,
+    "priceKrw": 9900,
     "questions": [
       {
         "id": "annual",
@@ -336,7 +339,10 @@ export const categories = [
     ]
   }
 ];
-export const allPass={id:'all-access',price:5999,priceKrw:29900,title:{ko:'전체 밀서',en:'Complete collection',ja:'全鑑定コレクション'}};
+export const allPass={id:'all-access',price:3999,priceKrw:19900,title:{ko:'궁합 + 신년 밀서',en:'Compatibility + 2027 reading',ja:'相性＋2027年鑑定'}};
+export const SOLD=new Set(['relationships','future']);
+export const isSold=id=>id===allPass.id||SOLD.has(id);
+export const soldCategories=()=>categories.filter(c=>SOLD.has(c.id));
 export const locales=['ko','en','ja'];
 export function findCategory(id){return categories.find(c=>c.id===id);}
 export function quote(id,currency='USD'){const p=id===allPass.id?allPass:findCategory(id);if(!p)return null;return currency==='KRW'?{productId:p.id,amount:p.priceKrw,currency:'KRW'}:{productId:p.id,amount:p.price,currency:'USD'};}
@@ -371,9 +377,9 @@ export function purchaseQuote(product,orders,aKey,bKey=null,currency='KRW',topic
  if(product!==allPass.id){const order=mine.find(o=>covers(o,product));return order?{owned:true,order}:{owned:false,...base,fullAmount:base.amount,credit:0,creditOrders:[]};}
  const pass=mine.find(o=>o.product===allPass.id);
  if(pass)return {owned:true,order:pass};
- const paid=mine.filter(o=>o.product!==allPass.id&&o.currency===currency);
+ const paid=mine.filter(o=>o.product!==allPass.id&&SOLD.has(o.product)&&o.currency===currency);
  const ownedIds=new Set(paid.map(o=>o.product));
- const remaining=categories.filter(c=>!ownedIds.has(c.id)).reduce((n,c)=>n+(currency==='KRW'?c.priceKrw:c.price),0);
+ const remaining=soldCategories().filter(c=>!ownedIds.has(c.id)).reduce((n,c)=>n+(currency==='KRW'?c.priceKrw:c.price),0);
  if(remaining===0)return {owned:true,order:paid[0]};
  const credit=paid.reduce((n,o)=>n+o.amount,0),floor=currency==='KRW'?MIN_CHECKOUT_KRW:100;
  const amount=Math.max(floor,Math.min(base.amount-credit,remaining));

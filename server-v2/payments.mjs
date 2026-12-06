@@ -9,7 +9,7 @@
 // PAYAPP_REQUEST_KEY, ENTITLEMENT_SECRET (32+ characters; never rotate it after launch: rotating it
 // signs every buyer out and changes the recovery codes shown to them).
 // Gates: ENABLE_PAYMENTS="true" and LEGAL_READY="true" (seller notice published) before checkout opens.
-import {categories,allPass,findCategory,chartKey,purchaseQuote,CORRECTION_HOURS} from '../v2/catalog.mjs';
+import {categories,allPass,findCategory,chartKey,purchaseQuote,isSold,CORRECTION_HOURS} from '../v2/catalog.mjs';
 import {validChart} from '../v2/saju-core.mjs';
 import {paidCollection,supportsPaidLocale} from './premium-engine.mjs';
 
@@ -142,7 +142,8 @@ async function checkout(request,env,url){
  if(await limited(env,'checkout',request))return fail('rate_limited',429);
  const data=await readJson(request);if(!data)return fail('bad_request');
  const product=String(data.product||'');
- if(!PRODUCTS.has(product))return fail('unknown_product');
+ // New purchases: only the collections still on sale (catalog SOLD) and the bundle.
+ if(!PRODUCTS.has(product)||!isSold(product))return fail('unknown_product');
  const a=cleanPerson(data.a),b=data.b==null?null:cleanPerson(data.b);
  if(!a||(data.b!=null&&!b))return fail('chart_required');
  if(product==='relationships'&&!b)return fail('pair_required');

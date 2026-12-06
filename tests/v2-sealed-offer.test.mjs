@@ -10,6 +10,7 @@ import {DISCOVERY,searchTopics,suggestedTopics} from '../v2/discovery.mjs';
 import {lunarToSolar,luckDirection,startYearsFromTerms} from '../v2/saju-core.mjs';
 import {freeReading,supportsLocale} from '../v2/reading-engine.mjs';
 import {freeLockedTitles,paidLockedTitles} from '../v2/free-extras.mjs';
+import {isSold,soldCategories,SOLD} from '../v2/catalog.mjs';
 import {ADS} from '../v2/ads-config.mjs';
 import {paidCollection,paidExcerpt,freeExtras} from '../server-v2/premium-engine.mjs';
 
@@ -38,6 +39,7 @@ test('the sealed excerpt is the real opening of a paid chapter, and short',()=>{
  const MAX={ko:220,en:400,ja:200};
  for(const locale of locales)for(const c of categories)for(const q of c.questions)for(let i=0;i<4;i++){
   const a=charts[i],b=charts[i+4],x=paidExcerpt({topic:q.id,a,b,locale,terms:TERMS});
+  if(!SOLD.has(c.id)){assert.equal(x,null,locale+' '+q.id+' is free in full');continue;}
   assert.ok(x&&x.lead,locale+' '+q.id);
   const paid=paidCollection({collection:c.id,a,b,locale,terms:TERMS}).topics.find(t=>t.id===q.id);
   const free=freeReading({topic:q.id,a,b:c.id==='relationships'?b:null,locale,terms:TERMS});
@@ -93,7 +95,8 @@ const assets={fetch(){return new Response('asset')}};
 
 test('excerpt API: same origin, known topic, valid chart; nothing stored',async()=>{
  const env={ASSETS:assets};
- const ok=await worker.fetch(post('/api/v2/excerpt',{topic:'soulmate',locale:'en',a:pillars(charts[1])}),env);
+ assert.equal((await worker.fetch(post('/api/v2/excerpt',{topic:'soulmate',locale:'en',a:pillars(charts[1])}),env)).status,404,'free topics have nothing sealed');
+ const ok=await worker.fetch(post('/api/v2/excerpt',{topic:'annual',locale:'en',a:pillars(charts[1])}),env);
  assert.equal(ok.status,200);assert.equal(ok.headers.get('cache-control'),'no-store');
  const body=await ok.json();assert.ok(body.excerpt.lead.length>10);assert.ok(body.excerpt.title);
  assert.deepEqual(Object.keys(body),['excerpt']);
@@ -163,7 +166,7 @@ function boot(locale,{search='?lang='+locale,pathname='/',config=null,orders=[],
   return new Response('{}',{status:404});
  };
  const history={replaceState(_,__,url){context.location.replaced=url}};
- const context={document,window,location:{search,pathname},history,fetch,Response,URLSearchParams,Intl,setTimeout:fn=>fn(),categories,allPass,locales,findCategory,chartKey,purchaseQuote,correctionAllowed,collectionPreview,chartSnapshot,topicInsight,annualPreview,DISCOVERY,searchTopics,suggestedTopics,lunarToSolar,luckDirection,startYearsFromTerms,freeReading,supportsLocale,freeLockedTitles,paidLockedTitles,ADS};
+ const context={document,window,location:{search,pathname},history,fetch,Response,URLSearchParams,Intl,setTimeout:fn=>fn(),categories,allPass,locales,findCategory,chartKey,purchaseQuote,correctionAllowed,collectionPreview,chartSnapshot,topicInsight,annualPreview,DISCOVERY,searchTopics,suggestedTopics,lunarToSolar,luckDirection,startYearsFromTerms,freeReading,supportsLocale,freeLockedTitles,paidLockedTitles,ADS,isSold,soldCategories};
  vm.runInNewContext(read('v2/app.mjs').replace(/^import .*;\s*$/gm,''),context);
  const submit=(collection=0,topic=0)=>{
   nodes.get('category-grid').children[collection].click();
@@ -177,7 +180,7 @@ const settle=()=>new Promise(r=>setImmediate(r));
 test('free reading opens with key findings that link to each chapter, and the sealed page shows the visitor\'s own first lines',async()=>{
  for(const locale of locales){
   const {nodes,calls,submit}=boot(locale);await settle();
-  submit(0,0);await settle();await settle();
+  submit(5,0);await settle();await settle();
   const result=nodes.get('result'),panel=nodes.get('purchase-panel');
   const card=all(result,n=>n.className==='key-findings')[0];assert.ok(card,locale);
   const rows=all(card,n=>n.className==='key-row');assert.ok(rows.length>=3,locale);
@@ -188,7 +191,7 @@ test('free reading opens with key findings that link to each chapter, and the se
   assert.ok(all(card,n=>n.className==='key-plain').length>=3,locale+' plain lines');
   // One list of questions only (the clickable chips in the offer), and a counter padded on both sides.
   assert.equal(all(result,n=>n.className==='more-topics').length,0,locale);
-  assert.match(visible(result),/01 \/ 06/);
+  assert.match(visible(result),/01 \/ 03/);
   const chapters=all(result,n=>n.className==='reading-chapter');assert.deepEqual(chapters.map(c=>c.id),[...chapters.slice(0,-1).map((_,i)=>'free-ch-'+(i+1)),'free-ch-year']);
   // One preview of the paid reading only: the sealed page in the offer. The free year chapter is not faded or labelled as a preview.
   assert.equal(all(result,n=>/reading-teaser|teaser-body/.test(n.className)).length,0,locale);
@@ -198,44 +201,44 @@ test('free reading opens with key findings that link to each chapter, and the se
   assert.equal(all(result,n=>n.className==='reading-chapter').flatMap(c=>all(c,n=>n.className==='evidence')).length,0);
   // The excerpt request carries pillars only, never the birth date or time.
   const req=calls.find(c=>c.path==='/api/v2/excerpt');assert.ok(req,locale);
-  assert.deepEqual(Object.keys(req.body.a).sort(),['day','hour','meta','month','year']);assert.equal(req.body.topic,categories[0].questions[0].id);
+  assert.deepEqual(Object.keys(req.body.a).sort(),['day','hour','meta','month','year']);assert.equal(req.body.topic,categories[5].questions[0].id);
   const lead=all(panel,n=>n.className==='sealed-lead')[0],blur=all(panel,n=>n.className==='sealed-blur')[0];
   assert.ok(lead&&lead.textContent.length>10,locale+' lead shown');
   if(blur)assert.equal(blur.attrs['aria-hidden'],'true');
   // Both prices are visible without any extra click, and the complete pass names its scope.
-  const text=visible(panel);assert.match(text,locale==='ko'?/9,900원/:/\$19\.99/);assert.match(text,locale==='ko'?/29,900원/:/\$59\.99/);
-  assert.match(text,/32/);
+  const text=visible(panel);assert.match(text,locale==='ko'?/9,900원/:/\$24\.99/);assert.match(text,locale==='ko'?/19,900원/:/\$39\.99/);
+  assert.match(text,/10/);
   // Counters: one free view for this collection, with no chart data in the event.
   const events=calls.filter(c=>c.path==='/api/v2/event').map(c=>c.body);
-  assert.deepEqual(events,[{event:'free_view',locale,collection:'love'}]);
+  assert.deepEqual(events,[{event:'free_view',locale,collection:'future'}]);
   assert.equal(calls.find(c=>c.path==='/api/v2/event').init.credentials,'omit');
  }
 });
 
 test('buy clicks are counted once; Gumroad return explains the steps and focuses the key box',async()=>{
- const config={payments:{krw:false,usd:true},access:true,license:true,gumroad:{love:'https://seller.gumroad.com/l/love','all-access':'https://seller.gumroad.com/l/all'}};
+ const config={payments:{krw:false,usd:true},access:true,license:true,gumroad:{future:'https://seller.gumroad.com/l/future','all-access':'https://seller.gumroad.com/l/all'}};
  const {nodes,calls,submit,context}=boot('en',{search:'?unlock=1',pathname:'/en/',config});
  context.window.open=()=>{};
  await settle();
  assert.equal(context.location.replaced,'/en/');
  assert.equal(nodes.get('pay-status').hidden,false);assert.match(visible(nodes.get('pay-status')),/license key from your Gumroad receipt/);
  assert.deepEqual(calls.filter(c=>c.path==='/api/v2/event').map(c=>c.body.event),['gumroad_return']);
- submit(0,1);await settle();await settle();
+ submit(5,1);await settle();await settle();
  const panel=nodes.get('purchase-panel');
  const input=all(panel,n=>n.tagName==='input'&&n.attrs.placeholder?.startsWith('XXXX'))[0];assert.ok(input,'license box shown');assert.equal(input.focused,true);
  const buy=all(panel,n=>n.tagName==='button'&&/Buy on Gumroad/.test(n.textContent));assert.equal(buy.length,2);
  buy[0].click();buy[0].click();
- assert.deepEqual(calls.filter(c=>c.path==='/api/v2/event'&&c.body.event==='buy_click').map(c=>c.body.collection),['love']);
+ assert.deepEqual(calls.filter(c=>c.path==='/api/v2/event'&&c.body.event==='buy_click').map(c=>c.body.collection),['future']);
 });
 
 test('questions under the offer open that question\'s free reading',async()=>{
  const {nodes,submit}=boot('ko');await settle();
- submit(0,0);await settle();
+ submit(5,0);await settle();
  const panel=nodes.get('purchase-panel'),result=nodes.get('result');
- const chips=all(panel,n=>n.className==='offer-q');assert.equal(chips.length,categories[0].questions.length);
+ const chips=all(panel,n=>n.className==='offer-q');assert.equal(chips.length,categories[5].questions.length);
  chips[2].click();await settle();
- assert.match(visible(result),new RegExp(categories[0].questions[2].title.ko));
- const current=all(nodes.get('purchase-panel'),n=>n.className==='current')[0];assert.match(visible(current),new RegExp(categories[0].questions[2].title.ko));
+ assert.match(visible(result),new RegExp(categories[5].questions[2].title.ko));
+ const current=all(nodes.get('purchase-panel'),n=>n.className==='current')[0];assert.match(visible(current),new RegExp(categories[5].questions[2].title.ko));
 });
 
 test('an open paid reading replaces the questions and birth form until it is closed',async()=>{
@@ -258,10 +261,10 @@ test('an open paid reading replaces the questions and birth form until it is clo
 test('after purchase, the free reading links straight to the owned reading instead of a sealed page',async()=>{
  const win2={};new Function('window',read('global-calendar-data.js'))(win2);new Function('window','document',read('global-saju.js'))(win2,undefined);
  const a=win2.SajuGlobal.calculate({y:1988,m:11,d:3,h:7,mi:20,unknownHour:false,zone:'Asia/Seoul',longitude:null,fold:0,method:'clock'});a.meta={sex:null,birthYear:1988,startYears:null};
- const order={orderId:'22222222-2222-4222-8222-222222222222',product:'love',collections:['love'],aKey:chartKey(a),bKey:null,a:{day:a.day,birthYear:1988},b:null,birthYear:1988};
+ const order={orderId:'22222222-2222-4222-8222-222222222222',product:'future',collections:['future'],aKey:chartKey(a),bKey:null,a:{day:a.day,birthYear:1988},b:null,birthYear:1988};
  const reading=body=>({...paidCollection({collection:body.collection,a,locale:body.locale,terms:TERMS}),order,hourKnown:{a:true,b:null}});
  const {nodes,calls,submit}=boot('ko',{orders:[order],reading});await settle();await settle();
- submit(0,0);await settle();
+ submit(5,0);await settle();
  const jump=all(nodes.get('result'),n=>n.id==='sealed-jump')[0];assert.ok(jump);
  assert.match(jump.textContent,/전체 감정서 읽기/);assert.doesNotMatch(jump.textContent,/봉인/);
  assert.equal(all(nodes.get('purchase-panel'),n=>n.className==='sealed-page').length,0,'no sealed page for an owned reading');
@@ -329,35 +332,31 @@ test('the home page and collection entry still show no price; search pages stay 
 });
 
 // ---- Free detail chapters ("세부 풀이") and ads ----
-const TIMING={ko:/20\d\d|대운|시기|연표|(^|\s)(해|달)(\s|$|\))/,en:/20\d\d|luck cycle|\byears?\b|\bmonths?\b|decade|timeline/i,ja:/20\d\d|大運|時期|年表|年(\s|$|）)|月/};
-test('free detail chapters: every non-timing chapter opens free, timing chapters stay paid and sealed (32 topics, 3 languages)',()=>{
+test('free detail chapters: every chapter of a collection no longer sold opens free; the two sold readings stay sealed (32 topics, 3 languages)',()=>{
  for(const locale of locales)for(const c of categories)for(const q of c.questions)for(let i=0;i<charts.length;i+=2){
   const a=charts[i],b=charts[(i+3)%charts.length],pb=c.id==='relationships'?b:null,where=locale+' '+q.id;
   const free=freeReading({topic:q.id,a,b:pb,locale,terms:TERMS}),extras=freeExtras({topic:q.id,a,b:pb,locale,terms:TERMS});
   const opens=freeLockedTitles(q.id,free.locked,locale),stays=paidLockedTitles(q.id,free.locked,locale),titles=extras.map(s=>s.title);
   assert.equal(opens.length+stays.length,free.locked.length,where);
-  for(const t of opens){assert.ok(titles.includes(t),where+' opens '+t);assert.doesNotMatch(t,TIMING[locale],where+' timing chapter opened free: '+t);}
-  for(const t of stays)assert.ok(!titles.includes(t),where+' stays paid '+t);
+  if(SOLD.has(c.id)){assert.equal(extras.length,0,where);assert.deepEqual(stays,free.locked,where);continue;}
+  assert.deepEqual(opens,free.locked,where);
+  for(const t of opens)assert.ok(titles.includes(t),where+' opens '+t);
   for(const s of extras){assert.ok(s.body.length>20,where);assert.ok(!free.sections.some(f=>f.body===s.body),where+' not a repeat of a free chapter');}
-  if(['two-lives','annual','decade','lifetime'].includes(q.id))assert.equal(extras.length,0,where);else assert.ok(stays.length>=1&&extras.length>=1,where);
-  // The sealed page always shows a chapter that is still paid, and the paid reading still has every chapter.
-  const x=paidExcerpt({topic:q.id,a,b:pb,locale,terms:TERMS});assert.ok(x&&!titles.includes(x.title),where+' sealed page is paid: '+x?.title);
   const paid=paidCollection({collection:c.id,a,b:pb,locale,terms:TERMS}).topics.find(t=>t.id===q.id).sections.map(s=>s.title);
-  for(const t of titles)assert.ok(paid.includes(t),where+' buyers still read '+t);
+  for(const t of titles)assert.ok(paid.includes(t),where+' old buyers still read '+t);
  }
 });
 
-test('detail chapters API: same origin, known topic, valid chart; free chapters only',async()=>{
+test('detail chapters API: same origin, known topic, valid chart; free topics only',async()=>{
  const env={ASSETS:assets};
  const ok=await worker.fetch(post('/api/v2/more',{topic:'soulmate',locale:'ko',a:pillars(charts[1])}),env);
  assert.equal(ok.status,200);assert.equal(ok.headers.get('cache-control'),'no-store');
  const body=await ok.json();assert.deepEqual(Object.keys(body).sort(),['sections','topic']);
  assert.ok(body.sections.length>=2);for(const s of body.sections)assert.deepEqual(Object.keys(s).sort(),['body','evidence','title']);
- assert.ok(!body.sections.some(s=>/20\d\d/.test(s.title)),'no timing chapter');
  assert.deepEqual((await (await worker.fetch(post('/api/v2/more',{topic:'annual',locale:'ko',a:pillars(charts[1])}),env)).json()).sections,[]);
  assert.equal((await worker.fetch(post('/api/v2/more',{topic:'soulmate',locale:'ko',a:pillars(charts[1])},{Origin:'https://evil.test'}),env)).status,403);
  assert.equal((await worker.fetch(post('/api/v2/more',{topic:'../x',locale:'ko',a:pillars(charts[1])}),env)).status,400);
- assert.equal((await worker.fetch(post('/api/v2/more',{topic:'partner',locale:'ko',a:pillars(charts[1])}),env)).status,404);
+ assert.deepEqual((await (await worker.fetch(post('/api/v2/more',{topic:'partner',locale:'ko',a:pillars(charts[1])}),env)).json()).sections,[],'compatibility stays paid');
  assert.equal((await worker.fetch(post('/api/v2/more',{topic:'soulmate',locale:'ko',a:pillars(charts[1])}),{ASSETS:assets,PREVIEW_LIMITER:{limit:async()=>({success:false})}})).status,429);
 });
 

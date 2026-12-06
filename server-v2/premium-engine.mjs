@@ -76,7 +76,8 @@ export function paidCollection({collection,a,b=null,locale='ko',terms=null,partn
 const EXCERPT_LENGTH={ko:110,en:200,ja:100,'zh-Hans':100,'zh-Hant':100};
 export function paidExcerpt({topic,a,b=null,locale='ko',terms=null}){
  const collection=COLLECTION_OF[topic];
- if(!collection)return null;
+ // Topics that are free in full have nothing sealed.
+ if(!collection||hasFreeExtras(topic))return null;
  const built=assemble({collection,a,b:collection==='relationships'?b:null,locale,terms});
  const t=built?.topics.find(x=>x.id===topic);
  if(!t)return null;
@@ -102,15 +103,14 @@ export function paidExcerpt({topic,a,b=null,locale='ko',terms=null}){
 }
 
 // The chapters of one topic that open free after the free reading (see v2/free-extras.mjs): every paid
-// chapter of the topic except those the free reading still lists as paid (timing). Built for this topic
+// chapter of a topic whose collection is no longer sold; nothing for a sold collection. Built for this topic
 // alone, without the collection's cross-references, so each chapter reads on its own.
 // → [{title,body,evidence}] (possibly empty) or null for an unknown topic, language or chart.
 export function freeExtras({topic,a,b=null,locale='ko',terms=null}){
  const collection=COLLECTION_OF[topic],library=PAID_LIBRARIES[locale];
  if(!collection||!library||!a)return null;
- const pb=collection==='relationships'?b:null;
- if(collection==='relationships'&&!pb)return null;
  if(!hasFreeExtras(topic))return [];
+ const pb=collection==='relationships'?b:null;
  const free=freeReading({topic,a,b:pb,locale,terms});
  if(!free)return null;
  const fa=factsFor(a,terms),fb=pb?factsFor(pb,terms):null;

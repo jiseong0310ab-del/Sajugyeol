@@ -4,6 +4,7 @@ import {DISCOVERY,searchTopics,suggestedTopics} from '../v2/discovery.mjs';
 import {lunarToSolar,luckDirection,startYearsFromTerms} from '../v2/saju-core.mjs';
 import {freeReading,supportsLocale} from '../v2/reading-engine.mjs';
 import {freeLockedTitles,paidLockedTitles} from '../v2/free-extras.mjs';
+import {isSold,soldCategories} from '../v2/catalog.mjs';
 import {ADS} from '../v2/ads-config.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 class Node{
@@ -26,13 +27,16 @@ test('functional free-first flow in all locales: offer after the reading, cleare
  const document={body:root,documentElement:{},getElementById:id=>nodes.get(id)||find(root,id),createElement:t=>new Node(t),createTextNode:s=>{let n=new Node('text');n.textContent=s;return n}};
  const window={scrollTo(){}};new Function('window',read('global-calendar-data.js'))(window);new Function('window','document',read('global-saju.js'))(window,undefined);
  const script=read('v2/app.mjs').replace(/^import .*;\s*$/gm,'');
- const context={document,window,location:{search:'?lang='+locale},URLSearchParams,Intl,categories,allPass,locales,findCategory,chartKey,purchaseQuote,correctionAllowed,collectionPreview,chartSnapshot,topicInsight,annualPreview,DISCOVERY,searchTopics,suggestedTopics,lunarToSolar,luckDirection,startYearsFromTerms,freeReading,supportsLocale,freeLockedTitles,paidLockedTitles,ADS};
+ const context={document,window,location:{search:'?lang='+locale},URLSearchParams,Intl,categories,allPass,locales,findCategory,chartKey,purchaseQuote,correctionAllowed,collectionPreview,chartSnapshot,topicInsight,annualPreview,DISCOVERY,searchTopics,suggestedTopics,lunarToSolar,luckDirection,startYearsFromTerms,freeReading,supportsLocale,freeLockedTitles,paidLockedTitles,ADS,isSold,soldCategories};
  vm.runInNewContext(script,context);
- const grid=nodes.get('category-grid'),panel=nodes.get('purchase-panel');assert.equal(grid.children.length,6);const price=locale==='ko'?/9,900원/:/\$19\.99/,all=locale==='ko'?/29,900원/:/\$59\.99/;assert.doesNotMatch(visible(grid),/\$\s*\d|원/);grid.children[0].click();assert.equal(panel.hidden,true);assert.equal(panel.children.length,0);
+ const grid=nodes.get('category-grid'),panel=nodes.get('purchase-panel');assert.equal(grid.children.length,6);const price=locale==='ko'?/9,900원/:/\$24\.99/,all=locale==='ko'?/19,900원/:/\$39\.99/;assert.doesNotMatch(visible(grid),/\$\s*\d|원/);grid.children[5].click();assert.equal(panel.hidden,true);assert.equal(panel.children.length,0);
  for(const [id,v] of Object.entries({year:'1999',month:'5',day:'24',hour:'12',minute:'0',zone:'Asia/Seoul',fold:'0'}))document.getElementById('a-'+id).value=v;
- nodes.get('questions').children[2].click();nodes.get('reading-form').listeners.submit({preventDefault(){}});assert.equal(nodes.get('result').hidden,false);assert.equal(panel.hidden,false);assert.equal(nodes.get('form-stage').hidden,true);assert.match(visible(nodes.get('result')),new RegExp(categories[0].questions[2].title[locale]));{const text=visible(nodes.get('result')),marks={ko:/심층 감정서에서 이어지는 이야기/,en:/Continued in the full reading/,ja:/詳細鑑定で続く物語/},keys={ko:/핵심 발견/,en:/Key findings/,ja:/核心の発見/};assert.match(visible(panel),marks[locale]);assert.match(text,keys[locale]);assert.ok(text.length>(locale==='en'?3000:1200),locale+' free reading is a full multi-section reading: '+text.length);}
+ nodes.get('questions').children[2].click();nodes.get('reading-form').listeners.submit({preventDefault(){}});assert.equal(nodes.get('result').hidden,false);assert.equal(panel.hidden,false);assert.equal(nodes.get('form-stage').hidden,true);assert.match(visible(nodes.get('result')),new RegExp(categories[5].questions[2].title[locale]));{const text=visible(nodes.get('result')),marks={ko:/심층 감정서에서 이어지는 이야기/,en:/Continued in the full reading/,ja:/詳細鑑定で続く物語/},keys={ko:/핵심 발견/,en:/Key findings/,ja:/核心の発見/};assert.match(visible(panel),marks[locale]);assert.match(text,keys[locale]);assert.ok(text.length>(locale==='en'?3000:1200),locale+' free reading is a full multi-section reading: '+text.length);}
  // The offer follows the free reading directly: the sealed page, the collection price and the complete pass.
  assert.match(visible(panel),price);assert.match(visible(panel),all);{const seal={ko:/봉인된 밀서/,en:/Sealed page/,ja:/封印された密書/};assert.match(visible(panel),seal[locale]);}
- const other=nodes.get('other-list').children[1];other.click();assert.equal(nodes.get('result').hidden,false);assert.equal(nodes.get('form-stage').hidden,true);assert.match(visible(nodes.get('result')),new RegExp(categories[2].questions[0].title[locale]));nodes.get('edit-birth').click();assert.equal(nodes.get('form-stage').hidden,false);assert.equal(nodes.get('result').hidden,true);assert.equal(panel.hidden,true);assert.equal(panel.children.length,0);
+ const other=nodes.get('other-list').children[2];other.click();assert.equal(nodes.get('result').hidden,false);assert.equal(nodes.get('form-stage').hidden,true);assert.match(visible(nodes.get('result')),new RegExp(categories[2].questions[0].title[locale]));
+ // A collection that is no longer sold is free in full: its panel points to the two paid readings.
+ assert.match(visible(panel),{ko:/2027 신년 밀서[\s\S]*궁합 밀서/,en:/2027 reading[\s\S]*Compatibility reading/,ja:/2027年鑑定[\s\S]*相性鑑定/}[locale]);assert.match(visible(panel),price);assert.doesNotMatch(visible(panel),{ko:/봉인된 밀서/,en:/Sealed page/,ja:/封印された密書/}[locale]);
+ nodes.get('edit-birth').click();assert.equal(nodes.get('form-stage').hidden,false);assert.equal(nodes.get('result').hidden,true);assert.equal(panel.hidden,true);assert.equal(panel.children.length,0);
  }
 });
