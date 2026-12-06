@@ -7,7 +7,8 @@
     "binding": "ASSETS",
     "run_worker_first": [
       "/api/*",
-      "/google4c25c28936d41843.html"
+      "/google4c25c28936d41843.html",
+      "/naver4a60b98b00b2a5614d985c75e3fefdd6.html"
     ]
   },
   "d1_databases": [

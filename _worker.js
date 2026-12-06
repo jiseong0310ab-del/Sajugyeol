@@ -2011,10 +2011,11 @@ export default {
   // These files are not needed by browsers and can disclose implementation details.
   const privateStaticPaths=new Set(['/schema.sql','/wrangler.jsonc','/package.json','/README.md','/LAUNCH_READINESS.md','/GLOBAL_LAUNCH_PLAN.md','/V2_REBUILD_PLAN.md','/V2_CONTENT_RECIPES.md']);
   if(privateStaticPaths.has(path)||path==='/tests'||path.startsWith('/tests/')||path==='/server-v2'||path.startsWith('/server-v2/'))return plain('Not Found',404);
-  // Google Search Console requires the verification file at its exact .html URL.
-  // Serve it before the static asset router's automatic .html to extensionless redirect.
-  if(path==='/google4c25c28936d41843.html' && (request.method==='GET'||request.method==='HEAD')){
-   return new Response(request.method==='HEAD'?null:'google-site-verification: google4c25c28936d41843.html',{status:200,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'public, max-age=300','X-Content-Type-Options':'nosniff'}});
+  // Search-engine ownership files must stay at their exact .html URL.
+  // Serve them before the static asset router's automatic .html to extensionless redirect.
+  if((path==='/google4c25c28936d41843.html'||path==='/naver4a60b98b00b2a5614d985c75e3fefdd6.html') && (request.method==='GET'||request.method==='HEAD')){
+   const line=path==='/google4c25c28936d41843.html'?'google-site-verification: google4c25c28936d41843.html':'naver-site-verification: naver4a60b98b00b2a5614d985c75e3fefdd6.html';
+   return new Response(request.method==='HEAD'?null:line,{status:200,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'public, max-age=300','X-Content-Type-Options':'nosniff'}});
   }
   if(path==='/api/admin-preview' && request.method==='POST'){
    // Owner-only preview. No charge, no DB order, no pay-state mutation.
