@@ -98,6 +98,13 @@ test('English and Japanese free readings: every topic, native text, same chart f
  const {ILJU:JA_ILJU}=await import('../v2/content/ja/ilju.mjs');
  assert.equal(EN_ILJU.length,60);assert.equal(JA_ILJU.length,60);
  assert.equal(new Set(EN_ILJU.map(x=>x[1])).size,60);assert.equal(new Set(JA_ILJU.map(x=>x[1])).size,60);
+ // Your own pillar is read in the reader voice (the Master / 仙人); the other person's keeps the neutral story.
+ assert.ok(EN_ILJU.every(x=>x.length===3&&/^You are /.test(x[1])&&!/\byou\b/i.test(x[2])),'en voice');
+ assert.ok(JA_ILJU.every(x=>x.length===3&&x[1].startsWith('おぬしは')&&!/おぬし/.test(x[2])),'ja voice');
+ for(const [locale,re] of [['en',/^You are /],['ja',/^おぬしは/]]){
+  const pair=freeReading({topic:'couple',a:charts[0],b:charts[1],locale,terms:TERMS});
+  assert.match(pair.portraits[0].body,re);assert.doesNotMatch(pair.portraits[1].body,re,locale+' partner keeps the neutral story');
+ }
  const BANNED_EN=/\bdeath\b|\bdie\b|\bcancer\b|lifespan|will divorce|guaranteed? (profit|return|riches)|100%/i;
  const BANNED_JA=/死亡|死ぬ|寿命|がんに|必ず離婚|必ず儲か|100%/;
  const topics=categories.flatMap(c=>c.questions.map(q=>[c.id,q.id]));
