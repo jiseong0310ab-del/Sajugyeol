@@ -1,4 +1,4 @@
-import {categories,allPass,findCategory,questionCategory,chartKey,correctionAllowed} from '/v2/catalog.mjs';
+import {categories,allPass,findCategory,questionCategory,chartKey,correctionAllowed,isSold} from '/v2/catalog.mjs';
 import {TOPICS,topicTitle,collectionTitle,localize} from '/v2/content/zh/catalog.mjs';
 import {freeReading} from '/v2/reading-engine.mjs';
 import {freeLockedTitles,paidLockedTitles} from '/v2/free-extras.mjs';
@@ -55,7 +55,7 @@ function showFree(){const id=topic.value,r=freeReading({topic:id,a,b,locale,term
 form.addEventListener('submit',e=>{e.preventDefault();reset();try{const ca=readPerson('a-'),cb=questionCategory(topic.value)==='relationships'?readPerson('b-'):null;a=ca;b=cb;showFree();}catch(err){a=b=null;status.textContent=tr(err.message==='DST'?'出生时刻出现两次，请选择第一次或第二次后重试。':'无法计算，请检查出生日期、时刻、历法与时区。');}});
 const money=n=>new Intl.NumberFormat(locale,{style:'currency',currency:'USD',currencyDisplay:'code'}).format(n/100);
 function matching(order,id){if(!order.collections.includes(id)||!a||order.aKey!==chartKey(a))return false;if(id!=='relationships')return true;if(!b)return false;const assigned=order.partners?.[topic.value];return assigned?assigned.key===chartKey(b):!order.bKey||order.bKey===chartKey(b);}
-function showPurchase(r){const stamp=++gen,id=r.collection,c=findCategory(id);purchase.replaceChildren(el('h2',tr('深度报告中继续展开')),el('p',tr('一次购买即可阅读该主题系列的所有问题，无订阅费、无逐章付费。')));const list=el('ul',null,'seo-list locked-chapters');for(const t of paidLockedTitles(r.topic,r.locked,locale))list.append(el('li',t));purchase.append(list);purchase.hidden=false;track('offer_view',id);
+function showPurchase(r){const stamp=++gen,id=r.collection,c=findCategory(id);if(!isSold(id)){showSoldOffers();return;}purchase.replaceChildren(el('h2',tr('深度报告中继续展开')),el('p',tr('一次购买即可阅读该主题系列的所有问题，无订阅费、无逐章付费。')));const list=el('ul',null,'seo-list locked-chapters');for(const t of paidLockedTitles(r.topic,r.locked,locale))list.append(el('li',t));purchase.append(list);purchase.hidden=false;track('offer_view',id);
  const sealed=el('div',null,'sealed-page');sealed.hidden=true;purchase.append(sealed);api('excerpt',{topic:r.topic,a:payload(a),b:payload(b),locale}).then(x=>{if(stamp!==gen||!x.ok||!x.data.excerpt)return;const y=x.data.excerpt;sealed.replaceChildren(el('p',tr('你的报告 · 封存预览'),'sealed-label'),el('h4',y.title),el('p',y.lead));if(y.rest){const rest=el('p',y.rest,'sealed-blur');rest.setAttribute('aria-hidden','true');sealed.append(rest);}sealed.hidden=false;});
  const mine=orders.find(o=>matching(o,id));if(mine){purchase.append(button('阅读已购买的报告',()=>openPaid(mine,id),'primary'));return;}
  const same=orders.find(o=>o.collections.includes(id)&&o.aKey===chartKey(a));if(same&&id==='relationships'&&b&&!same.partners?.[topic.value]){purchase.append(button('为本题绑定另一位对象',()=>assign(same,id),'primary'));return;}
@@ -97,7 +97,7 @@ function extrasCard(r){
  const note=el('p',null,'field-help');note.setAttribute('role','status');
  box.append(el('p',tr('免费详细解读'),'eyebrow'),el('h5',tr('接下来，是老师单独说给你听的话')),ol,open);
  if(due)box.append(el('p',tr('点击后会在新标签页打开一次广告，解读直接在本页展开。'),'field-help'));
- box.append(el('p',tr('只有看“时机”的章节留在深度报告中，其余免费开放。'),'reading-note'),note);
+ box.append(el('p',tr('这个问题的所有章节都免费开放。'),'reading-note'),note);
  open.addEventListener('click',async()=>{
   const url=smartlinkDue();if(url){smartlinkAt=Date.now();try{window.open(url,'_blank','noopener')}catch{}}
   if(!a)return;open.disabled=true;note.textContent=tr('正在展开…');
@@ -108,6 +108,19 @@ function extrasCard(r){
   const ad=adSlot('banner');if(ad)box.append(ad);
  });
  return box;
+}
+
+// Only two readings are sold (catalog SOLD); every other topic is free in full and points to them.
+function showSoldOffers(){
+ purchase.replaceChildren(el('h2',tr('这个问题已全部免费开放')),el('p',tr('付费的只有两份：2027年流年密书，以及两个人的合盘。')));
+ const grid=el('div',null,'price-grid');
+ for(const [id,title,desc,next] of [['future','2027年流年密书','2027年逐月流年 · 十年与一生的大运','annual'],['relationships','合盘密书','两人命盘合看 · 需要对方的出生资料','partner']]){
+  const c=findCategory(id),card=el('div',null,'price-option');
+  card.append(el('h4',tr(title)),el('p',tr(desc)),el('strong',money(c.price),'option-price'));
+  card.append(button('查看',()=>{topic.value=next;syncTopic();if(next==='annual'&&a){b=null;showFree();}else form.scrollIntoView({block:'start',behavior:'smooth'});},'primary'));
+  grid.append(card);
+ }
+ purchase.append(grid);purchase.hidden=false;
 }
 
 refresh();
