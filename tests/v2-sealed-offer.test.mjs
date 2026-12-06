@@ -403,22 +403,25 @@ test('detail chapters open in the free reading; ads only when configured, sandbo
 test('ad frame: own strict headers, no access to the site page',()=>{
  const headers=read('_headers'),frame=read('ads/frame.html');
  const block=headers.slice(headers.indexOf('/ads/*'));
- for(const line of ['! Content-Security-Policy','! X-Frame-Options',"frame-ancestors 'self'","default-src 'none'",'X-Robots-Tag: noindex'])assert.ok(block.includes(line),line);
+ for(const line of ['! Content-Security-Policy','! X-Frame-Options','! Referrer-Policy',"Content-Security-Policy: frame-ancestors 'self'",'X-Robots-Tag: noindex'])assert.ok(block.includes(line),line);
+ assert.match(frame,/<meta name="referrer" content="origin">/,'the ad network sees the site origin');
  assert.ok(headers.slice(0,headers.indexOf('/ads/*')).includes("frame-ancestors 'none'"),'site pages still refuse framing');
  assert.match(frame,/location\.hash/);assert.doesNotMatch(frame,/localStorage|document\.cookie|parent\.|top\./);
  assert.doesNotMatch(read('.assetsignore'),/^ads/m);
 });
 
-test('ad frame finds the unit key in both Adsterra code shapes',()=>{
- const frame=read('ads/frame.html'),script=frame.slice(frame.indexOf('<script>')+8,frame.indexOf('</script>'));
- const run=hash=>{const made=[];const document={body:{appendChild:n=>made.push(n)},createElement:t=>({tagName:t,attrs:{},setAttribute(k,v){this.attrs[k]=v}})};const window={};
-  vm.runInNewContext(script,{location:{hash},URLSearchParams,document,window,Math,Number});return {made,window};};
+test('ad frame writes the tag like a pasted code, with the right unit key, in both Adsterra code shapes',()=>{
+ const frame=read('ads/frame.html'),script=frame.slice(frame.indexOf('<script>')+8,frame.lastIndexOf('</script>'));
+ const run=hash=>{const written=[];const window={};const document={write:h=>written.push(h),body:{querySelectorAll:()=>[],appendChild(){}},createElement:()=>({style:{}})};
+  vm.runInNewContext(script,{location:{hash},URLSearchParams,document,window,Math,Number,setTimeout:()=>{}});return {html:written.join(''),window};};
  const native=run('#'+new URLSearchParams({kind:'native',src:'https://bauval.org/21/fb34054616d93f7edc5e6cd8d15fcbfe'}));
- assert.equal(native.made[0].src,'https://bauval.org/21/fb34054616d93f7edc5e6cd8d15fcbfe');assert.equal(native.made[1].id,'container-fb34054616d93f7edc5e6cd8d15fcbfe');
- const older=run('#'+new URLSearchParams({kind:'native',src:'https://pl1.example.com/abc123/invoke.js'}));assert.equal(older.made[1].id,'container-abc123');
+ assert.match(native.html,/^<div id="container-fb34054616d93f7edc5e6cd8d15fcbfe"><\/div><script async [^>]*src="https:\/\/bauval\.org\/21\/fb34054616d93f7edc5e6cd8d15fcbfe"><\/script>$/);
+ assert.match(run('#'+new URLSearchParams({kind:'native',src:'https://pl1.example.com/abc123/invoke.js'})).html,/container-abc123/);
  const banner=run('#'+new URLSearchParams({kind:'banner',src:'https://bauval.org/22/19659337628ae222da1ef4fce8012505',w:'320',h:'50'}));
  assert.deepEqual(JSON.parse(JSON.stringify(banner.window.atOptions)),{key:'19659337628ae222da1ef4fce8012505',format:'iframe',height:50,width:320,params:{}});
- assert.equal(run('#'+new URLSearchParams({kind:'native',src:'javascript:alert(1)'})).made.length,0);
+ assert.match(banner.html,/^<script data-cfasync="false" src="https:\/\/bauval\.org\/22\/19659337628ae222da1ef4fce8012505"><\/script>$/,'parser-inserted, not async');
+ assert.match(run('#'+new URLSearchParams({kind:'banner',src:'https://bauval.org/22/abc',diag:'1'})).html,/onload=/);
+ for(const bad of ['javascript:alert(1)','https://x.org/a"onerror="x','https://x.org/<b>'])assert.equal(run('#'+new URLSearchParams({kind:'native',src:bad})).html,'',bad);
  // The configured codes are well-formed.
  for(const x of [ADS.native.script,ADS.banner.script])assert.match(x,/^https:\/\/[A-Za-z0-9.-]+\/[A-Za-z0-9_.\/-]+$/);
  assert.match(ADS.smartlink,/^https:\/\/\S+$/);

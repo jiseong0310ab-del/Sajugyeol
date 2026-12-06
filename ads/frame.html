@@ -4,27 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="origin">
 <title>광고</title>
-<style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;display:flex;justify-content:center}</style>
+<style>html,body{margin:0;padding:0;background:transparent;overflow:hidden}body{display:flex;flex-direction:column;align-items:center}</style>
 </head>
 <body>
 <script>
 // One Adsterra unit, isolated from the site. The parent page passes only the ad's own script address in
 // the URL fragment (never sent to any server); this frame is sandboxed without same-origin access.
+// The tag is written into the page while it is parsed, exactly as if it were pasted into the HTML:
+// banner tags draw their creative with document.write, which only works from a parser-inserted script.
 (function(){
- var q=new URLSearchParams(location.hash.slice(1)),kind=q.get('kind'),src=q.get('src')||'';
+ var q=new URLSearchParams(location.hash.slice(1)),kind=q.get('kind'),src=q.get('src')||'',diag=q.get('diag')==='1';
  if(!/^https:\/\/[A-Za-z0-9.-]+\/[A-Za-z0-9_.\/-]+$/.test(src))return;
  // The unit key is the last path segment (…/<key>), or the one before invoke.js (…/<key>/invoke.js).
  var parts=src.split('/'),key=/\.js$/.test(src)?parts[parts.length-2]:parts[parts.length-1];
+ var watch=diag?' onload="window.__adLoaded=1" onerror="window.__adFailed=1"':'';
  if(kind==='native'){
-  var s=document.createElement('script');s.async=true;s.setAttribute('data-cfasync','false');s.src=src;
-  var box=document.createElement('div');box.id='container-'+key;
-  document.body.appendChild(s);document.body.appendChild(box);
+  document.write('<div id="container-'+key+'"></div><script async fetchpriority="high" data-cfasync="false"'+watch+' src="'+src+'"><\/script>');
  }else if(kind==='banner'){
   var w=Math.min(970,Math.max(1,Number(q.get('w'))||320)),h=Math.min(600,Math.max(1,Number(q.get('h'))||50));
   window.atOptions={key:key,format:'iframe',height:h,width:w,params:{}};
-  var b=document.createElement('script');b.setAttribute('data-cfasync','false');b.src=src;document.body.appendChild(b);
- }
+  document.write('<script data-cfasync="false"'+watch+' src="'+src+'"><\/script>');
+ }else return;
+ // ?ads=diagnose on the site page: after 8 seconds, write what happened inside the ad box.
+ if(diag)setTimeout(function(){
+  var n=document.body.querySelectorAll('iframe,img,a,video,canvas').length,d=document.createElement('div');
+  d.style.cssText='font:11px/1.4 system-ui;color:#a33;padding:4px';
+  d.textContent=kind+': '+(window.__adFailed?'광고 스크립트 차단/실패':window.__adLoaded?'스크립트 로드됨':'응답 없음')+' · 광고 요소 '+n+'개';
+  document.body.appendChild(d);
+ },8000);
 })();
 </script>
 </body>
