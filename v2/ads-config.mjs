@@ -7,8 +7,7 @@
 //  banner.script  the src of a Banner code: https://<domain>/<n>/<key> (or …/<key>/invoke.js), with its size.
 //                 Shown under the free detail chapters once they are open.
 // Ads never appear on the home page, the birth form, the purchase panel or a paid reading, and never for a
-// visitor who has bought on this device. Every ad runs inside /ads/frame.html, a sandboxed frame that cannot
-// read the page (birth details, readings, recovery codes).
+// visitor who has bought on this device. Every ad runs inside /ads/frame.html, an iframe on the site's origin.
 export const ADS={
  smartlink:'https://araplhn.org/4/36724a6b1cc7082c93f593a9ce268e75',
  smartlinkEveryMinutes:30,

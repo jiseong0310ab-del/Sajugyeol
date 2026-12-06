@@ -10,8 +10,8 @@
 </head>
 <body>
 <script>
-// One Adsterra unit, isolated from the site. The parent page passes only the ad's own script address in
-// the URL fragment (never sent to any server); this frame is sandboxed without same-origin access.
+// One Adsterra unit. The parent page passes only the ad's own script address in the URL fragment
+// (never sent to any server). The frame runs on the site's origin, like a tag pasted into the page.
 // The tag is written into the page while it is parsed, exactly as if it were pasted into the HTML:
 // banner tags draw their creative with document.write, which only works from a parser-inserted script.
 (function(){

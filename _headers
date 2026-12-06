@@ -8,9 +8,8 @@
   Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data: https:; connect-src 'self'; form-action 'self' https://payapp.kr https://*.payapp.kr
 
 # Ad frame (/ads/frame.html): the only place third-party ad scripts run. The site page embeds it in a
-# sandboxed iframe without same-origin access, so ad code cannot read birth details or readings. The sandbox
-# is the protection here; no script/connect limits inside it, because ad tags load from rotating hosts and
-# use eval, blob: and data: URLs, and a stricter policy leaves the slot empty.
+# same-origin iframe (Adsterra units need a real origin, cookies and storage to fill). No script/connect
+# limits inside it: ad tags load from rotating hosts and use eval, blob: and data: URLs.
 /ads/*
   ! Content-Security-Policy
   ! X-Frame-Options

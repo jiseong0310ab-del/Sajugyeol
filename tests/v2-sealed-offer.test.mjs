@@ -361,7 +361,7 @@ test('detail chapters API: same origin, known topic, valid chart; free chapters 
  assert.equal((await worker.fetch(post('/api/v2/more',{topic:'soulmate',locale:'ko',a:pillars(charts[1])}),{ASSETS:assets,PREVIEW_LIMITER:{limit:async()=>({success:false})}})).status,429);
 });
 
-test('detail chapters open in the free reading; ads only when configured, sandboxed, never for buyers',async()=>{
+test('detail chapters open in the free reading; ads only when configured, never in the offer or for buyers',async()=>{
  const saved=JSON.parse(JSON.stringify(ADS));
  try{
   Object.assign(ADS,{smartlink:'',native:{script:'',height:300},banner:{script:'',width:320,height:50}});
@@ -386,7 +386,7 @@ test('detail chapters open in the free reading; ads only when configured, sandbo
   const result=nodes.get('result'),frames=all(result,n=>n.tagName==='iframe');
   assert.equal(frames.length,1,'one native slot');
   const f=frames[0];assert.match(f.src,/^\/ads\/frame\.html#/);assert.match(decodeURIComponent(f.src),/kind=native&src=https:\/\/pl1\.ads\.example\/abc123\/invoke\.js/);
-  assert.equal(f.attrs.sandbox,'allow-scripts allow-popups allow-popups-to-escape-sandbox');assert.doesNotMatch(f.attrs.sandbox,/same-origin/);
+  assert.equal(f.attrs.sandbox,'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox','the ad tag gets a real origin, as when pasted into a page');
   assert.doesNotMatch(f.src,/diag/,'no diagnostics on ordinary visits');
   assert.doesNotMatch(f.src,/19\d\d|20\d\d|Asia/,'no birth data in the frame address');
   assert.equal(all(nodes.get('purchase-panel'),n=>n.tagName==='iframe').length,0,'no ads in the offer');
@@ -401,7 +401,7 @@ test('detail chapters open in the free reading; ads only when configured, sandbo
  }finally{for(const k of Object.keys(ADS))delete ADS[k];Object.assign(ADS,saved);}
 });
 
-test('ad frame: own strict headers, no access to the site page',()=>{
+test('ad frame: own headers, never framed by other sites, only the ad address in its URL',()=>{
  const headers=read('_headers'),frame=read('ads/frame.html');
  const block=headers.slice(headers.indexOf('/ads/*'));
  for(const line of ['! Content-Security-Policy','! X-Frame-Options','! Referrer-Policy',"Content-Security-Policy: frame-ancestors 'self'",'X-Robots-Tag: noindex'])assert.ok(block.includes(line),line);
