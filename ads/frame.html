@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>광고</title>
+<style>html,body{margin:0;padding:0;background:transparent;overflow:hidden;display:flex;justify-content:center}</style>
+</head>
+<body>
+<script>
+// One Adsterra unit, isolated from the site. The parent page passes only the ad's own script address in
+// the URL fragment (never sent to any server); this frame is sandboxed without same-origin access.
+(function(){
+ var q=new URLSearchParams(location.hash.slice(1)),kind=q.get('kind'),src=q.get('src')||'';
+ if(!/^https:\/\/[A-Za-z0-9.-]+\/[A-Za-z0-9_.\/-]+\.js$/.test(src))return;
+ var key=src.split('/').slice(-2)[0];
+ if(kind==='native'){
+  var s=document.createElement('script');s.async=true;s.setAttribute('data-cfasync','false');s.src=src;
+  var box=document.createElement('div');box.id='container-'+key;
+  document.body.appendChild(s);document.body.appendChild(box);
+ }else if(kind==='banner'){
+  var w=Math.min(970,Math.max(1,Number(q.get('w'))||320)),h=Math.min(600,Math.max(1,Number(q.get('h'))||50));
+  window.atOptions={key:key,format:'iframe',height:h,width:w,params:{}};
+  var b=document.createElement('script');b.src=src;document.body.appendChild(b);
+ }
+})();
+</script>
+</body>
+</html>

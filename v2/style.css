@@ -166,3 +166,15 @@ p,li{text-wrap:pretty}
 @media(max-width:420px){#result,.form-section,#purchase-panel{padding:15px}.key-findings{padding:13px 11px 9px}.key-row{padding:9px 10px}.sealed-page{padding:15px 13px 11px}.pair-choice{padding:13px}.price-option{padding:14px}.portrait-card{padding:17px 15px 8px}}
 /* Footer question index: two columns of links on phones */
 @media(max-width:520px){.question-index ul{columns:2;column-gap:14px}.question-index li{break-inside:avoid}}
+/* Free detail chapters and ad slots */
+.free-extras{background:#fbf7ee;border:1px solid #d9cdb3;border-radius:14px;padding:16px 15px 12px;margin:18px 0}
+.free-extras h5{font:600 18px/1.45 var(--serif);color:var(--ink);margin:4px 0 10px;word-break:keep-all}
+.free-extras .extra-chapters{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.free-extras .extra-chapters li{font-size:14px;color:var(--ink);padding:10px 12px 10px 34px;background:#f1ece1;border-radius:8px;position:relative;word-break:keep-all}
+.free-extras .extra-chapters li:before{content:"道";position:absolute;left:11px;top:9px;font:600 13px var(--serif);color:var(--green)}
+.free-extras .extra-open{width:100%}
+.free-extras .extra-chapter:first-of-type{border-top:0;padding-top:8px}
+.ad-slot{margin:18px 0;text-align:center}
+.ad-slot .ad-label{display:block;font-size:11px;letter-spacing:.08em;color:var(--muted);margin-bottom:4px}
+.ad-slot iframe{border:0;max-width:100%;display:block;margin:0 auto;background:transparent}
+@media print{.ad-slot,.free-extras .extra-open{display:none}}

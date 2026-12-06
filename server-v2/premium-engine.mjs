@@ -8,6 +8,7 @@ import * as JA from './content/ja/paid.mjs';
 
 import {HANS,HANT} from './content/zh/paid.mjs';
 import {topicTitle,ZH_LOCALES} from '../v2/content/zh/catalog.mjs';
+import {hasFreeExtras,paidLockedTitles} from '../v2/free-extras.mjs';
 const PAID_LIBRARIES={ko:KO,en:EN,ja:JA,'zh-Hans':HANS,'zh-Hant':HANT};
 export const supportsPaidLocale=locale=>Boolean(PAID_LIBRARIES[locale]);
 const COLLECTION_OF=Object.fromEntries(categories.flatMap(c=>c.questions.map(q=>[q.id,c.id])));
@@ -80,7 +81,12 @@ export function paidExcerpt({topic,a,b=null,locale='ko',terms=null}){
  const t=built?.topics.find(x=>x.id===topic);
  if(!t)return null;
  const split=body=>body.split('\n')[0].split((locale==='ja'||ZH_LOCALES.includes(locale))?/(?<=。)/:/(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean);
- const chapters=t.sections.filter((s,i)=>i>=t.paidFrom&&t.original.has(i)&&s.body);
+ // Only chapters that stay paid: a chapter that opens free (free-extras.mjs) is never shown as sealed.
+ // (Chinese pages have no free detail chapters yet, so there a paid chapter may also be one of those.)
+ const opens=new Set(freeExtras({topic,a,b,locale,terms})?.map(s=>s.title)||[]);
+ const paid=t.sections.map((s,i)=>({s,i})).filter(({s,i})=>i>=t.paidFrom&&s.body&&!opens.has(s.title));
+ const own=paid.filter(({i})=>t.original.has(i)).map(x=>x.s),all=t.sections.filter((s,i)=>i>=t.paidFrom&&t.original.has(i)&&s.body);
+ const chapters=own.length?own:paid.length?paid.map(x=>x.s):all;
  // Prefer the first chapter long enough to show its opening and still keep part of it sealed.
  const first=chapters.find(s=>s.body.includes('\n')||split(s.body).length>=3)||chapters[0];
  if(!first)return null;
@@ -93,4 +99,21 @@ export function paidExcerpt({topic,a,b=null,locale='ko',terms=null}){
  const picked=[];
  for(const x of sentences.slice(0,most)){picked.push(x);if(picked.join(' ').length>=EXCERPT_LENGTH[locale])break;}
  return {topic,title:first.title,lead:picked[0],rest:picked.slice(1).join((locale==='ja'||ZH_LOCALES.includes(locale))?'':' ')};
+}
+
+// The chapters of one topic that open free after the free reading (see v2/free-extras.mjs): every paid
+// chapter of the topic except those the free reading still lists as paid (timing). Built for this topic
+// alone, without the collection's cross-references, so each chapter reads on its own.
+// → [{title,body,evidence}] (possibly empty) or null for an unknown topic, language or chart.
+export function freeExtras({topic,a,b=null,locale='ko',terms=null}){
+ const collection=COLLECTION_OF[topic],library=PAID_LIBRARIES[locale];
+ if(!collection||!library||!a)return null;
+ const pb=collection==='relationships'?b:null;
+ if(collection==='relationships'&&!pb)return null;
+ if(!hasFreeExtras(topic))return [];
+ const free=freeReading({topic,a,b:pb,locale,terms});
+ if(!free)return null;
+ const fa=factsFor(a,terms),fb=pb?factsFor(pb,terms):null;
+ const keep=new Set(paidLockedTitles(topic,free.locked,locale)),already=new Set(free.sections.map(s=>s.body));
+ return paidSections(library,topic,fa,fb,free.locked).filter(s=>s.body&&!keep.has(s.title)&&!already.has(s.body)).map(({title,body,evidence})=>({title,body,evidence}));
 }

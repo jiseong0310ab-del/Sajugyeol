@@ -39,7 +39,7 @@ test('every one of the 32 topics has a chart-specific Korean free reading',()=>{
   // Every free reading opens with the day-pillar story (both people for compatibility).
   assert.equal(r.portraits.length,collection==='relationships'?2:1,topic);
   assert.ok(r.portraits.every(p=>p.body.length>=150&&/일주\(/.test(p.title)),topic);
-  if(collection==='relationships')assert.doesNotMatch(r.portraits[1].body,/당신|십시오/,'partner story is third person without advice');
+  if(collection==='relationships')assert.doesNotMatch(r.portraits[1].body,/당신|자네|십시오|게\.$/,'partner story is third person without advice');
   assert.ok(r.sections.every(s=>s.body.length>=60&&s.evidence),topic);
  }
 });
@@ -76,6 +76,8 @@ test('all 60 day-pillar stories exist, are distinct and match the pillar facts',
  assert.equal(new Set(ILJU.map(x=>x[1])).size,60);
  for(let i=0;i<60;i++){const p=portrait({s:i%10,b:i%12});assert.ok(p.body.length>=200,String(i));assert.doesNotMatch(p.body,BANNED);}
  // spot checks against the calculation: 丙午 has 양인 and 간여지동, 庚辰 is 괴강, 丁酉 sits on 천을귀인
+ // The day-pillar stories speak in the reader's (도사) voice: addressed to 자네, no hedging connector.
+ assert.ok(ILJU.every(([,b])=>b.startsWith('자네는')&&!/다만|당신/.test(b)));
  assert.match(portrait({s:2,b:6}).body,/양인/);assert.match(portrait({s:6,b:4}).body,/괴강/);assert.match(portrait({s:3,b:9}).body,/천을귀인/);
 });
 

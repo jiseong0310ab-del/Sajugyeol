@@ -9,7 +9,9 @@ import {chartSnapshot,topicInsight,annualPreview} from '../v2/reading-insight.mj
 import {DISCOVERY,searchTopics,suggestedTopics} from '../v2/discovery.mjs';
 import {lunarToSolar,luckDirection,startYearsFromTerms} from '../v2/saju-core.mjs';
 import {freeReading,supportsLocale} from '../v2/reading-engine.mjs';
-import {paidCollection,paidExcerpt} from '../server-v2/premium-engine.mjs';
+import {freeLockedTitles,paidLockedTitles} from '../v2/free-extras.mjs';
+import {ADS} from '../v2/ads-config.mjs';
+import {paidCollection,paidExcerpt,freeExtras} from '../server-v2/premium-engine.mjs';
 
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const win={};
@@ -156,11 +158,12 @@ function boot(locale,{search='?lang='+locale,pathname='/',config=null,orders=[],
   if(path==='/api/v2/reading'&&reading)return new Response(JSON.stringify(reading(body)));
   if(path==='/api/v2/partner'&&partner)return new Response(JSON.stringify(partner(body)));
   if(path==='/api/v2/excerpt'){const x=paidExcerpt({...body,terms:TERMS});return new Response(JSON.stringify(x?{excerpt:x}:{error:'unavailable'}),{status:x?200:404});}
+  if(path==='/api/v2/more'){const x=freeExtras({...body,terms:TERMS});return new Response(JSON.stringify(x?{topic:body.topic,sections:x}:{error:'unavailable'}),{status:x?200:404});}
   if(path==='/api/v2/event')return new Response(null,{status:204});
   return new Response('{}',{status:404});
  };
  const history={replaceState(_,__,url){context.location.replaced=url}};
- const context={document,window,location:{search,pathname},history,fetch,Response,URLSearchParams,Intl,setTimeout:fn=>fn(),categories,allPass,locales,findCategory,chartKey,purchaseQuote,correctionAllowed,collectionPreview,chartSnapshot,topicInsight,annualPreview,DISCOVERY,searchTopics,suggestedTopics,lunarToSolar,luckDirection,startYearsFromTerms,freeReading,supportsLocale};
+ const context={document,window,location:{search,pathname},history,fetch,Response,URLSearchParams,Intl,setTimeout:fn=>fn(),categories,allPass,locales,findCategory,chartKey,purchaseQuote,correctionAllowed,collectionPreview,chartSnapshot,topicInsight,annualPreview,DISCOVERY,searchTopics,suggestedTopics,lunarToSolar,luckDirection,startYearsFromTerms,freeReading,supportsLocale,freeLockedTitles,paidLockedTitles,ADS};
  vm.runInNewContext(read('v2/app.mjs').replace(/^import .*;\s*$/gm,''),context);
  const submit=(collection=0,topic=0)=>{
   nodes.get('category-grid').children[collection].click();
@@ -323,4 +326,84 @@ test('compatibility bought once: a new person can be given to one question, then
 test('the home page and collection entry still show no price; search pages stay price-free',()=>{
  const html=read('index.html');assert.doesNotMatch(html,/\$\d|원<|all-pass|checkout/);
  const app=read('v2/app.mjs');const open=app.slice(app.indexOf('function open('),app.indexOf('function chartText'));assert.doesNotMatch(open,/money\(|showPurchase\(/);
+});
+
+// ---- Free detail chapters ("세부 풀이") and ads ----
+const TIMING={ko:/20\d\d|대운|시기|연표|(^|\s)(해|달)(\s|$|\))/,en:/20\d\d|luck cycle|\byears?\b|\bmonths?\b|decade|timeline/i,ja:/20\d\d|大運|時期|年表|年(\s|$|）)|月/};
+test('free detail chapters: every non-timing chapter opens free, timing chapters stay paid and sealed (32 topics, 3 languages)',()=>{
+ for(const locale of locales)for(const c of categories)for(const q of c.questions)for(let i=0;i<charts.length;i+=2){
+  const a=charts[i],b=charts[(i+3)%charts.length],pb=c.id==='relationships'?b:null,where=locale+' '+q.id;
+  const free=freeReading({topic:q.id,a,b:pb,locale,terms:TERMS}),extras=freeExtras({topic:q.id,a,b:pb,locale,terms:TERMS});
+  const opens=freeLockedTitles(q.id,free.locked,locale),stays=paidLockedTitles(q.id,free.locked,locale),titles=extras.map(s=>s.title);
+  assert.equal(opens.length+stays.length,free.locked.length,where);
+  for(const t of opens){assert.ok(titles.includes(t),where+' opens '+t);assert.doesNotMatch(t,TIMING[locale],where+' timing chapter opened free: '+t);}
+  for(const t of stays)assert.ok(!titles.includes(t),where+' stays paid '+t);
+  for(const s of extras){assert.ok(s.body.length>20,where);assert.ok(!free.sections.some(f=>f.body===s.body),where+' not a repeat of a free chapter');}
+  if(['two-lives','annual','decade','lifetime'].includes(q.id))assert.equal(extras.length,0,where);else assert.ok(stays.length>=1&&extras.length>=1,where);
+  // The sealed page always shows a chapter that is still paid, and the paid reading still has every chapter.
+  const x=paidExcerpt({topic:q.id,a,b:pb,locale,terms:TERMS});assert.ok(x&&!titles.includes(x.title),where+' sealed page is paid: '+x?.title);
+  const paid=paidCollection({collection:c.id,a,b:pb,locale,terms:TERMS}).topics.find(t=>t.id===q.id).sections.map(s=>s.title);
+  for(const t of titles)assert.ok(paid.includes(t),where+' buyers still read '+t);
+ }
+});
+
+test('detail chapters API: same origin, known topic, valid chart; free chapters only',async()=>{
+ const env={ASSETS:assets};
+ const ok=await worker.fetch(post('/api/v2/more',{topic:'soulmate',locale:'ko',a:pillars(charts[1])}),env);
+ assert.equal(ok.status,200);assert.equal(ok.headers.get('cache-control'),'no-store');
+ const body=await ok.json();assert.deepEqual(Object.keys(body).sort(),['sections','topic']);
+ assert.ok(body.sections.length>=2);for(const s of body.sections)assert.deepEqual(Object.keys(s).sort(),['body','evidence','title']);
+ assert.ok(!body.sections.some(s=>/20\d\d/.test(s.title)),'no timing chapter');
+ assert.deepEqual((await (await worker.fetch(post('/api/v2/more',{topic:'annual',locale:'ko',a:pillars(charts[1])}),env)).json()).sections,[]);
+ assert.equal((await worker.fetch(post('/api/v2/more',{topic:'soulmate',locale:'ko',a:pillars(charts[1])},{Origin:'https://evil.test'}),env)).status,403);
+ assert.equal((await worker.fetch(post('/api/v2/more',{topic:'../x',locale:'ko',a:pillars(charts[1])}),env)).status,400);
+ assert.equal((await worker.fetch(post('/api/v2/more',{topic:'partner',locale:'ko',a:pillars(charts[1])}),env)).status,404);
+ assert.equal((await worker.fetch(post('/api/v2/more',{topic:'soulmate',locale:'ko',a:pillars(charts[1])}),{ASSETS:assets,PREVIEW_LIMITER:{limit:async()=>({success:false})}})).status,429);
+});
+
+test('detail chapters open in the free reading; ads only when configured, sandboxed, never for buyers',async()=>{
+ const saved=JSON.parse(JSON.stringify(ADS));
+ try{
+  for(const locale of locales){
+   // No ad codes: the chapters open with no ad at all.
+   let {nodes,calls,submit,context}=boot(locale);await settle();const opened=[];context.window.open=(...x)=>opened.push(x);
+   submit(0,0);await settle();await settle();
+   let result=nodes.get('result'),card=all(result,n=>n.className==='free-extras')[0];assert.ok(card,locale);
+   assert.equal(all(result,n=>/ad-slot/.test(n.className)).length,0,locale+' no ads without codes');
+   all(card,n=>/extra-open/.test(n.className))[0].click();await settle();await settle();
+   assert.equal(opened.length,0);const req=calls.find(c=>c.path==='/api/v2/more');assert.ok(req,locale);
+   assert.deepEqual(Object.keys(req.body).sort(),['a','b','locale','topic']);assert.ok(!('hour' in (req.body.a.meta||{})));
+   assert.ok(all(card,n=>/extra-chapter/.test(n.className)).length>=2,locale+' chapters shown');
+   // The sealed page lists only chapters that stay paid.
+   const panel=nodes.get('purchase-panel');
+   for(const t of all(card,n=>n.tagName==='h5').map(n=>n.textContent))assert.ok(!all(panel,n=>n.className==='sealed-chapters').flatMap(o=>o.children.map(li=>li.textContent)).includes(t),locale+' '+t);
+  }
+  // With ad codes: one native slot in the reading, the Direct Link once per click window, a banner under the chapters.
+  Object.assign(ADS,{smartlink:'https://ads.example/go?key=1',smartlinkEveryMinutes:30,native:{script:'//pl1.ads.example/abc123/invoke.js',height:300},banner:{script:'https://www.ads.example/def456/invoke.js',width:320,height:50}});
+  let {nodes,submit,context}=boot('ko');await settle();const opened=[];context.window.open=(...x)=>opened.push(x);
+  submit(0,0);await settle();await settle();
+  const result=nodes.get('result'),frames=all(result,n=>n.tagName==='iframe');
+  assert.equal(frames.length,1,'one native slot');
+  const f=frames[0];assert.match(f.src,/^\/ads\/frame\.html#/);assert.match(decodeURIComponent(f.src),/kind=native&src=https:\/\/pl1\.ads\.example\/abc123\/invoke\.js/);
+  assert.equal(f.attrs.sandbox,'allow-scripts allow-popups allow-popups-to-escape-sandbox');assert.doesNotMatch(f.attrs.sandbox,/same-origin/);
+  assert.doesNotMatch(f.src,/19\d\d|20\d\d|Asia/,'no birth data in the frame address');
+  assert.equal(all(nodes.get('purchase-panel'),n=>n.tagName==='iframe').length,0,'no ads in the offer');
+  const card=all(result,n=>n.className==='free-extras')[0],button=all(card,n=>/extra-open/.test(n.className))[0];
+  assert.match(button.textContent,/광고 1회/);button.click();await settle();await settle();
+  assert.deepEqual(opened,[['https://ads.example/go?key=1','_blank','noopener']]);
+  assert.equal(all(card,n=>n.tagName==='iframe').length,1,'banner under the chapters');
+  // A buyer on this device sees no ads.
+  const owner=boot('ko',{orders:[{orderId:'o1',product:'love',collections:['love'],aKey:'x',status:'paid'}]});await settle();owner.context.window.open=(...x)=>opened.push(x);
+  owner.submit(0,0);await settle();await settle();
+  assert.equal(all(owner.nodes.get('result'),n=>n.tagName==='iframe').length,0,'no ads for buyers');
+ }finally{for(const k of Object.keys(ADS))delete ADS[k];Object.assign(ADS,saved);}
+});
+
+test('ad frame: own strict headers, no access to the site page',()=>{
+ const headers=read('_headers'),frame=read('ads/frame.html');
+ const block=headers.slice(headers.indexOf('/ads/*'));
+ for(const line of ['! Content-Security-Policy','! X-Frame-Options',"frame-ancestors 'self'","default-src 'none'",'X-Robots-Tag: noindex'])assert.ok(block.includes(line),line);
+ assert.ok(headers.slice(0,headers.indexOf('/ads/*')).includes("frame-ancestors 'none'"),'site pages still refuse framing');
+ assert.match(frame,/location\.hash/);assert.doesNotMatch(frame,/localStorage|document\.cookie|parent\.|top\./);
+ assert.doesNotMatch(read('.assetsignore'),/^ads/m);
 });
