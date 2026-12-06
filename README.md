@@ -77,7 +77,7 @@ SELECT date(paid_at,'+9 hours') AS day, provider, product, count(*) FROM v2_orde
   - `native.script`: Native Banner 코드의 `src`(…/invoke.js). 무료 풀이 2장과 3장 사이에 한 번.
   - `banner.script`: Banner 코드의 `src`와 크기. 세부 풀이를 연 뒤 그 아래에 한 번.
 - 광고가 나오지 않는 곳: 홈, 출생정보 입력, 구매 영역(봉인된 밀서·가격), 유료 감정서, 이 기기에서 구매한 방문자, 운영자 검수 화면.
-- 광고 코드는 `/ads/frame.html` 안에서만 실행됩니다. 사이트는 이 페이지를 `sandbox`(same-origin 없음) iframe으로 넣으므로 광고 코드는 출생정보·풀이·복구 코드에 접근할 수 없습니다. `/ads/*`에만 별도 보안 헤더가 붙습니다(`_headers`). 배포 뒤 `curl -I https://<도메인>/ads/frame.html`로 `X-Frame-Options`가 없고 `frame-ancestors 'self'`가 붙었는지 확인하세요.
+- 광고 코드는 `/ads/frame.html` 안에서 실행됩니다. 이 페이지는 사이트와 같은 출처의 iframe입니다(애드스테라 단위는 완전히 격리된 창에서는 스크립트만 받고 광고를 채우지 않습니다). 사이트는 출생정보를 광고 제공자에게 보내지 않으며, 광고 창 주소에는 광고 코드 주소만 들어갑니다. `/ads/*`에는 별도 헤더가 붙습니다(`_headers`). `?ads=diagnose`로 열면 광고 칸마다 스크립트 로드·에러·광고 요소 수가 표시됩니다.
 - 방문 흐름 집계에 `extra_open`(세부 풀이 열기)이 추가되었습니다.
 
 ## 해외 결제 켜기 (Gumroad 라이선스 키)
