@@ -387,6 +387,7 @@ test('detail chapters open in the free reading; ads only when configured, sandbo
   assert.equal(frames.length,1,'one native slot');
   const f=frames[0];assert.match(f.src,/^\/ads\/frame\.html#/);assert.match(decodeURIComponent(f.src),/kind=native&src=https:\/\/pl1\.ads\.example\/abc123\/invoke\.js/);
   assert.equal(f.attrs.sandbox,'allow-scripts allow-popups allow-popups-to-escape-sandbox');assert.doesNotMatch(f.attrs.sandbox,/same-origin/);
+  assert.doesNotMatch(f.src,/diag/,'no diagnostics on ordinary visits');
   assert.doesNotMatch(f.src,/19\d\d|20\d\d|Asia/,'no birth data in the frame address');
   assert.equal(all(nodes.get('purchase-panel'),n=>n.tagName==='iframe').length,0,'no ads in the offer');
   const card=all(result,n=>n.className==='free-extras')[0],button=all(card,n=>/extra-open/.test(n.className))[0];
@@ -406,14 +407,16 @@ test('ad frame: own strict headers, no access to the site page',()=>{
  for(const line of ['! Content-Security-Policy','! X-Frame-Options','! Referrer-Policy',"Content-Security-Policy: frame-ancestors 'self'",'X-Robots-Tag: noindex'])assert.ok(block.includes(line),line);
  assert.match(frame,/<meta name="referrer" content="origin">/,'the ad network sees the site origin');
  assert.ok(headers.slice(0,headers.indexOf('/ads/*')).includes("frame-ancestors 'none'"),'site pages still refuse framing');
- assert.match(frame,/location\.hash/);assert.doesNotMatch(frame,/localStorage|document\.cookie|parent\.|top\./);
+ assert.match(frame,/location\.hash/);assert.doesNotMatch(frame,/parent\.|top\./);
+ // Storage is only probed (read, never written) in the owner's ?ads=diagnose report.
+ assert.doesNotMatch(frame.slice(0,frame.indexOf('if(diag)setTimeout')),/localStorage|document\.cookie/);assert.doesNotMatch(frame,/localStorage\.setItem|document\.cookie\s*=/);
  assert.doesNotMatch(read('.assetsignore'),/^ads/m);
 });
 
 test('ad frame writes the tag like a pasted code, with the right unit key, in both Adsterra code shapes',()=>{
  const frame=read('ads/frame.html'),script=frame.slice(frame.indexOf('<script>')+8,frame.lastIndexOf('</script>'));
  const run=hash=>{const written=[];const window={};const document={write:h=>written.push(h),body:{querySelectorAll:()=>[],appendChild(){}},createElement:()=>({style:{}})};
-  vm.runInNewContext(script,{location:{hash},URLSearchParams,document,window,Math,Number,setTimeout:()=>{}});return {html:written.join(''),window};};
+  vm.runInNewContext(script,{location:{hash},URLSearchParams,document,window,Math,Number,setTimeout:()=>{},addEventListener:()=>{}});return {html:written.join(''),window};};
  const native=run('#'+new URLSearchParams({kind:'native',src:'https://bauval.org/21/fb34054616d93f7edc5e6cd8d15fcbfe'}));
  assert.match(native.html,/^<div id="container-fb34054616d93f7edc5e6cd8d15fcbfe"><\/div><script async [^>]*src="https:\/\/bauval\.org\/21\/fb34054616d93f7edc5e6cd8d15fcbfe"><\/script>$/);
  assert.match(run('#'+new URLSearchParams({kind:'native',src:'https://pl1.example.com/abc123/invoke.js'})).html,/container-abc123/);

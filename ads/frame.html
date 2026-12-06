@@ -20,6 +20,7 @@
  // The unit key is the last path segment (…/<key>), or the one before invoke.js (…/<key>/invoke.js).
  var parts=src.split('/'),key=/\.js$/.test(src)?parts[parts.length-2]:parts[parts.length-1];
  var watch=diag?' onload="window.__adLoaded=1" onerror="window.__adFailed=1"':'';
+ var errors=[];if(diag)addEventListener('error',function(e){if(e.message)errors.push(e.message.slice(0,80));},true);
  if(kind==='native'){
   document.write('<div id="container-'+key+'"></div><script async fetchpriority="high" data-cfasync="false"'+watch+' src="'+src+'"><\/script>');
  }else if(kind==='banner'){
@@ -27,13 +28,14 @@
   window.atOptions={key:key,format:'iframe',height:h,width:w,params:{}};
   document.write('<script data-cfasync="false"'+watch+' src="'+src+'"><\/script>');
  }else return;
- // ?ads=diagnose on the site page: after 8 seconds, write what happened inside the ad box.
+ // ?ads=diagnose on the site page: after 10 seconds, write what happened inside the ad box.
  if(diag)setTimeout(function(){
-  var n=document.body.querySelectorAll('iframe,img,a,video,canvas').length,d=document.createElement('div');
-  d.style.cssText='font:11px/1.4 system-ui;color:#a33;padding:4px';
-  d.textContent=kind+': '+(window.__adFailed?'광고 스크립트 차단/실패':window.__adLoaded?'스크립트 로드됨':'응답 없음')+' · 광고 요소 '+n+'개';
+  var box=document.getElementById('container-'+key),n=document.body.querySelectorAll('iframe,img,a,video,canvas').length,d=document.createElement('div');
+  var probe='';try{document.cookie;localStorage.length;probe='저장소 OK';}catch(e){probe='저장소 막힘('+e.name+')';}
+  d.style.cssText='font:11px/1.4 system-ui;color:#a33;padding:4px;word-break:break-all';
+  d.textContent=kind+': '+(window.__adFailed?'광고 스크립트 차단/실패':window.__adLoaded?'스크립트 로드됨':'응답 없음')+' · 광고 요소 '+n+'개'+(box?' · 칸 내용 '+box.innerHTML.length+'자':'')+' · '+probe+(errors.length?' · 에러: '+errors.join(' / '):' · 에러 없음');
   document.body.appendChild(d);
- },8000);
+ },10000);
 })();
 </script>
 </body>
