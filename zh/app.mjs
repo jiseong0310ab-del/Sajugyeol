@@ -1,6 +1,8 @@
 import {categories,allPass,findCategory,questionCategory,chartKey,correctionAllowed} from '/v2/catalog.mjs';
 import {TOPICS,topicTitle,collectionTitle,localize} from '/v2/content/zh/catalog.mjs';
 import {freeReading} from '/v2/reading-engine.mjs';
+import {freeLockedTitles,paidLockedTitles} from '/v2/free-extras.mjs';
+import {ADS} from '/v2/ads-config.mjs';
 import {elementBalance,lunarToSolar,luckDirection,startYearsFromTerms} from '/v2/saju-core.mjs';
 const locale=document.documentElement.lang==='zh-Hant'?'zh-Hant':'zh-Hans', tr=s=>localize(s,locale);
 const $=id=>document.getElementById(id), root=$('zh-app'), form=$('zh-form'), topic=$('zh-topic'), results=$('zh-results'), purchase=$('zh-purchase'), ordersBox=$('zh-orders'), paid=$('zh-paid'), status=$('zh-status');
@@ -49,11 +51,11 @@ const payload=c=>c?{year:c.year,month:c.month,day:c.day,hour:c.hour||null,meta:c
 function chartCard(c,label){const card=el('section',null,'zh-chapter');card.append(el('h3',tr(label)));const p=el('div',null,'zh-pillars');for(const [k,t] of [['year','年柱'],['month','月柱'],['day','日柱'],['hour','时柱']]){const tile=el('div');tile.append(el('span',tr(t)),el('strong',c[k]?stems[c[k].s]+branches[c[k].b]:tr('未知')));p.append(tile);}const counts=elementBalance(c).counts,els=el('div',null,'zh-elements');counts.forEach((n,i)=>{const tile=el('div');tile.append(el('span','木火土金水'[i]),el('strong',String(n)));els.append(tile);});card.append(p,el('h4',tr('五行分布')),els,el('p',tr('五行计数不是命盘强弱或吉凶评分。'),'reading-note'));if(c.nearBoundary)card.append(el('p',tr('出生时间接近节气或日期交界，不同流派可能采用不同计算方式。'),'reading-note'));return card;}
 function chapter(s){const n=el('article',null,'zh-chapter');n.append(el('h3',s.title),el('p',s.body,'zh-body'));if(s.evidence)n.append(el('p',tr('命理依据：')+s.evidence,'reading-note'));return n;}
 function showFree(){const id=topic.value,r=freeReading({topic:id,a,b,locale,terms:window.SAJU_GLOBAL_TERMS||null});if(!r){msg('chart_required');return;}
- results.replaceChildren(el('h2',topicTitle(id,locale)),el('p',r.opening),chartCard(a,'你的命盘'));if(b)results.append(chartCard(b,'对方的命盘'));for(const p of r.portraits)results.append(chapter(p));results.append(el('h3',r.headline));for(const s of [...r.sections,r.teaser])results.append(chapter(s));results.append(button('保存或打印免费解读',()=>window.print()));results.hidden=false;track('free_view',r.collection);showPurchase(r);results.scrollIntoView({block:'start',behavior:'smooth'});}
+ results.replaceChildren(el('h2',topicTitle(id,locale)),el('p',r.opening),chartCard(a,'你的命盘'));if(b)results.append(chartCard(b,'对方的命盘'));for(const p of r.portraits)results.append(chapter(p));results.append(el('h3',r.headline));for(const [i,s] of [...r.sections,r.teaser].entries()){results.append(chapter(s));if(i===1){const ad=adSlot('native');if(ad)results.append(ad);}}const extra=extrasCard(r);if(extra)results.append(extra);results.append(button('保存或打印免费解读',()=>window.print()));results.hidden=false;track('free_view',r.collection);showPurchase(r);results.scrollIntoView({block:'start',behavior:'smooth'});}
 form.addEventListener('submit',e=>{e.preventDefault();reset();try{const ca=readPerson('a-'),cb=questionCategory(topic.value)==='relationships'?readPerson('b-'):null;a=ca;b=cb;showFree();}catch(err){a=b=null;status.textContent=tr(err.message==='DST'?'出生时刻出现两次，请选择第一次或第二次后重试。':'无法计算，请检查出生日期、时刻、历法与时区。');}});
 const money=n=>new Intl.NumberFormat(locale,{style:'currency',currency:'USD',currencyDisplay:'code'}).format(n/100);
 function matching(order,id){if(!order.collections.includes(id)||!a||order.aKey!==chartKey(a))return false;if(id!=='relationships')return true;if(!b)return false;const assigned=order.partners?.[topic.value];return assigned?assigned.key===chartKey(b):!order.bKey||order.bKey===chartKey(b);}
-function showPurchase(r){const stamp=++gen,id=r.collection,c=findCategory(id);purchase.replaceChildren(el('h2',tr('深度报告中继续展开')),el('p',tr('一次购买即可阅读该主题系列的所有问题，无订阅费、无逐章付费。')));const list=el('ul',null,'seo-list locked-chapters');for(const t of r.locked)list.append(el('li',t));purchase.append(list);purchase.hidden=false;track('offer_view',id);
+function showPurchase(r){const stamp=++gen,id=r.collection,c=findCategory(id);purchase.replaceChildren(el('h2',tr('深度报告中继续展开')),el('p',tr('一次购买即可阅读该主题系列的所有问题，无订阅费、无逐章付费。')));const list=el('ul',null,'seo-list locked-chapters');for(const t of paidLockedTitles(r.topic,r.locked,locale))list.append(el('li',t));purchase.append(list);purchase.hidden=false;track('offer_view',id);
  const sealed=el('div',null,'sealed-page');sealed.hidden=true;purchase.append(sealed);api('excerpt',{topic:r.topic,a:payload(a),b:payload(b),locale}).then(x=>{if(stamp!==gen||!x.ok||!x.data.excerpt)return;const y=x.data.excerpt;sealed.replaceChildren(el('p',tr('你的报告 · 封存预览'),'sealed-label'),el('h4',y.title),el('p',y.lead));if(y.rest){const rest=el('p',y.rest,'sealed-blur');rest.setAttribute('aria-hidden','true');sealed.append(rest);}sealed.hidden=false;});
  const mine=orders.find(o=>matching(o,id));if(mine){purchase.append(button('阅读已购买的报告',()=>openPaid(mine,id),'primary'));return;}
  const same=orders.find(o=>o.collections.includes(id)&&o.aKey===chartKey(a));if(same&&id==='relationships'&&b&&!same.partners?.[topic.value]){purchase.append(button('为本题绑定另一位对象',()=>assign(same,id),'primary'));return;}
@@ -70,4 +72,42 @@ async function assign(order,id){if(!b||order.aKey!==chartKey(a)){msg('chart_requ
 async function correct(order){if(!a||!correctionAllowed(order,a)){msg('correction_person');return;}if(!window.confirm(tr('确认使用当前输入资料修改此订单？24小时内只能修改一次。')))return;const x=await api('correct',{orderId:order.orderId,a:payload(a),b:payload(b),locale});if(!x.ok){msg(x.data.error);return;}await refresh();status.textContent=tr('出生资料已修改。');}
 $('zh-license-form').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;const key=e.currentTarget.elements.key;const submit=e.currentTarget.querySelector('button');submit.disabled=true;status.textContent=tr('正在核实购买…');const out=await api('license',{key:key.value,product:questionCategory(topic.value),topic:topic.value,locale,a:payload(a),b:payload(b)});busy=false;submit.disabled=false;if(!out.ok||!out.data.order){msg(out.data.error);return;}key.value='';clearCheckoutDraft();const order=out.data.order;await refresh();status.textContent=tr('授权已验证。')+(a&&order.aKey!==chartKey(a)?tr('此授权绑定的是此前购买的命盘：')+orderLabel(order):'');openPaid(order,order.collections.includes(questionCategory(topic.value))?questionCategory(topic.value):order.collections[0]);});
 {const returned=new URLSearchParams(location.search).get('unlock')==='1';if(returned){track('gumroad_return');$('zh-license').scrollIntoView();}const note=el('p',tr('购买恢复资料仅在你选择保存时留在当前设备，30分钟内可用；验证成功、手动删除或过期后再次访问时清除。不保存支付信息或授权码。'),'reading-note');$('zh-license').append(note);if(returned||!initial)offerCheckoutResume(returned);}
+// ---- Free detail chapters and ads (Adsterra; see /v2/ads-config.mjs and /v2/app.mjs) ----
+// Every chapter that is not about timing opens free; a Direct Link ad may open once in a new tab first.
+// Ads never show in the purchase panel or a paid report, or for a visitor with a purchase on this device.
+const adsOn=()=>!orders.length;
+const adSrc=x=>{const v=String(x||'').trim().replace(/^\/\//,'https://');return /^https:\/\/[A-Za-z0-9.-]+\/[A-Za-z0-9_.\/-]+$/.test(v)?v:'';};
+function adSlot(kind){
+ if(!adsOn())return null;const conf=ADS[kind]||{},src=adSrc(conf.script);if(!src)return null;
+ const box=el('aside',null,'ad-slot ad-'+kind),f=el('iframe'),q=new URLSearchParams({kind,src});
+ if(kind==='banner'){q.set('w',String(conf.width||320));q.set('h',String(conf.height||50));}
+ if(new URLSearchParams(location.search).get('ads')==='diagnose')q.set('diag','1');
+ f.src='/ads/frame.html#'+q;f.title=tr('广告');
+ f.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
+ f.setAttribute('referrerpolicy','strict-origin-when-cross-origin');f.setAttribute('loading','lazy');
+ f.width=kind==='banner'?String(conf.width||320):'100%';f.height=String(kind==='banner'?(conf.height||50):(conf.height||300));
+ box.append(el('span',tr('广告'),'ad-label'),f);return box;
+}
+let smartlinkAt=0;
+function smartlinkDue(){const url=String(ADS.smartlink||'').trim();if(!adsOn()||!/^https:\/\/\S+$/.test(url))return '';return Date.now()-smartlinkAt>=Math.max(0,Number(ADS.smartlinkEveryMinutes)||0)*60000?url:'';}
+function extrasCard(r){
+ const titles=freeLockedTitles(r.topic,r.locked,locale);if(!titles.length)return null;
+ const box=el('section',null,'free-extras'),ol=el('ol',null,'extra-chapters');for(const t of titles)ol.append(el('li',t));
+ const due=smartlinkDue(),open=el('button',tr(due?'展开详细解读 · 看一次广告':'展开详细解读'),'primary extra-open');open.type='button';
+ const note=el('p',null,'field-help');note.setAttribute('role','status');
+ box.append(el('p',tr('免费详细解读'),'eyebrow'),el('h5',tr('接下来，是老师单独说给你听的话')),ol,open);
+ if(due)box.append(el('p',tr('点击后会在新标签页打开一次广告，解读直接在本页展开。'),'field-help'));
+ box.append(el('p',tr('只有看“时机”的章节留在深度报告中，其余免费开放。'),'reading-note'),note);
+ open.addEventListener('click',async()=>{
+  const url=smartlinkDue();if(url){smartlinkAt=Date.now();try{window.open(url,'_blank','noopener')}catch{}}
+  if(!a)return;open.disabled=true;note.textContent=tr('正在展开…');
+  const out=await api('more',{topic:r.topic,locale,a:payload(a),b:payload(b)});
+  if(!out.ok||!Array.isArray(out.data.sections)||!out.data.sections.length){open.disabled=false;note.textContent=tr('暂时无法打开，请稍后再试。');return;}
+  track('extra_open',r.collection);
+  box.replaceChildren(el('p',tr('免费详细解读'),'eyebrow'),...out.data.sections.map(chapter));
+  const ad=adSlot('banner');if(ad)box.append(ad);
+ });
+ return box;
+}
+
 refresh();

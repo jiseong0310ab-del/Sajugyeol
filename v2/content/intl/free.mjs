@@ -53,7 +53,8 @@ export function makeLibrary(T){
   return T.opening(f.dayMaster.stem,f.season,g,T.COLLECTION_OPEN[collection]?.[g]||'');
  }
  function portrait(day,other=false){
-  const i=sexagenary(day.s,day.b);if(i<0)return null;const [image,body]=T.ILJU[i];
+  // [image, reading for you, neutral story]: the other person in a pair reading gets the neutral story.
+  const i=sexagenary(day.s,day.b);if(i<0)return null;const [image,mine,neutral]=T.ILJU[i];const body=other&&neutral?neutral:mine;
   return {title:T.portraitTitle(day.s,day.b,image),body,evidence:L.dayPillar+' '+STEM_CHAR[day.s]+BRANCH_CHAR[day.b]};
  }
 
