@@ -364,6 +364,7 @@ test('detail chapters API: same origin, known topic, valid chart; free chapters 
 test('detail chapters open in the free reading; ads only when configured, sandboxed, never for buyers',async()=>{
  const saved=JSON.parse(JSON.stringify(ADS));
  try{
+  Object.assign(ADS,{smartlink:'',native:{script:'',height:300},banner:{script:'',width:320,height:50}});
   for(const locale of locales){
    // No ad codes: the chapters open with no ad at all.
    let {nodes,calls,submit,context}=boot(locale);await settle();const opened=[];context.window.open=(...x)=>opened.push(x);
@@ -379,7 +380,7 @@ test('detail chapters open in the free reading; ads only when configured, sandbo
    for(const t of all(card,n=>n.tagName==='h5').map(n=>n.textContent))assert.ok(!all(panel,n=>n.className==='sealed-chapters').flatMap(o=>o.children.map(li=>li.textContent)).includes(t),locale+' '+t);
   }
   // With ad codes: one native slot in the reading, the Direct Link once per click window, a banner under the chapters.
-  Object.assign(ADS,{smartlink:'https://ads.example/go?key=1',smartlinkEveryMinutes:30,native:{script:'//pl1.ads.example/abc123/invoke.js',height:300},banner:{script:'https://www.ads.example/def456/invoke.js',width:320,height:50}});
+  Object.assign(ADS,{smartlink:'https://ads.example/go?key=1',smartlinkEveryMinutes:30,native:{script:'//pl1.ads.example/abc123/invoke.js',height:300},banner:{script:'https://ads.example/22/def456',width:320,height:50}});
   let {nodes,submit,context}=boot('ko');await settle();const opened=[];context.window.open=(...x)=>opened.push(x);
   submit(0,0);await settle();await settle();
   const result=nodes.get('result'),frames=all(result,n=>n.tagName==='iframe');
@@ -406,4 +407,19 @@ test('ad frame: own strict headers, no access to the site page',()=>{
  assert.ok(headers.slice(0,headers.indexOf('/ads/*')).includes("frame-ancestors 'none'"),'site pages still refuse framing');
  assert.match(frame,/location\.hash/);assert.doesNotMatch(frame,/localStorage|document\.cookie|parent\.|top\./);
  assert.doesNotMatch(read('.assetsignore'),/^ads/m);
+});
+
+test('ad frame finds the unit key in both Adsterra code shapes',()=>{
+ const frame=read('ads/frame.html'),script=frame.slice(frame.indexOf('<script>')+8,frame.indexOf('</script>'));
+ const run=hash=>{const made=[];const document={body:{appendChild:n=>made.push(n)},createElement:t=>({tagName:t,attrs:{},setAttribute(k,v){this.attrs[k]=v}})};const window={};
+  vm.runInNewContext(script,{location:{hash},URLSearchParams,document,window,Math,Number});return {made,window};};
+ const native=run('#'+new URLSearchParams({kind:'native',src:'https://bauval.org/21/fb34054616d93f7edc5e6cd8d15fcbfe'}));
+ assert.equal(native.made[0].src,'https://bauval.org/21/fb34054616d93f7edc5e6cd8d15fcbfe');assert.equal(native.made[1].id,'container-fb34054616d93f7edc5e6cd8d15fcbfe');
+ const older=run('#'+new URLSearchParams({kind:'native',src:'https://pl1.example.com/abc123/invoke.js'}));assert.equal(older.made[1].id,'container-abc123');
+ const banner=run('#'+new URLSearchParams({kind:'banner',src:'https://bauval.org/22/19659337628ae222da1ef4fce8012505',w:'320',h:'50'}));
+ assert.deepEqual(JSON.parse(JSON.stringify(banner.window.atOptions)),{key:'19659337628ae222da1ef4fce8012505',format:'iframe',height:50,width:320,params:{}});
+ assert.equal(run('#'+new URLSearchParams({kind:'native',src:'javascript:alert(1)'})).made.length,0);
+ // The configured codes are well-formed.
+ for(const x of [ADS.native.script,ADS.banner.script])assert.match(x,/^https:\/\/[A-Za-z0-9.-]+\/[A-Za-z0-9_.\/-]+$/);
+ assert.match(ADS.smartlink,/^https:\/\/\S+$/);
 });
