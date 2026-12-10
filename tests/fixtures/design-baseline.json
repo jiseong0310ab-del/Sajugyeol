@@ -1,0 +1,1227 @@
+{
+  "base": "7a6b141471859b4ef1fde02be13114cb89dc7c96",
+  "tree": "8bf5f37df171368d56a10681e656a38273d2e168",
+  "styles": [
+    {
+      "path": "v2/style.css",
+      "sha": "f9a2c19c9070c2696ab1698f47df7ff935c2f557",
+      "size": 32214
+    },
+    {
+      "path": "zh/style.css",
+      "sha": "a93e42765ce3b009bb436a4a8271e47a581a755b",
+      "size": 3977
+    }
+  ],
+  "art": [
+    "v2/art/career.svg",
+    "v2/art/future.svg",
+    "v2/art/hero.svg",
+    "v2/art/love.svg",
+    "v2/art/relationships.svg",
+    "v2/art/self.svg",
+    "v2/art/wealth.svg"
+  ],
+  "protectedFiles": [
+    {
+      "path": ".assetsignore",
+      "sha": "00829090bfd27fa3b07816c1694ca35d1eb25c25"
+    },
+    {
+      "path": ".github/workflows/quality.yml",
+      "sha": "6f0410b78270cd9022c5b5960bbdf6f7a7f208a4"
+    },
+    {
+      "path": ".gitignore",
+      "sha": "fb97ffdaf49e6cf74220775913ed43bfe844c697"
+    },
+    {
+      "path": "GLOBAL_LAUNCH_PLAN.md",
+      "sha": "26a594eef00be149a1015bf10f44093cd76ab704"
+    },
+    {
+      "path": "LAUNCH_READINESS.md",
+      "sha": "bcbfe547c3dc87ca6294a0f2a10d2456fcc75fc4"
+    },
+    {
+      "path": "README.md",
+      "sha": "fa4eba5ac29eea3c5284363c9dedf9521dd09a84"
+    },
+    {
+      "path": "V2_CONTENT_RECIPES.md",
+      "sha": "ea727bcd12b2790ce6442eff985dae0c1c0bd1ab"
+    },
+    {
+      "path": "V2_REBUILD_PLAN.md",
+      "sha": "0f84e9c0bcafeb60f8fdea90df685f65ce510369"
+    },
+    {
+      "path": "_headers",
+      "sha": "44c854245e94f22893368a5fc9ce4367f8d3466e"
+    },
+    {
+      "path": "_redirects",
+      "sha": "e014780a2c27c00a336176d16b941538f3964ec8"
+    },
+    {
+      "path": "_worker.js",
+      "sha": "2faca503f602650204cb7408a38d0aaf55a92029"
+    },
+    {
+      "path": "ads/frame.html",
+      "sha": "4b2675780af70db06aca80e702928b55ef65e4f6"
+    },
+    {
+      "path": "apple-touch-icon.png",
+      "sha": "a34221ca0ed143f62e59fe5badcae0e8aa4de41f"
+    },
+    {
+      "path": "docs/premium-rebuild/DOSA-VOICE.md",
+      "sha": "5911a89dcda272c8bba20939006d52c509ecd90d"
+    },
+    {
+      "path": "docs/premium-rebuild/P01-B.md",
+      "sha": "6f07537f14310a8fcdb1d14aa704294cdf6f50f0"
+    },
+    {
+      "path": "docs/premium-rebuild/P01.md",
+      "sha": "578c69f09d40ed8fd3200a05962e8e21d802b0f5"
+    },
+    {
+      "path": "docs/premium-rebuild/P02-A.md",
+      "sha": "a4a7595b2b52948ba447cc265c89f79df479ae4e"
+    },
+    {
+      "path": "docs/premium-rebuild/P02-B.md",
+      "sha": "298e01829a2c8c9fc54ca7111f45fa15002b7338"
+    },
+    {
+      "path": "docs/premium-rebuild/P03-A.md",
+      "sha": "f35aeda3ceca36d6cef1bc9971fede05c268bb95"
+    },
+    {
+      "path": "docs/premium-rebuild/P03-B.md",
+      "sha": "3de6af2fa0478bf3372b6461c628fd27231c5544"
+    },
+    {
+      "path": "docs/premium-rebuild/P04-A.md",
+      "sha": "762b16302b0f6dacef5203ac2529a9493834875e"
+    },
+    {
+      "path": "docs/premium-rebuild/P04-B.md",
+      "sha": "8045602a4610b8e066eb7d27b72cdc17347b6129"
+    },
+    {
+      "path": "docs/premium-rebuild/P04-C.md",
+      "sha": "2349966a3f9b755b1b5953942a911114f2c0a77d"
+    },
+    {
+      "path": "en/index.html",
+      "sha": "c4c5e1a223715943f15c41d4b50076877ab5f8b1"
+    },
+    {
+      "path": "en/q/abroad/index.html",
+      "sha": "7f2d172f858b389d3eac9b014829a7b736f86df1"
+    },
+    {
+      "path": "en/q/annual/index.html",
+      "sha": "2583f5635a101b0e7e95fc36ed68cbcc38134c37"
+    },
+    {
+      "path": "en/q/attraction/index.html",
+      "sha": "5144ec0af2bee954713739a86941186709b8ca60"
+    },
+    {
+      "path": "en/q/boundaries/index.html",
+      "sha": "5edee82f9e50b17ba7524a9dbfb2186e3410f16b"
+    },
+    {
+      "path": "en/q/breakups/index.html",
+      "sha": "5b2e326d30b6b1dd679cd66e3143116834a73b9e"
+    },
+    {
+      "path": "en/q/business-partner/index.html",
+      "sha": "fd84f47c8d3737f92f5a463d9a7487301d64f594"
+    },
+    {
+      "path": "en/q/couple/index.html",
+      "sha": "37157f2f0e1e0875c6710060123bde9320bf7127"
+    },
+    {
+      "path": "en/q/crush/index.html",
+      "sha": "4c5079ce6d2c50afc5d589ffdd798a7f4fbc3d39"
+    },
+    {
+      "path": "en/q/decade/index.html",
+      "sha": "57ae86232ef9d96f6116d145ff342fcb086746cd"
+    },
+    {
+      "path": "en/q/entrepreneur/index.html",
+      "sha": "f1bb4209467acfd2e0b7b6b0881b37d2ef053b34"
+    },
+    {
+      "path": "en/q/family/index.html",
+      "sha": "ed757f8e71d006c0b853767d3860c6da29d7ffa4"
+    },
+    {
+      "path": "en/q/friends/index.html",
+      "sha": "76bb2a94464c8a95279ee62ba9779c98a661bbde"
+    },
+    {
+      "path": "en/q/independence/index.html",
+      "sha": "79c2aea3ad63faabb6009a7b50a67bed35484ad6"
+    },
+    {
+      "path": "en/q/job-change/index.html",
+      "sha": "308c2d237e810885bb4c4040967e7fb3dbb8c1b2"
+    },
+    {
+      "path": "en/q/later-life/index.html",
+      "sha": "ceab8f42d9c3451a108e282dbc8196a6b3db7540"
+    },
+    {
+      "path": "en/q/leadership/index.html",
+      "sha": "902b5b5119459ad79bcf8f9ff622a7ccb853209b"
+    },
+    {
+      "path": "en/q/learning/index.html",
+      "sha": "6c1b730643a856526004fd19ff88016746f38b77"
+    },
+    {
+      "path": "en/q/lifetime/index.html",
+      "sha": "2f1dd91e2db4d5eca31340d654b85182a76ba73e"
+    },
+    {
+      "path": "en/q/marriage/index.html",
+      "sha": "6fc3ef1ebfb85713afb724f6d0efbe2644a3d68e"
+    },
+    {
+      "path": "en/q/next-love/index.html",
+      "sha": "38e14d796de82c502b904966f0d2fafd59c92b89"
+    },
+    {
+      "path": "en/q/partner/index.html",
+      "sha": "22a5944cfe0965266736ac98ed7b3306a53ed6be"
+    },
+    {
+      "path": "en/q/personality/index.html",
+      "sha": "8258d18e22c9f5d171ede9a89689c208206dc523"
+    },
+    {
+      "path": "en/q/purpose/index.html",
+      "sha": "6d77c757a82f38f6d5663cfff4e7d80b01777eef"
+    },
+    {
+      "path": "en/q/reconnection/index.html",
+      "sha": "f39532352d806004b5cac1d7b61b763cbce06c0a"
+    },
+    {
+      "path": "en/q/saving/index.html",
+      "sha": "ca0d07cd4759b6d945981de8a6aa73c87154c902"
+    },
+    {
+      "path": "en/q/soulmate/index.html",
+      "sha": "379b45ad0ec8d1b0d9a91951cc8f8ff0f1d9b08e"
+    },
+    {
+      "path": "en/q/success/index.html",
+      "sha": "47efa861a6020a282ad72736d66bdce057c1baf8"
+    },
+    {
+      "path": "en/q/talent/index.html",
+      "sha": "8cefce010584ec87051a0c961407232f21271f8a"
+    },
+    {
+      "path": "en/q/turning-points/index.html",
+      "sha": "0c02daa26f8b96a5d98474849993616b9e2ffb63"
+    },
+    {
+      "path": "en/q/two-lives/index.html",
+      "sha": "818cff27949c343f13d41f9c1f8d3c50c7647142"
+    },
+    {
+      "path": "en/q/vocation/index.html",
+      "sha": "2e6f22c8decf930ce6e4e53ae00c370ac8c739da"
+    },
+    {
+      "path": "en/q/wealth-flow/index.html",
+      "sha": "b998bf230aa9ba85f984b81ec866474b18154017"
+    },
+    {
+      "path": "favicon.ico",
+      "sha": "46aaec5dd451ae97300c33d46cfeb2f5072a4c58"
+    },
+    {
+      "path": "favicon.svg",
+      "sha": "69509c7a765e6404b9d24810fb7e44fad55f6da0"
+    },
+    {
+      "path": "global-calendar-data.js",
+      "sha": "a0254d3a78c8f18d766179515fc09bc2f8250a15"
+    },
+    {
+      "path": "global-saju.js",
+      "sha": "b146b5095e32071c8bb57184ded7b9bbc0dc709b"
+    },
+    {
+      "path": "google4c25c28936d41843.html",
+      "sha": "63fc64af7915f8f267eecf872c7b6f995f322d93"
+    },
+    {
+      "path": "index.html",
+      "sha": "645fab22a20d597bff15a39d06d0ad635ca9d5be"
+    },
+    {
+      "path": "ja/index.html",
+      "sha": "aa4b0d6ac4fb1123b5c1f8acd66c48b53bd38fcb"
+    },
+    {
+      "path": "ja/q/abroad/index.html",
+      "sha": "25bbea88aedaf85fad2959173229d6b46045382c"
+    },
+    {
+      "path": "ja/q/annual/index.html",
+      "sha": "90765ddc49a2a5e92c3fea9680854b5e8574534a"
+    },
+    {
+      "path": "ja/q/attraction/index.html",
+      "sha": "ca9037cde0e3ffedf371a5a81a487a64b79d642b"
+    },
+    {
+      "path": "ja/q/boundaries/index.html",
+      "sha": "5cd5718499f7b8e108a4893b0884ebff23e7acb5"
+    },
+    {
+      "path": "ja/q/breakups/index.html",
+      "sha": "4a1345edc8eb6f859d50ba08ca47d74de5d5bdf4"
+    },
+    {
+      "path": "ja/q/business-partner/index.html",
+      "sha": "da49bb6e069ead02376dae5a364a8aa18ceadd80"
+    },
+    {
+      "path": "ja/q/couple/index.html",
+      "sha": "eccaebe012d7d6c2bae23244db594fac4844cdb1"
+    },
+    {
+      "path": "ja/q/crush/index.html",
+      "sha": "d173137ddc1675077c97a0b9c301100d8d91c776"
+    },
+    {
+      "path": "ja/q/decade/index.html",
+      "sha": "e92f46d2e7f92efccddd3e62e43859281219c30e"
+    },
+    {
+      "path": "ja/q/entrepreneur/index.html",
+      "sha": "3eecb152efd78387f12c48726b921cc40523263b"
+    },
+    {
+      "path": "ja/q/family/index.html",
+      "sha": "6b7c8ae3f85494d9794b44b08735bc8b61f12cd7"
+    },
+    {
+      "path": "ja/q/friends/index.html",
+      "sha": "ace3fc22f9d29387a20adaaaeec5c4e7958a4b82"
+    },
+    {
+      "path": "ja/q/independence/index.html",
+      "sha": "9951387751c41109c1d0a253b1b66c4d62780f9b"
+    },
+    {
+      "path": "ja/q/job-change/index.html",
+      "sha": "f062bf384dd3bb91744832d6e549d3fb38c948c5"
+    },
+    {
+      "path": "ja/q/later-life/index.html",
+      "sha": "6c3264188e8def913c6583a70b517fe18720e1d7"
+    },
+    {
+      "path": "ja/q/leadership/index.html",
+      "sha": "8809d86f893919dfebe60ce2fa2944b38e2421e8"
+    },
+    {
+      "path": "ja/q/learning/index.html",
+      "sha": "6bae6f321c7cab70628eacc3ea9e55bec3c2b10e"
+    },
+    {
+      "path": "ja/q/lifetime/index.html",
+      "sha": "7ff838d094911e8691a44b6becaa3d792e78f75a"
+    },
+    {
+      "path": "ja/q/marriage/index.html",
+      "sha": "501339e48c175542f16987313967ed159b6e54db"
+    },
+    {
+      "path": "ja/q/next-love/index.html",
+      "sha": "58181e753f3789a0fe140c03ae0f2d67de95adc2"
+    },
+    {
+      "path": "ja/q/partner/index.html",
+      "sha": "b9ec551a31a2edbe1310aeea278e51b27b66b5a9"
+    },
+    {
+      "path": "ja/q/personality/index.html",
+      "sha": "14cf2e6659d68d7581ab37aa3b201a0513dc4609"
+    },
+    {
+      "path": "ja/q/purpose/index.html",
+      "sha": "7af2a78c94f3fe15f0440cccb6f796e137506877"
+    },
+    {
+      "path": "ja/q/reconnection/index.html",
+      "sha": "3f90e5f79ee2fef554306c4359b7e4c479ceae79"
+    },
+    {
+      "path": "ja/q/saving/index.html",
+      "sha": "34bd2e0ec0895788d328175a7a5f77909cd54269"
+    },
+    {
+      "path": "ja/q/soulmate/index.html",
+      "sha": "49b81bd066fbfbf78cfc5922ee1551b3131d1d35"
+    },
+    {
+      "path": "ja/q/success/index.html",
+      "sha": "169b54dd594fb98cbd29ff188439c784b4e41242"
+    },
+    {
+      "path": "ja/q/talent/index.html",
+      "sha": "0dc604e0a298e3ba7c2457e1a8268b65e8707f2f"
+    },
+    {
+      "path": "ja/q/turning-points/index.html",
+      "sha": "e65c2ee2123813511d416a745623d3796358f7a2"
+    },
+    {
+      "path": "ja/q/two-lives/index.html",
+      "sha": "431be26a34a2735df8e03d1ab5de28e5d095579e"
+    },
+    {
+      "path": "ja/q/vocation/index.html",
+      "sha": "7ca40b73d8eda5ba12a5615520c23d03ccb1ff17"
+    },
+    {
+      "path": "ja/q/wealth-flow/index.html",
+      "sha": "f3a39842f9db7385e64f55dd222cd0edc1757d1c"
+    },
+    {
+      "path": "lunar-calendar-data.js",
+      "sha": "2aa8a6d6b15fc57a8a106f9da4c968d946efdc0b"
+    },
+    {
+      "path": "naver4a60b98b00b2a5614d985c75e3fefdd6.html",
+      "sha": "6c73232ad5ad4fc1aa4f458629cfd064d5023d23"
+    },
+    {
+      "path": "q/abroad/index.html",
+      "sha": "03d4d213cf08cad2db69d7230d0a527a04696224"
+    },
+    {
+      "path": "q/annual/index.html",
+      "sha": "242da38822cd3e96d1b1aeb27a70df20c4791aee"
+    },
+    {
+      "path": "q/attraction/index.html",
+      "sha": "9b2dc68e1ae3dcd3230436cb15bbb847ba556c44"
+    },
+    {
+      "path": "q/boundaries/index.html",
+      "sha": "23fe4aa6dc0094b23d06f0cb606f52b57cda2177"
+    },
+    {
+      "path": "q/breakups/index.html",
+      "sha": "5dac88489ebdb6b8a9af66c200c22d37f0230bfe"
+    },
+    {
+      "path": "q/business-partner/index.html",
+      "sha": "e9ba6b9db8833454d4c2683399a28f4b92cd1cff"
+    },
+    {
+      "path": "q/couple/index.html",
+      "sha": "15e1a7d50794c4e331223b73d6f825000e0d0136"
+    },
+    {
+      "path": "q/crush/index.html",
+      "sha": "2c07bdfdd480cfa4a64f9f7e052f02792b5e342b"
+    },
+    {
+      "path": "q/decade/index.html",
+      "sha": "65364411efc5d04efffae87baaad99fa905099aa"
+    },
+    {
+      "path": "q/entrepreneur/index.html",
+      "sha": "bf6858a1d3c5da59fe0c8fcb74fb3712d39b1827"
+    },
+    {
+      "path": "q/family/index.html",
+      "sha": "153e64f00bf7559fb8f872e8b2918f81f858f903"
+    },
+    {
+      "path": "q/friends/index.html",
+      "sha": "98a626bba422de81e8fcf5d4f43641c026090df1"
+    },
+    {
+      "path": "q/independence/index.html",
+      "sha": "59a126ff5af5ee8f8cacd7b6e7b141315227e343"
+    },
+    {
+      "path": "q/job-change/index.html",
+      "sha": "104fb1a071011c09b64675061cc29bcd192fb1b9"
+    },
+    {
+      "path": "q/later-life/index.html",
+      "sha": "d3d403a5496b374f748912897b77a30ecc69b9a6"
+    },
+    {
+      "path": "q/leadership/index.html",
+      "sha": "b17c7994d13adec5db81e6ad704d4df086f4f95d"
+    },
+    {
+      "path": "q/learning/index.html",
+      "sha": "7dfd849a8d6178541ef024dc89fe25cd550f3cae"
+    },
+    {
+      "path": "q/lifetime/index.html",
+      "sha": "c7410e3f1a036f64942534cd91719cb094edb761"
+    },
+    {
+      "path": "q/marriage/index.html",
+      "sha": "f16fa6f319ab9ca9d27ab14b3bef347cf3ffdec1"
+    },
+    {
+      "path": "q/next-love/index.html",
+      "sha": "4c6b65d27d959baebaa2489ea174a063d9f26b48"
+    },
+    {
+      "path": "q/partner/index.html",
+      "sha": "5a5e2b6d7ce86cd36e581f8bb19bb1a610c3f6b5"
+    },
+    {
+      "path": "q/personality/index.html",
+      "sha": "e32625a0f48a98394e29e798573a5362d319cf46"
+    },
+    {
+      "path": "q/purpose/index.html",
+      "sha": "43ae1c1ef9068246c4fe40582b669fb66ffb0117"
+    },
+    {
+      "path": "q/reconnection/index.html",
+      "sha": "48f45991e785545ccb86be58793fdecb7066e426"
+    },
+    {
+      "path": "q/saving/index.html",
+      "sha": "a9c5a48aabf818446589d528f05b5c38260cb217"
+    },
+    {
+      "path": "q/soulmate/index.html",
+      "sha": "910a796dff0ed4692b7fd20e21192ea3eb531039"
+    },
+    {
+      "path": "q/success/index.html",
+      "sha": "0a3b0c27a3e1a4ded775e722f8e27a9e896f2536"
+    },
+    {
+      "path": "q/talent/index.html",
+      "sha": "788bcd0aefefe3391033960b97bdb6339f494e46"
+    },
+    {
+      "path": "q/turning-points/index.html",
+      "sha": "5f7f96a14d4dce897d2083f0475d640afc39abb4"
+    },
+    {
+      "path": "q/two-lives/index.html",
+      "sha": "0f781745d4acfa73fd1880516157d9b023436ed2"
+    },
+    {
+      "path": "q/vocation/index.html",
+      "sha": "3fce1a05b877272cec4ea6d878950aacc6293756"
+    },
+    {
+      "path": "q/wealth-flow/index.html",
+      "sha": "006f41457d35e9ac5fafae78263a3fcba908622a"
+    },
+    {
+      "path": "robots.txt",
+      "sha": "3a7992c0c647a4899d3a31041aa624a7723ba6cf"
+    },
+    {
+      "path": "schema.sql",
+      "sha": "0d27202ce7dfca0dc669e73b688a3da9442ecf68"
+    },
+    {
+      "path": "scripts/seo-intros.mjs",
+      "sha": "f5ba1f3e846390f1cc1fcaf8f567a6fd0853dcee"
+    },
+    {
+      "path": "scripts/seo-pages.mjs",
+      "sha": "ac0b666ca6317e38b3902fefddd862c82a890cad"
+    },
+    {
+      "path": "scripts/seo-shared.mjs",
+      "sha": "b3b25dbe388d392aa6a1da9ba90a0c0c5f7f035a"
+    },
+    {
+      "path": "scripts/seo-zh.mjs",
+      "sha": "94642f539b5c209f7b296b62a3ef4cded834442c"
+    },
+    {
+      "path": "server-v2/collection-report.mjs",
+      "sha": "3fef36e664813a5d6749792f749943ef02f7b991"
+    },
+    {
+      "path": "server-v2/content/en/paid.mjs",
+      "sha": "5eb98beffa8c9f878e44d450a4fe301efa732440"
+    },
+    {
+      "path": "server-v2/content/intl/paid.mjs",
+      "sha": "60fbc0145cdba631c8b03aaaf2d9fce4d6aaa3c9"
+    },
+    {
+      "path": "server-v2/content/ja/paid.mjs",
+      "sha": "255842c53406a018416a2c04ba275ebb380d5088"
+    },
+    {
+      "path": "server-v2/content/ko/paid.mjs",
+      "sha": "d14d19200fb1003cab233cead790fb4abe0b5fa6"
+    },
+    {
+      "path": "server-v2/content/zh/paid.mjs",
+      "sha": "771364ab3398806db7dc5a12e109e295ccd3102f"
+    },
+    {
+      "path": "server-v2/love-report.mjs",
+      "sha": "db9cfac06660825ab41619be281ef348bed7c1c5"
+    },
+    {
+      "path": "server-v2/payments.mjs",
+      "sha": "50a9233fd70f4ac4b392c3c045efc602d67ef304"
+    },
+    {
+      "path": "server-v2/premium-annual-ko.mjs",
+      "sha": "0c35e910001bef4a58c7f51d35862e0480a355f6"
+    },
+    {
+      "path": "server-v2/premium-annual-planner.mjs",
+      "sha": "13e4311a23ac807e0e1581ba2dd81059bf8861b5"
+    },
+    {
+      "path": "server-v2/premium-dosa-voice-ko.mjs",
+      "sha": "3453463b81ef4965a17c8857b736db5454bf8e78"
+    },
+    {
+      "path": "server-v2/premium-engine.mjs",
+      "sha": "6ac39b62af28c5f9ad09e06cd2d177e20c10b5bb"
+    },
+    {
+      "path": "server-v2/premium-interpretation.mjs",
+      "sha": "c9723a75842e4cce0ad69202d83250e085ca68e0"
+    },
+    {
+      "path": "server-v2/premium-ko-grammar.mjs",
+      "sha": "7a60adba3facf2c582b6a8466ec3e2c9a45b9fd9"
+    },
+    {
+      "path": "server-v2/premium-long-ko.mjs",
+      "sha": "c27d7fbcaac5366d36e351fcff272f79c84df6fe"
+    },
+    {
+      "path": "server-v2/premium-long-planner.mjs",
+      "sha": "5e25247c64c374a8252455f8babc74a277b7fd76"
+    },
+    {
+      "path": "server-v2/premium-month-practice-ko.mjs",
+      "sha": "7b6a4f67517f5ce38eedc76c5122e4f0e420f33d"
+    },
+    {
+      "path": "server-v2/premium-partner-ko.mjs",
+      "sha": "50cb48c0fe94526a736280c881786e93c48ab33c"
+    },
+    {
+      "path": "server-v2/premium-planner.mjs",
+      "sha": "1d5c2ed8b2a0f059d4db1ceb58f4817dc90f48f6"
+    },
+    {
+      "path": "server-v2/premium-romance-depth-ko.mjs",
+      "sha": "529b58d7a8c1954880c293dfce82ddfe13b3a3be"
+    },
+    {
+      "path": "server-v2/premium-romance-ko.mjs",
+      "sha": "8c754dec34f7f4b57780e700f922d3528800ea4c"
+    },
+    {
+      "path": "server-v2/premium-social-depth-ko.mjs",
+      "sha": "0ddf726f7954f20f9d6b4d90a342dc7e796ae789"
+    },
+    {
+      "path": "server-v2/premium-social-ko.mjs",
+      "sha": "451b913bf5d924b6eff1336ab390f91310bed4b7"
+    },
+    {
+      "path": "server-v2/preview-api.mjs",
+      "sha": "923245e9d8ceffdafc4c8e2e0a6b84eebc1b598d"
+    },
+    {
+      "path": "share/career.png",
+      "sha": "41fda1d06ed5daae32d7bda76721a3fd13ed0513"
+    },
+    {
+      "path": "share/future.png",
+      "sha": "727943a78c7641a25619cda33152d24439431439"
+    },
+    {
+      "path": "share/home.png",
+      "sha": "e18dd990d55637fa3ea1bac07cdee0c56b619b30"
+    },
+    {
+      "path": "share/love.png",
+      "sha": "378ffc977c1635a3323e088b252db1a3047ca7da"
+    },
+    {
+      "path": "share/relationships.png",
+      "sha": "6b8c7b051f077775164adc97fb0c56ea3ffcf9e1"
+    },
+    {
+      "path": "share/self.png",
+      "sha": "6138112052506ac9384ed0f31488f5e07c497e4f"
+    },
+    {
+      "path": "share/wealth.png",
+      "sha": "3a2516c92f35fb58e97103164e7f0c3d9a1e9e42"
+    },
+    {
+      "path": "sitemap.xml",
+      "sha": "71acf71d8db96e1e873105e70de6b6dd1474bbdd"
+    },
+    {
+      "path": "tests/checkout-resume.test.mjs",
+      "sha": "18125f037e3893c34b60f6de429f4ce1026a7a6a"
+    },
+    {
+      "path": "tests/fixtures/v1-korean-pillars.json",
+      "sha": "e1147d079fa2c172a427337a10deeb26c0e31b99"
+    },
+    {
+      "path": "tests/global-birthplace-ux.test.mjs",
+      "sha": "a72f44bf2e8caa8e04b86875c2680fe9fd20dd7f"
+    },
+    {
+      "path": "tests/global-foundation.test.mjs",
+      "sha": "c079cf4de69a2662900f14c455e17b039fbe8771"
+    },
+    {
+      "path": "tests/global-international-foundation.test.mjs",
+      "sha": "fee3bb5fc61b85f8f8a53c6f817f2761a488bacc"
+    },
+    {
+      "path": "tests/google-verification-direct.test.mjs",
+      "sha": "b1447cbec77c8d01f4dae081c4ed307539803205"
+    },
+    {
+      "path": "tests/international-premium-editorial.test.mjs",
+      "sha": "9291857b05eef985db0d559d7090d1a91d5d5832"
+    },
+    {
+      "path": "tests/naver-verification-direct.test.mjs",
+      "sha": "9bfe8da9e6a03408b04fc55ad49a5d57a3b37b9e"
+    },
+    {
+      "path": "tests/operations-hardening.test.mjs",
+      "sha": "a801fc076db4fd4468765bba926b1d37b65ae8ee"
+    },
+    {
+      "path": "tests/personal-content-14cases.test.mjs",
+      "sha": "ae0bbfe41db928b1f3aac67b4c4828a499b6f9a8"
+    },
+    {
+      "path": "tests/premium-distinctiveness.test.mjs",
+      "sha": "20f703a2ac9efaf8eb9720fb489bfff12f5d06d2"
+    },
+    {
+      "path": "tests/premium-v3-annual.test.mjs",
+      "sha": "c2efa6bf127b447919a5e8a91d03b582a0b09254"
+    },
+    {
+      "path": "tests/premium-v3-depth.test.mjs",
+      "sha": "13a358ad6baefd365e8dd7ea73952b24dbd33b4e"
+    },
+    {
+      "path": "tests/premium-v3-editorial.test.mjs",
+      "sha": "44ad89d2ebb0395e16434ddcf70a9e8fe24500df"
+    },
+    {
+      "path": "tests/premium-v3-interpretation.test.mjs",
+      "sha": "55000e2fb3af522f481fab284e8dcab35bebdb90"
+    },
+    {
+      "path": "tests/premium-v3-long.test.mjs",
+      "sha": "16d9f34fb1f9eedf65914b8e6605567b6da0c823"
+    },
+    {
+      "path": "tests/premium-v3-partner.test.mjs",
+      "sha": "e8145f670d0f074ac39716672addd74cd43974f6"
+    },
+    {
+      "path": "tests/premium-v3-romance.test.mjs",
+      "sha": "9be3b2cfaefdcbde2f6dcf2d2f780227079bd10f"
+    },
+    {
+      "path": "tests/premium-v3-social.test.mjs",
+      "sha": "c54844a7ed9e0c02b794acec41517ce69d53264c"
+    },
+    {
+      "path": "tests/preview-config.test.mjs",
+      "sha": "ff63f065f367c06075354c07ff5c26cf6a66a0d8"
+    },
+    {
+      "path": "tests/request-size-and-content-security.test.mjs",
+      "sha": "2932833be22f8ee5065a59f96cb0e38222774f60"
+    },
+    {
+      "path": "tests/seo-pages.test.mjs",
+      "sha": "fcf856df2a5b1a9c83764145eaf9845f1c9b981a"
+    },
+    {
+      "path": "tests/site-polish.test.mjs",
+      "sha": "99850ae6fbb2f3529623031ff99e23e22bb33ec3"
+    },
+    {
+      "path": "tests/v1-retirement.test.mjs",
+      "sha": "811c4752defd94460860421e58045075296768c2"
+    },
+    {
+      "path": "tests/v2-all-previews.test.mjs",
+      "sha": "bb02b547ad42a82f8684c8e41e9586f7343bfc61"
+    },
+    {
+      "path": "tests/v2-birth-input.test.mjs",
+      "sha": "3d19cace370a3838c249cdccc5b35af7dc822809"
+    },
+    {
+      "path": "tests/v2-collection.test.mjs",
+      "sha": "6b2f5b816fba649ce7e539088dde58c7d02147be"
+    },
+    {
+      "path": "tests/v2-content-engine.test.mjs",
+      "sha": "c4ff3b3e276be3c74d3233b6f501ed4a68d51143"
+    },
+    {
+      "path": "tests/v2-discovery.test.mjs",
+      "sha": "b7584d356091d08c5965fdb17bce4bc3d82ccbd9"
+    },
+    {
+      "path": "tests/v2-editorial-layout.test.mjs",
+      "sha": "f0ae09a4763c73ad5148b5c7e540e190f3bba5e8"
+    },
+    {
+      "path": "tests/v2-free-first-flow.test.mjs",
+      "sha": "0a77cc554f67a4295ce5fa014a2ee799d9394e13"
+    },
+    {
+      "path": "tests/v2-korean-calc-parity.test.mjs",
+      "sha": "f02f388d8a10a04c8754ca2efb037b644664dd7f"
+    },
+    {
+      "path": "tests/v2-love-preview.test.mjs",
+      "sha": "117988f298f11cc5c78953c6b67114d45638204d"
+    },
+    {
+      "path": "tests/v2-love-report.test.mjs",
+      "sha": "69409908809872112bd36edc280e7e2893c56341"
+    },
+    {
+      "path": "tests/v2-owner-route.test.mjs",
+      "sha": "1cabc5e647c478f76c15ce719c3f35d19c74c4fd"
+    },
+    {
+      "path": "tests/v2-paid-collections.test.mjs",
+      "sha": "29d4a1cee3de4843cac02d9d35eb8adbb96243c6"
+    },
+    {
+      "path": "tests/v2-payments.test.mjs",
+      "sha": "0562ebc60021c869aead8d7cec210bc0fcac07fc"
+    },
+    {
+      "path": "tests/v2-reading-insight.test.mjs",
+      "sha": "c9d3451681ad944fad48ce34c61fb903945d6e02"
+    },
+    {
+      "path": "tests/v2-saju-core.test.mjs",
+      "sha": "450e783d5b6dcddb20130931e59a61ef26dceb4e"
+    },
+    {
+      "path": "tests/v2-sealed-offer.test.mjs",
+      "sha": "a23154c5ce9b9b2a851a5c00c1687d4c4fb17e51"
+    },
+    {
+      "path": "tests/zh-entry.test.mjs",
+      "sha": "ba102964f309343f82365df1cfeb15664ef307ac"
+    },
+    {
+      "path": "third-party/opencc-LICENSE.txt",
+      "sha": "9f7a310eb2b143dfc4b73551ea60ca17eb2b981f"
+    },
+    {
+      "path": "third-party/opencc-NOTICE.txt",
+      "sha": "b885998e2196db95ba4d56bbccacf21ab03a40e2"
+    },
+    {
+      "path": "v2/ads-config.mjs",
+      "sha": "8631054217b561086c87344e7bb8d03d4e36ea5e"
+    },
+    {
+      "path": "v2/app.mjs",
+      "sha": "8078fe6df2eb93b5d88e7102dd597eace7731856"
+    },
+    {
+      "path": "v2/catalog.mjs",
+      "sha": "b9c42ac03c7ac4c88af38a8ef28cf40bd8a2a807"
+    },
+    {
+      "path": "v2/collection-preview.mjs",
+      "sha": "312c5e3353f766a6f63b25ae098f54c7cb31b235"
+    },
+    {
+      "path": "v2/content/en/free.mjs",
+      "sha": "b68e51be7f8f9ea9d2e2f1442f34da79f9a845df"
+    },
+    {
+      "path": "v2/content/en/ilju.mjs",
+      "sha": "74b681c132a9a9d1915f3249d20890dba49a13e5"
+    },
+    {
+      "path": "v2/content/intl/free.mjs",
+      "sha": "abc357644ed3ed7d30b2964eb5aa307a9f327c39"
+    },
+    {
+      "path": "v2/content/ja/free.mjs",
+      "sha": "eeff2ee2760741eac1c22e486683784e8b9a1363"
+    },
+    {
+      "path": "v2/content/ja/ilju.mjs",
+      "sha": "5c3c6824ff181ee5228a4ce12ba9a950e22d55e3"
+    },
+    {
+      "path": "v2/content/ko/free-more.mjs",
+      "sha": "2b51f976376e67421b98ebc5935158696d698154"
+    },
+    {
+      "path": "v2/content/ko/free.mjs",
+      "sha": "ca0948e80ac573eb3eb7190bc621368b29814983"
+    },
+    {
+      "path": "v2/content/ko/ilju.mjs",
+      "sha": "0c8406bd42bdae73609fc5fb377c0a2b98f074ae"
+    },
+    {
+      "path": "v2/content/zh/catalog.mjs",
+      "sha": "c6a54c36dd8332bd593116eb4da86b6cef3aefe7"
+    },
+    {
+      "path": "v2/content/zh/free.mjs",
+      "sha": "1672e7d5c866e18d6f7dd07245b3b27fa59bb09f"
+    },
+    {
+      "path": "v2/discovery.mjs",
+      "sha": "ea3be607dcedefe43564d09fd160a10671b063cb"
+    },
+    {
+      "path": "v2/free-extras.mjs",
+      "sha": "8b58ffb24bf8173a7bd818d7431b06de298d9762"
+    },
+    {
+      "path": "v2/lang-switch.js",
+      "sha": "6754b9c1e9b7560e045b92ed69f8304eecc38694"
+    },
+    {
+      "path": "v2/love-preview.mjs",
+      "sha": "ec27e73595b0d9e6377b2d461575ec10f36da3f7"
+    },
+    {
+      "path": "v2/reading-engine.mjs",
+      "sha": "04d318193e3a5c4a8a85a7c1fda53960e4a6c458"
+    },
+    {
+      "path": "v2/reading-insight.mjs",
+      "sha": "9c482e8005bcd4c9269fa5623ad93867f8ddb820"
+    },
+    {
+      "path": "v2/saju-core.mjs",
+      "sha": "ffa760d6f435c4eee383dd2b61706383a216801f"
+    },
+    {
+      "path": "wrangler.jsonc",
+      "sha": "1d6bc9e96e842633c656502fef0af7e0930ce371"
+    },
+    {
+      "path": "zh-tw/index.html",
+      "sha": "748ae3511168bec60255ce056d29643b50b257bd"
+    },
+    {
+      "path": "zh-tw/q/abroad/index.html",
+      "sha": "c797a75fc8d2ee632ee65e47ff1b5c4e932a3afb"
+    },
+    {
+      "path": "zh-tw/q/annual/index.html",
+      "sha": "2d432e54dd2abe4def4e84650bbac879228fa5bb"
+    },
+    {
+      "path": "zh-tw/q/attraction/index.html",
+      "sha": "2435c9a3444546063cf027d406d1d6a9fc881dd8"
+    },
+    {
+      "path": "zh-tw/q/boundaries/index.html",
+      "sha": "df53b60455bf3e9c00b8e08c0ebb143919f62b6e"
+    },
+    {
+      "path": "zh-tw/q/breakups/index.html",
+      "sha": "70009ec828419bfa702cc0c32833e5b7b097775c"
+    },
+    {
+      "path": "zh-tw/q/business-partner/index.html",
+      "sha": "885b03c2e3a2e8f3baa5b9e8a1d878ceeff6f3f3"
+    },
+    {
+      "path": "zh-tw/q/couple/index.html",
+      "sha": "3ad752b43f42b123fccad86ed62fc7db6469f10e"
+    },
+    {
+      "path": "zh-tw/q/crush/index.html",
+      "sha": "f0cc5f19e62d5fe1a8252b7da2aebd2707a2ccda"
+    },
+    {
+      "path": "zh-tw/q/decade/index.html",
+      "sha": "65ac842c2941bb39b826c4a2da902297312abe56"
+    },
+    {
+      "path": "zh-tw/q/entrepreneur/index.html",
+      "sha": "a30f298e8398ea2bfbfdda6c7dc7a9a465f1424c"
+    },
+    {
+      "path": "zh-tw/q/family/index.html",
+      "sha": "67900c7666f12829b99bd8e1b2bd1a20e5ed7717"
+    },
+    {
+      "path": "zh-tw/q/friends/index.html",
+      "sha": "8c235675da3fa84ff9a15ebe607eef1ff39a6458"
+    },
+    {
+      "path": "zh-tw/q/independence/index.html",
+      "sha": "4ea63f776e21b6c9e596b58c6de8dd5e1184aa8a"
+    },
+    {
+      "path": "zh-tw/q/job-change/index.html",
+      "sha": "43ee793aeee4c49dbc8d4dc686a40f453f140c08"
+    },
+    {
+      "path": "zh-tw/q/later-life/index.html",
+      "sha": "4c0b52595b7b521a8a16d495cbad24cd95c25c88"
+    },
+    {
+      "path": "zh-tw/q/leadership/index.html",
+      "sha": "c58a6fc882280562401a41ee43d80b5826824423"
+    },
+    {
+      "path": "zh-tw/q/learning/index.html",
+      "sha": "a1a181d57b9f0312d1ace020ae9efc810e3a52d3"
+    },
+    {
+      "path": "zh-tw/q/lifetime/index.html",
+      "sha": "bc893bb581c7d1d2dd9ae50f6f76672d1c41404b"
+    },
+    {
+      "path": "zh-tw/q/marriage/index.html",
+      "sha": "f0a6c55817f7d75a3b3b32716aab7ea14cb67465"
+    },
+    {
+      "path": "zh-tw/q/next-love/index.html",
+      "sha": "5e65b5b39dde6dd2eafc6622932adb7e1f487d7a"
+    },
+    {
+      "path": "zh-tw/q/partner/index.html",
+      "sha": "9780ce06658596e6f791995ca5d0335fa88a780b"
+    },
+    {
+      "path": "zh-tw/q/personality/index.html",
+      "sha": "5f326ef3597869b264ed852cfe5cb69c21dc8b38"
+    },
+    {
+      "path": "zh-tw/q/purpose/index.html",
+      "sha": "383c2df84e78080a6fce0f9961788700d069a2a7"
+    },
+    {
+      "path": "zh-tw/q/reconnection/index.html",
+      "sha": "2a39b24d4dc2da9e23233b80f15dca33bf36abc4"
+    },
+    {
+      "path": "zh-tw/q/saving/index.html",
+      "sha": "f1ed19c5518a58f7662c1662781e5e201d2b987b"
+    },
+    {
+      "path": "zh-tw/q/soulmate/index.html",
+      "sha": "f70f3582dfffe9e7fb9208a1d81afe915ceab7db"
+    },
+    {
+      "path": "zh-tw/q/success/index.html",
+      "sha": "c2ca46d6ab63f05bb6741d8399d02bfff77785aa"
+    },
+    {
+      "path": "zh-tw/q/talent/index.html",
+      "sha": "28adadd688788be95afc3fb6a0244218b80984f6"
+    },
+    {
+      "path": "zh-tw/q/turning-points/index.html",
+      "sha": "3ddf7a1779beb62a54106c73a2ecf6aae1de2bae"
+    },
+    {
+      "path": "zh-tw/q/two-lives/index.html",
+      "sha": "4d2490801b07e79e673954ddce446400b9e48299"
+    },
+    {
+      "path": "zh-tw/q/vocation/index.html",
+      "sha": "a7ae7f371b54d0f4c7df15a98c5448c419af3bb8"
+    },
+    {
+      "path": "zh-tw/q/wealth-flow/index.html",
+      "sha": "973bfaf1300afee63c560af2566d5a49f572dc13"
+    },
+    {
+      "path": "zh/app.mjs",
+      "sha": "cfc0a4679ae0b2a6edb488fd9d26c8d1028a1511"
+    },
+    {
+      "path": "zh/chart.mjs",
+      "sha": "a6428516af58b9c12c9891628376d8c45b624431"
+    },
+    {
+      "path": "zh/index.html",
+      "sha": "5f56461a05a54eb9538378d1bfb45e27d7969f95"
+    },
+    {
+      "path": "zh/q/abroad/index.html",
+      "sha": "58f7ecdabdea1a4fb48c121e29adeb990ff83e8c"
+    },
+    {
+      "path": "zh/q/annual/index.html",
+      "sha": "6d863afc696e5ae86aa4f07e50df6e698c069685"
+    },
+    {
+      "path": "zh/q/attraction/index.html",
+      "sha": "71e92a67b3d62c84928c2bd1f2152e5ed79e5ff1"
+    },
+    {
+      "path": "zh/q/boundaries/index.html",
+      "sha": "050a74855de3cb9fd6cc3fc3c2ad2787a658f0c6"
+    },
+    {
+      "path": "zh/q/breakups/index.html",
+      "sha": "a9f529cf77ba6349784a6fffb214e1f86af8bfbf"
+    },
+    {
+      "path": "zh/q/business-partner/index.html",
+      "sha": "2b6f7932221db0831dd0d76c53193552456eb243"
+    },
+    {
+      "path": "zh/q/couple/index.html",
+      "sha": "a452a4f84c4b6f2e3cb99a66eaa5522d01f50945"
+    },
+    {
+      "path": "zh/q/crush/index.html",
+      "sha": "c5a0175c4d223c6bb4299adbd51d3ae106948cc9"
+    },
+    {
+      "path": "zh/q/decade/index.html",
+      "sha": "8066966c0ffd288118681de94d87d97fb3b6cb45"
+    },
+    {
+      "path": "zh/q/entrepreneur/index.html",
+      "sha": "baf65dbcb089bf38d5ad171582745e283e0405bc"
+    },
+    {
+      "path": "zh/q/family/index.html",
+      "sha": "b88eb8b3ad8571ef44ecb57970c37891d4ea2ceb"
+    },
+    {
+      "path": "zh/q/friends/index.html",
+      "sha": "cd766cf5733c38c2316be829e6751aecc0c7b737"
+    },
+    {
+      "path": "zh/q/independence/index.html",
+      "sha": "8746402d72f5fcb5f21d538b960e02f0c9f72208"
+    },
+    {
+      "path": "zh/q/job-change/index.html",
+      "sha": "2c680e202a5cdb858cf3feae1ea1f6387377c299"
+    },
+    {
+      "path": "zh/q/later-life/index.html",
+      "sha": "9d741f126e02c573801942f632d4a21cf40e5055"
+    },
+    {
+      "path": "zh/q/leadership/index.html",
+      "sha": "ae476782856fb10daa5dcafd7bdd787ec642da8c"
+    },
+    {
+      "path": "zh/q/learning/index.html",
+      "sha": "bd71605e513e5e650aa09c3dbfc7612c4595eedf"
+    },
+    {
+      "path": "zh/q/lifetime/index.html",
+      "sha": "52c09bcab091f65435515472c9e1e7357f2332a6"
+    },
+    {
+      "path": "zh/q/marriage/index.html",
+      "sha": "d69c47701b40ecbd55e4f16477d9c4ab5d960a22"
+    },
+    {
+      "path": "zh/q/next-love/index.html",
+      "sha": "4efa9c9db663a9fab357dfb0d3ea681af0208d14"
+    },
+    {
+      "path": "zh/q/partner/index.html",
+      "sha": "8a512d8f4021ea8548ced3b0931c012edf515d26"
+    },
+    {
+      "path": "zh/q/personality/index.html",
+      "sha": "5b20832c302c6468bef3d4d831c94d1b17a11618"
+    },
+    {
+      "path": "zh/q/purpose/index.html",
+      "sha": "b677bee96b3f6380160d6a92288113fd3b760dbb"
+    },
+    {
+      "path": "zh/q/reconnection/index.html",
+      "sha": "a03b60970a5598497e7373233e927cff5577411e"
+    },
+    {
+      "path": "zh/q/saving/index.html",
+      "sha": "29b204c2ac803b7422676e347a5e3777cb29accb"
+    },
+    {
+      "path": "zh/q/soulmate/index.html",
+      "sha": "34daf4e9ede0dc606a0ac13911c80597c6b3d707"
+    },
+    {
+      "path": "zh/q/success/index.html",
+      "sha": "f7c3a82dbc901955b7a15d642c3d0bc6bdb0697d"
+    },
+    {
+      "path": "zh/q/talent/index.html",
+      "sha": "cc23f3fb4c98e3644e8e1da70475f59c9957e22f"
+    },
+    {
+      "path": "zh/q/turning-points/index.html",
+      "sha": "57268c204496df8567caa6abc1db9b7cde0d17bb"
+    },
+    {
+      "path": "zh/q/two-lives/index.html",
+      "sha": "7b1f88606e3ed6699ca41901a836b18463abadc7"
+    },
+    {
+      "path": "zh/q/vocation/index.html",
+      "sha": "e4d27657f3caa141a08fcec46d897d7f96ab1673"
+    },
+    {
+      "path": "zh/q/wealth-flow/index.html",
+      "sha": "c5e0e7c5e6c1c5067b36a8c3c1318473f03620c5"
+    }
+  ]
+}
