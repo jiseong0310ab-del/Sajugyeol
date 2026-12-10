@@ -16,11 +16,12 @@ const TEN=[
  ['한 사람만의 감각과 깊은 이해','혼자 생각하고 회복할 시간을 존중하며 표현하지 않은 요구를 알아서 헤아리기를 기대하지 않는 편이 좋겠습니다.','신비롭게 느껴지는 부분을 자신의 상상으로 채우고 있지는 않은지'],
  ['안정적인 이해와 배움','힘든 때 곁을 내어 주는 관계를 살피되 도움을 주고받는 방식도 서로 합의해야 합니다.','위로받은 기억이 상대의 실제 연애 의사와 구분되는지']
 ];
-function portrait(row,who,mode){
+function portrait(row,who,mode,seen=new Set()){
  const x=TEN[row.stemGod],y=TEN[row.branchGod];
- const label=who+' 쪽에서 읽는 상대의 '+POS[row.pos]+' — 천간 '+TEN_GODS[row.stemGod]+', 지지 정기 '+TEN_GODS[row.branchGod];
- const body=J(TEN_GODS[row.stemGod],'은는')+' '+x[0]+'로 읽습니다. '+(mode==='marriage'?x[1]:'돌아볼 질문은 '+x[2]+'입니다.')+(row.stemGod!==row.branchGod?' 한편 지지의 '+TEN_GODS[row.branchGod]+'에는 '+y[0]+'도 놓입니다. '+(mode==='marriage'?y[1]:'가까워질수록 '+y[2]+' 살펴볼 만합니다.'):' 천간과 지지가 같은 십성으로 보이므로 이 결을 한 번 더 살펴도 좋겠습니다.');
- return label+'\n'+body;
+ const label=who+' 쪽에서 읽는 '+(who==='당신'?'상대의 ':'당신의 ')+POS[row.pos]+' — 천간 '+TEN_GODS[row.stemGod]+', 지지 정기 '+TEN_GODS[row.branchGod];
+ const body=J(TEN_GODS[row.stemGod],'은는')+' '+J(x[0],'으로로')+' 읽습니다. '+(mode==='marriage'?x[1]:'이런 질문을 떠올려 보십시오. '+x[2]+' 스스로 살펴보아도 좋겠습니다.')+(row.stemGod!==row.branchGod?' 한편 지지의 '+TEN_GODS[row.branchGod]+'에서는 '+J(y[0],'을를')+' 함께 읽습니다. '+(mode==='marriage'?y[1]:'가까워질수록 '+y[2]+' 돌아볼 만합니다.'):' 천간과 지지가 같은 십성으로 보이므로 이 결을 한 번 더 살펴도 좋겠습니다.');
+ const unique=body.split(/(?<=[.!?])\s+/).filter(t=>{if(seen.has(t))return false;seen.add(t);return true;});
+ return label+'\n'+(unique.join(' ')||'앞서 읽은 결이 이 방향에서도 보입니다.');
 }
 const rows=(model,pos)=>[model.aReadsB.find(x=>x.pos===pos),model.bReadsA.find(x=>x.pos===pos)];
 const REL={
@@ -36,7 +37,7 @@ const FIELDS={
 };
 export function marriageDepth(a,b,model){
  const [d,e]=rows(model,'day'),[m,n]=rows(model,'month');
- const two=(r,s)=>portrait(r,'당신','marriage')+'\n\n'+portrait(s,'상대','marriage');
+ const two=(r,s)=>{const seen=new Set();return portrait(r,'당신','marriage',seen)+'\n\n'+portrait(s,'상대','marriage',seen);};
  const months=model.sharedMonths.map(q=>{
   const x=q.a.monthly,y=q.b.monthly;
   return actualMonth(q.a)+'\n당신이 돌아볼 일: '+FIELDS[x.stemGroup]+' / 상대가 돌아볼 일: '+FIELDS[y.stemGroup]+'. '+(x.stemGroup===y.stemGroup?'같은 문제라도 각자 원하는 정도를 먼저 묻습니다.':'서로 다른 과제를 동시에 감당할 수 있는 일정인지 살펴봅니다.')+'\n명리의 근거 — 당신: '+local(q.a,a,'month')+' / 상대: '+local(q.b,b,'month');
@@ -49,14 +50,14 @@ export function marriageDepth(a,b,model){
 }
 export function crushDepth(a,b,model){
  const [d,e]=rows(model,'day'),[m,n]=rows(model,'month');
- const two=(r,s)=>portrait(r,'당신','crush')+'\n\n'+portrait(s,'상대','crush');
+ const two=(r,s)=>{const seen=new Set();return portrait(r,'당신','crush',seen)+'\n\n'+portrait(s,'상대','crush',seen);};
  const months=model.sharedMonths.map(q=>{
   const x=q.a.monthly,y=q.b.monthly;
-  return actualMonth(q.a)+'\n당신의 관심에서 살필 결: '+FIELDS[x.stemGroup]+'. 상대 명식의 이달 주제: '+FIELDS[y.stemGroup]+'. 이것은 상대가 어떤 답을 할지 알려 주는 말이 아닙니다.\n'+local(q.a,a,'day')+' / 상대: '+local(q.b,b,'day');
+  return actualMonth(q.a)+'\n당신의 관심에서 살필 결: '+FIELDS[x.stemGroup]+'. 상대 명식의 이달 주제: '+FIELDS[y.stemGroup]+'.\n'+local(q.a,a,'day')+' / 상대: '+local(q.b,b,'day');
  }).join('\n\n');
  return [
  S('마음이 향하는 자리와 실제 인연',two(d,e)+'\n\n마음이 먼저 움직였을 때에는 상대에 관해 이미 알고 있는 사실보다 더 많은 것을 상상하기 쉽습니다. 이 풀이에서 마음에 와 닿는 부분이 있다면 실제 대화로 확인한 것과 아직 모르는 것을 나누어 보십시오.','일주 양방향 10십성 · 일지 정기'),
  S('서로 다른 대화의 온도',two(m,n)+'\n\n연락의 길이보다 상대가 자신의 의사로 대화하고 있는지를 보십시오. 말을 잘 맞추는 사람에게 끌릴 수도 있지만, 서로 편안하게 질문하고 답할 수 있는 관계인지 확인하는 것이 먼저입니다.','월주 양방향 10십성 · 월지 정기'),
- S('2027년 마음의 열두 달',months+'\n\n앞서 고른 표현 후보 달이 아니어도 서로 원하는 때라면 대화할 수 있습니다. 반대로 달력에 표시가 있어도 거절하거나 응답하지 않는 사람에게 다시 마음을 요구하지 마십시오.','양쪽 절기 월운 12개 · 일주 교차 · 십성')
+ S('2027년 마음의 열두 달',months+'\n\n이 달력은 상대가 어떤 답을 할지 알려 주지 않습니다. 앞서 고른 표현 후보 달이 아니어도 서로 원하는 때라면 대화할 수 있습니다. 반대로 달력에 표시가 있어도 거절하거나 응답하지 않는 사람에게 다시 마음을 요구하지 마십시오.','양쪽 절기 월운 12개 · 일주 교차 · 십성')
  ];
 }

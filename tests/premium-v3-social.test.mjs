@@ -21,7 +21,7 @@ test('four social compatibility topics deliver independent chapters across 24 ca
   assert.equal(r.topics.length,7);
   for(const [id,fn] of Object.entries(render)){
    const t=r.topics.find(x=>x.id===id),direct=fn(a,b,terms),free=freeReading({topic:id,a,b,locale:'ko',terms});
-   assert.equal(direct.length,6);
+   assert.equal(direct.length,9);
    assert.ok(direct.every(s=>s.body.length>=100&&s.evidence&&!/undefined|NaN|\bnull\b/.test(s.body)));
    for(const title of free.locked)assert.ok(t.sections.some(s=>s.title===title),id+' '+title);
    for(const s of direct)assert.ok(t.sections.some(x=>x.title===s.title&&x.body===s.body),id+' '+s.title);
@@ -48,6 +48,21 @@ test('Korean particles reflect final consonants',()=>{
 test('sample diagnostics for four social products',()=>{
  for(const [i,j] of [[0,1],[3,8],[6,11]])for(const [id,fn] of Object.entries(render)){
   const c=fn(charts[i],charts[j],terms);
-  console.log('P02-B SAMPLE',i,j,id,c.length,c.reduce((n,s)=>n+s.body.length,0),c[0].body.slice(0,180));
+  console.log('P04-C SAMPLE',i,j,id,c.length,c.reduce((n,s)=>n+s.body.length,0),c[0].body.slice(0,180));
+ }
+});
+
+test('new social portraits and calendar depend on the actual chart pair',()=>{
+ const a=charts[0],b=charts[1],c=charts[4];
+ for(const [id,fn] of Object.entries(render)){
+  const x=fn(a,b,terms),y=fn(a,c,terms);
+  const depth=x.slice(-4,-1),other=y.slice(-4,-1);
+  assert.equal(depth.length,3);
+  assert.notDeepEqual(depth,other,id);
+  assert.ok(depth[0].body.includes('지지 정기'));
+  assert.equal((depth[2].body.match(/\d{4}-\d{2}-\d{2}경/g)||[]).length,12);
+  assert.ok(x.reduce((n,s)=>n+s.body.length,0)>3500,id);
+  console.log('P04-C FULL CHAPTER',id,depth[0].title,depth[0].body);
+  console.log('P04-C MONTH SAMPLE',id,depth[2].body.slice(0,450));
  }
 });
