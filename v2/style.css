@@ -178,3 +178,67 @@ p,li{text-wrap:pretty}
 .ad-slot .ad-label{display:block;font-size:11px;letter-spacing:.08em;color:var(--muted);margin-bottom:4px}
 .ad-slot iframe{border:0;max-width:100%;display:block;margin:0 auto;background:transparent}
 @media print{.ad-slot,.free-extras .extra-open{display:none}}
+
+/* DESIGN REFINEMENT D01: quiet editorial identity, homepage only.
+   Original style layer remains intact; no ad, reading or checkout layout overrides.
+   Palette is scoped to home/brand rather than global tokens. */
+.site-header .brand{font-family:"Noto Serif KR","Noto Serif JP","Songti SC","Yu Mincho",Georgia,serif;font-weight:600;letter-spacing:.10em;gap:12px}
+.site-header .brand-mark{background:#8f3835;color:#fff8eb;border-radius:2px;outline-color:#d3a19a;outline-offset:-4px;box-shadow:none}
+.site-header .brand small{font-size:9px;letter-spacing:.19em;color:#68716b}
+.site-header .language select{font-size:13px;border:1px solid #d9d3c6;border-radius:4px;padding:7px 8px;background:#fffcf6;color:#263d37;min-height:44px}
+#home,.zh-home{--home-paper:#fffcf6;--home-ink:#202b27;--home-green:#263d37;--home-rule:#d9d2c3;--home-gold:#856b45}
+#home .hero,.zh-home .hero{border-radius:7px;border:1px solid #3c5148;box-shadow:0 12px 32px #263d3710;isolation:isolate}
+#home .hero-copy,.zh-home .hero-copy{padding-top:43px;padding-bottom:41px}
+#home .hero .eyebrow,.zh-home .hero .eyebrow{font-size:10px;letter-spacing:.21em;color:#e0c89e}
+#home .hero h1,.zh-home .hero h1{font-weight:600;letter-spacing:-.045em;line-height:1.31}
+#home .hero #intro,.zh-home .hero .hero-intro{line-height:1.85;color:#e1e8dd}
+#home .hero .primary,.zh-home .hero .primary{border-radius:4px;box-shadow:none;background:#e9d8b8;color:#243b36;border:1px solid #f0e2c8}
+#home .hero .privacy,.zh-home .hero .privacy{color:#d0d9d0}
+#home .hero-art img,.zh-home .hero-art img{filter:saturate(.74)}
+#home #catalog{padding-top:42px}
+#home .section-heading{border-bottom:1px solid var(--home-rule);padding-bottom:15px;margin-bottom:18px}
+#home .section-heading .eyebrow{color:var(--home-gold);font-size:10px;letter-spacing:.19em}
+#home .section-heading h2{color:var(--home-ink);letter-spacing:-.025em;font-size:clamp(27px,3.5vw,35px)}
+#home .section-heading>p:last-child{line-height:1.7}
+#home #category-grid{gap:12px}
+#home .category{border-radius:6px;background:var(--home-paper);border-color:var(--home-rule);box-shadow:none;transition:border-color .18s,background-color .18s}
+#home .category:hover{transform:none;box-shadow:none;border-color:#a18c66;background:#fffdf8}
+#home .category-art{border-bottom:1px solid var(--home-rule);filter:saturate(.68)}
+#home .category-content{padding:17px 17px 14px}
+#home .category-kicker{font-size:11px;letter-spacing:.035em;color:#795d39;margin-bottom:6px}
+#home .category-lead{font-size:20px;line-height:1.43;color:var(--home-ink);letter-spacing:-.025em}
+#home .category-sub{font-size:13px;line-height:1.6;color:#52615a;margin:8px 0 14px}
+#home .category-foot{color:var(--home-green);border-top-color:#e0dbcf;font-size:12px;padding-top:10px}
+#home .discovery{border-radius:6px;border-color:var(--home-rule);background:var(--home-paper);padding:17px 19px}
+#home .discovery>label{color:var(--home-ink);font-weight:650}
+#home .search-line input{border-radius:4px;background:#faf7ef;border-color:#d4cdbf}
+#home .suggestion{border-radius:4px;min-height:44px;color:var(--home-green);background:#f1eee5;border-color:#d9d4c7}
+#home .suggestion:hover{background:#e8ebe2}
+#home .search-hit{border-radius:4px;border-color:var(--home-rule)}
+#home .search-hit:hover{border-color:#a18c66}
+@media(max-width:760px){
+ .site-header .brand{font-size:22px;gap:9px}
+ .site-header .brand-mark{width:34px;height:34px}
+ .site-header .language select{padding:6px 5px;font-size:12px}
+ #home .hero,.zh-home .hero{border-radius:6px}
+ #home .hero-copy,.zh-home .hero-copy{padding:27px 22px 9px}
+ #home .hero h1,.zh-home .hero h1{font-size:clamp(29px,7vw,39px);line-height:1.32}
+ #home #catalog{padding-top:30px}
+ #home .section-heading{padding-bottom:12px;margin-bottom:14px}
+ #home #category-grid{gap:9px}
+ #home .category-content{padding:12px 11px 10px}
+ #home .category-lead{font-size:16px}
+ #home .category-sub{font-size:11.5px;line-height:1.55;margin:7px 0 11px}
+ #home .category-foot{font-size:11px;padding-top:8px}
+ #home .discovery{padding:14px;margin-bottom:15px}
+}
+@media(max-width:350px){
+ .site-header .brand{font-size:19px;gap:7px}
+ .site-header .brand-mark{width:30px;height:30px;font-size:19px}
+ .site-header .brand small{font-size:8px;letter-spacing:.12em}
+ #home .hero-copy,.zh-home .hero-copy{padding:24px 16px 8px}
+ #home .category-content{padding:10px 8px}
+ #home .category-lead{font-size:15px}
+ #home .category-sub{font-size:11px}
+ #home .discovery{padding:12px}
+}
