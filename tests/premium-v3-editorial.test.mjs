@@ -19,7 +19,7 @@ test('dosa monthly manuscript has 75 authored scenarios and preserves 60 field s
   for(const title of ['연애와 인연','재물과 경제','직업과 성취','인간관계','배움과 자기 성장'])assert.equal(m.split('\n').filter(x=>x===title).length,12);
   assert.doesNotMatch(m,/점검할 것은|일간 지지의 기울기만으로 유리한 방향을 정하기 어려우므로/);
   assert.ok(m.length>10000);
-  const s=sentences(m);assert.ok(new Set(s).size/s.length>0.7);
+  const s=sentences(m),ratio=new Set(s).size/s.length;console.log('P04-B MONTH UNIQUENESS',m.length,s.length,new Set(s).size,ratio);assert.ok(ratio>0.7);
  }
 });
 test('editorial sample diagnostic: all Korean premium topics, actual rendered excerpts and lengths',()=>{
@@ -29,9 +29,9 @@ test('editorial sample diagnostic: all Korean premium topics, actual rendered ex
   for(const t of r.topics){
    const paid=t.sections.slice(3),body=paid.map(s=>s.body).join('\n');
    const s=sentences(body),unique=new Set(s).size;
-   console.log('P04-A EDITORIAL',i,t.id,body.length,s.length,unique);
+   console.log('P04-B EDITORIAL',i,t.id,body.length,s.length,unique);
    // Actual two chapter openings, sufficient for a targeted review; full manual read remains a separate gate.
-   for(const ch of paid.slice(0,2))console.log('P04-A TEXT',i,t.id,ch.title,ch.body.slice(0,400));
+   for(const ch of paid.slice(0,2))console.log('P04-B TEXT',i,t.id,ch.title,ch.body.slice(0,400));
    assert.ok(body.length>500);assert.doesNotMatch(body,/undefined|NaN|\bnull\b/);
   }
  }
