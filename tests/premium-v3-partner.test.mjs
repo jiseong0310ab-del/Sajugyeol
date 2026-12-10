@@ -18,7 +18,7 @@ test('priority is contextual and retains contradictory evidence',()=>{
 });
 test('pilot is deterministic, specific beyond the day pillar, and includes evidence',()=>{
  const first=partnerChapters(a,b),second=partnerChapters(a,c);
- assert.deepEqual(first,partnerChapters(a,b));assert.equal(first.length,6);
+ assert.deepEqual(first,partnerChapters(a,b));assert.equal(first.length,10);
  assert.notDeepEqual(first,second);
  assert.notEqual(first[2].body,second[2].body);
  assert.ok(first.every(s=>s.body.length>100&&s.evidence.length>0));

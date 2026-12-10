@@ -1,6 +1,7 @@
 // Korean pilot manuscript: one real paid topic, with contextual evidence.
 import {analyzePair} from './premium-interpretation.mjs';
 import {planPartner} from './premium-planner.mjs';
+import {datingExtraChapters} from './premium-romance-ko.mjs';
 import {STEMS,BRANCHES,TEN_GODS} from '../v2/saju-core.mjs';
 const S=(title,body,evidence)=>({title,body,evidence});
 const POS={year:'연주',month:'월주',day:'일주',hour:'시주'};
@@ -70,6 +71,7 @@ export function partnerChapters(a,b,terms=null){
  S('연애가 일상이 될 때',routine,[r,c].filter(Boolean).map(s=>signal(s,a,b)).join(' · ')||'월주 중심 양방향 십성'),
  S('서로에게 필요한 거리와 안정감',strength,'월령 · 지장간 · 통근 · 출생시간 확인 범위'),
  S('두 사람이 함께 지나는 2027~2031',timeline,'두 사람의 세운과 해당 연도의 대운 · 원국 교차 관계'),
- S('연인을 위한 처방',care,'두 사람의 일간 기준 십성 및 관계 유형')
+ S('연인을 위한 처방',care,'두 사람의 일간 기준 십성 및 관계 유형'),
+ ...datingExtraChapters(a,b,model)
  ];
 }
