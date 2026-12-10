@@ -110,3 +110,37 @@
  #zh-results .free-extras .extra-chapters li{border-radius:3px;background:#f1ece1;color:#263d37}
  #zh-results .free-extras .extra-open{border-radius:4px;background:#263d37}
 }
+
+/* DESIGN REFINEMENT D06: Chinese purchase and recovery controls. */
+@media screen{
+ #zh-purchase{border-radius:6px;border-color:#bbcbb9;background:#e9eee5}
+ #zh-purchase>h2{font-weight:600;color:#263d37;line-height:1.4}
+ #zh-purchase .sealed-page{background:#fffcf6;border-color:#b9a580;border-radius:4px;box-shadow:inset 0 0 0 3px #f2ebdb}
+ #zh-purchase .sealed-page h4{font:600 21px/1.5 var(--serif);color:#263d37}
+ #zh-purchase .sealed-label{color:#795d39}
+ #zh-purchase .price-option{border-radius:5px;border-color:#c6cebf;background:#fffcf6}
+ #zh-purchase .price-option.all-option{border-color:#ad9670;background:#fffaf0}
+ #zh-purchase .price-option h4{font:600 18px/1.45 var(--serif);color:#263d37}
+ #zh-purchase .price-option strong{font-size:25px;line-height:1.4;color:#263d37;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ #zh-purchase .price-option p{color:#4e5d54;line-height:1.65}
+ #zh-purchase .primary,#zh-license-form .primary{background:#263d37;border-radius:4px;color:#fff9ed}
+ #zh-license-form input:not([type=checkbox]){border-color:#bfc7b9;border-radius:4px;font-size:16px}
+}
+
+/* DESIGN REFINEMENT D07: Chinese purchased report, existing chapter structure. */
+@media screen{
+ #zh-paid{border-top:3px double #ad9670;padding-top:16px}
+ #zh-paid>h2{font:600 28px/1.4 var(--serif);color:#263d37}
+ #zh-paid>p{color:#526159}
+ #zh-paid>section.zh-chapter{border-top:1px solid #bbae93;padding-top:17px}
+ #zh-paid .zh-chapter>h2{font:600 24px/1.5 var(--serif);color:#263d37}
+ #zh-paid .zh-chapter h3{font:600 19px/1.5 var(--serif);color:#263d37}
+ #zh-paid article.zh-chapter{border-top:1px solid #d6cdbd;padding-top:12px}
+ #zh-paid .zh-body{font-size:16px;line-height:1.95;color:#202b27;white-space:pre-line;overflow-wrap:anywhere}
+ #zh-paid .reading-note{color:#526159;line-height:1.7}
+ #zh-paid .premium-toggle{border-radius:4px}
+}
+@media print{
+ #zh-paid .zh-chapter h2,#zh-paid .zh-chapter h3{break-after:avoid;color:#111}
+ #zh-paid .zh-body{white-space:pre-line;font-size:11pt;line-height:1.7;color:#111;orphans:3;widows:3}
+}

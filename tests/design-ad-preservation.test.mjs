@@ -76,7 +76,13 @@ test('free typography does not alter advertising wrappers, checkout surfaces or 
    const selectors=rule.slice(0,rule.indexOf('{')).trim().split(',');
    for(const sel of selectors)assert.ok(sel.trim().startsWith(root+' ')||sel.trim().startsWith(root+'>'),path+' '+sel);
    assert.ok(!selectors.some(s=>s.trim()===root||s.trim()===root+' .featured-reading'||s.trim()===root+' .free-extras'),path+' container geometry');
-   assert.doesNotMatch(rule.slice(rule.indexOf('{')),/\b(?:overflow(?:-x|-y)?|display|visibility|position|width|max-width|min-width|height|max-height|min-height|transform|order|z-index)\s*:/,path+' sensitive property');
+   assert.doesNotMatch(rule.slice(rule.indexOf('{')),/(?:^|[;{])\s*(?:overflow(?:-x|-y)?|display|visibility|position|width|max-width|min-width|height|max-height|min-height|transform|order|z-index)\s*:/,path+' sensitive property');
   }
  }
+});
+
+test('ad geometry guard matches property names, not typography or border suffixes',()=>{
+ const forbidden=/(?:^|[;{])\s*(?:overflow(?:-x|-y)?|display|visibility|position|width|max-width|min-width|height|max-height|min-height|transform|order|z-index)\s*:/;
+ assert.doesNotMatch('{line-height:1.9;border-width:1px;border-top-color:#aaa}',forbidden);
+ for(const property of ['height','min-height','width','max-width','overflow','overflow-x','display','visibility','position','transform','order','z-index'])assert.match('{color:#aaa; '+property+':0}',forbidden,property);
 });

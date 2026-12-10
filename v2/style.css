@@ -365,3 +365,83 @@ p,li{text-wrap:pretty}
  #result .portrait-card .reading-body{font-size:15.5px}
  #result .key-plain{font-size:14.5px}
 }
+
+/* DESIGN REFINEMENT D06: sealed manuscript and purchase surfaces.
+   Keep price card geometry, control visibility, grid layout and excerpt protection. */
+@media screen{
+ #purchase-panel{background:#e9eee5;border-color:#bbcbb9;border-radius:6px}
+ #purchase-panel>.eyebrow{color:#795d39;letter-spacing:.14em}
+ #purchase-panel h3{font-weight:600;color:#263d37;line-height:1.4}
+ #purchase-panel>.sealed-page{background:#fffcf6;border-color:#b9a580;border-radius:4px;box-shadow:inset 0 0 0 3px #f2ebdb}
+ #purchase-panel .sealed-page>.eyebrow,#purchase-panel .sealed-label{color:#795d39;letter-spacing:.09em}
+ #purchase-panel .sealed-page h4{font:600 21px/1.5 var(--serif);color:#263d37}
+ #purchase-panel .sealed-text{font-size:16px;line-height:1.9;color:#202b27}
+ #purchase-panel .sealed-note{color:#526159;line-height:1.6}
+ #purchase-panel .sealed-chapters li{background:#f2ede2;border-radius:3px}
+ #purchase-panel .offer-scope h4{color:#263d37;font-weight:650}
+ #purchase-panel .offer-q{border-radius:4px;background:#fffcf6;border-color:#d6cebc;color:#34423a}
+ #purchase-panel .offer-questions li.current .offer-q{border-color:#526e5d;background:#e7ece2;color:#263d37}
+ #purchase-panel .price-option{border-radius:5px;border-color:#c6cebf;background:#fffcf6}
+ #purchase-panel .price-option.all-option{border-color:#ad9670;background:#fffaf0}
+ #purchase-panel .price-option h4{font:600 18px/1.45 var(--serif);color:#263d37}
+ #purchase-panel .price-option strong{font-size:25px;line-height:1.4;font-variant-numeric:tabular-nums;color:#263d37;overflow-wrap:anywhere}
+ #purchase-panel .price-option p{color:#4e5d54;line-height:1.65}
+ #purchase-panel .option-badge{border-radius:3px;background:#f3e8d2;color:#795d39}
+ #purchase-panel .primary{border-radius:4px;background:#263d37;color:#fff9ed;box-shadow:none}
+ #purchase-panel .pay-form input[type=tel],#purchase-panel .restore input{border-radius:4px;border-color:#bfc7b9;font-size:16px}
+ #purchase-panel .pay-form .agree{color:#34423a;line-height:1.65}
+ #purchase-panel .pay-form .agree input{accent-color:#365849}
+ #purchase-panel .pay-error{color:#943a33}
+ #purchase-panel .restore summary{color:#365849}
+ #purchase-panel .restore .premium-toggle{border-radius:4px}
+ #result .sealed-jump{border-radius:4px;border-color:#b9a580;background:#f4efe4;color:#263d37}
+ #owned-banner{border-radius:5px;border-color:#bbcbb9}
+ #owned-banner h3{color:#263d37}
+ #owned-banner .primary,#owned-banner .premium-toggle{border-radius:4px}
+ #pay-status .recovery-code{border-radius:4px;background:#f2ede2;overflow-wrap:anywhere}
+}
+
+/* DESIGN REFINEMENT D07: long-form premium book styling.
+   Existing titles, contents links and access boundaries remain unchanged. */
+@media screen{
+ #paid-reading{border-radius:6px;border-color:#c9b99a;background:#fffcf6}
+ #paid-reading .paid-head{border-top:3px double #ad9670;border-bottom:1px solid #d9d2c4;padding-top:23px;padding-bottom:17px}
+ #paid-reading .paid-head>.eyebrow{color:#795d39;letter-spacing:.16em}
+ #paid-reading .paid-head h3{font:600 clamp(28px,4.5vw,37px)/1.35 var(--serif);color:#263d37;letter-spacing:-.02em}
+ #paid-reading .paid-subject{color:#795d39;font-size:14px;line-height:1.6}
+ #paid-reading .paid-cover{color:#526159;line-height:1.7;font-variant-numeric:tabular-nums}
+ #paid-reading .reading-opening{font-size:16px;line-height:1.9;color:#4e5d54}
+ #paid-reading .paid-head .portrait-card{background:#263d37;border-radius:5px}
+ #paid-reading .paid-head .portrait-card h5{color:#fff8eb}
+ #paid-reading .paid-head .portrait-card .reading-body{color:#ece7da;font-size:16px;line-height:1.9}
+ #paid-reading .paid-toc{border-radius:4px;border-color:#c9b99a;background:#f7f2e8}
+ #paid-reading .paid-toc h4{font:600 17px/1.5 var(--serif);color:#263d37;margin-bottom:10px}
+ #paid-reading .paid-toc ol{gap:0}
+ #paid-reading .paid-toc li{border-bottom:1px solid #e1d9c9;color:#795d39}
+ #paid-reading .paid-toc li:last-child{border-bottom:0}
+ #paid-reading .toc-link{color:#263d37;font-size:15px;line-height:1.5;min-height:44px}
+ #paid-reading .paid-topic{border-top:1px solid #bbae93}
+ #paid-reading .paid-topic>.eyebrow{color:#795d39;letter-spacing:.13em}
+ #paid-reading .paid-topic h4{font:600 clamp(23px,4vw,29px)/1.4 var(--serif);color:#263d37}
+ #paid-reading .paid-partner{color:#795d39}
+ #paid-reading .reading-headline{font-weight:600;color:#263d37;line-height:1.6}
+ #paid-reading .paid-topic h5{font:600 20px/1.5 var(--serif);color:#263d37;border-bottom:1px solid #e1d9c9;padding-bottom:7px}
+ #paid-reading .paid-topic .reading-body{font-size:17px;line-height:1.9;color:#202b27;white-space:pre-line;overflow-wrap:anywhere}
+ #paid-reading .evidence summary{color:#526159;font-size:13px;line-height:1.5}
+ #paid-reading .evidence p{color:#4e5d54;font-size:13px;line-height:1.7;white-space:pre-line}
+ #paid-reading .paid-close,#paid-reading .toc-back{color:#365849}
+ #paid-reading .print-reading{border-radius:4px}
+ #paid-reading .paid-jump-button{border-radius:4px;background:#263d37}
+}
+@media screen and (max-width:460px){
+ #paid-reading .paid-head{padding-top:17px;padding-bottom:13px}
+ #paid-reading .paid-head h3{font-size:28px}
+ #paid-reading .paid-topic .reading-body{font-size:16px;line-height:1.9}
+ #paid-reading .paid-topic h5{font-size:19px}
+}
+@media print{
+ #paid-reading .paid-head{border-top:3px double #777;border-bottom:1px solid #aaa;padding:10px 0}
+ #paid-reading .paid-topic h4,#paid-reading .paid-topic h5{break-after:avoid;color:#111}
+ #paid-reading .paid-topic .reading-body{white-space:pre-line;font-size:11pt;line-height:1.7;color:#111;orphans:3;widows:3}
+ #paid-reading .paid-cover,#paid-reading .paid-subject{color:#333}
+}
