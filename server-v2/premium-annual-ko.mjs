@@ -2,6 +2,7 @@
 import {planAnnual,DOMAINS} from './premium-annual-planner.mjs';
 import {STEMS,BRANCHES} from '../v2/saju-core.mjs';
 import {josa as J} from './premium-ko-grammar.mjs';
+import {MONTH_VOICE,SECONDARY} from './premium-dosa-voice-ko.mjs';
 const S=(title,body,evidence)=>({title,body,evidence});
 const G={peer:'비겁',output:'식상',wealth:'재성',power:'관성',resource:'인성'};
 const P={year:'연주',month:'월주',day:'일주',hour:'시주'};
@@ -64,12 +65,28 @@ const TOPIC_POS={
  relations:{year:'가족과 오래된 관계',month:'동료와 사회적인 역할',day:'가까운 사람과의 경계',hour:'미래의 약속과 지원'},
  growth:{year:'성장 환경과 기존 기준',month:'일상에서 반복하는 습관',day:'자신의 판단과 선택',hour:'장기 학습 계획'}
 };
-function reading(chart,p,ctx){
+function reading(chart,p,ctx,seen=null){
  const [scene,check,action]=COPY[p.domain][p.leading],secondary=p.secondary?BRIDGE[p.secondary]:null;
  const a=p.localCohesion||p.cohesion,b=p.localFriction||p.friction;
- const evidence=[a,b].filter(Boolean).map(s=>name(s,chart));
- const cross=a&&b?' '+J(evidence[0],'과와')+' '+J(evidence[1],'이가')+' 함께 나타납니다. '+TOPIC_POS[p.domain][b.pos]+'에서 조율과 마찰을 별개의 문제로 살피십시오.':a?' '+J(evidence[0],'은는')+' '+TOPIC_POS[p.domain][a.pos]+'을 다시 검토할 상징입니다.':b?' '+J(evidence[0],'은는')+' '+TOPIC_POS[p.domain][b.pos]+'에서 기대와 조건을 점검할 상징입니다.':' 이 분야에서 특정 교차 관계를 강조할 근거는 부족합니다.';
- return scene+' '+(secondary?'함께 고려할 주제는 '+secondary+'입니다. ':'')+cross+' '+BAL[p.balance]+' 점검할 것은 '+check+'입니다. '+action;
+ if(!ctx.monthly){
+  const links=[a,b].filter(Boolean).map(s=>name(s,chart));
+  return scene+' '+(secondary?'올해는 '+secondary+'도 함께 돌아볼 만합니다. ':'')+(links.length?'명식에서 눈여겨본 자리는 '+links.join(', ')+'입니다. ':'')+BAL[p.balance]+' '+action;
+ }
+ // Rotate genuinely different concrete scenes within each group; a new scene is
+ // preferred until all three have been read. Do not randomize the paid excerpt.
+ const key=p.domain+':'+p.leading,choices=MONTH_VOICE[p.domain][p.leading],used=seen?.get(key)||0;
+ const voice=choices[used%choices.length];if(seen)seen.set(key,used+1);
+ const localA=p.localCohesion,localB=p.localFriction;
+ const point=localB||localA;
+ let cross='';
+ if(localA&&localB)cross=' 이달에는 '+J(name(localA,chart),'과와')+' '+J(name(localB,chart),'이가')+' 함께 놓입니다. '+J(TOPIC_POS[p.domain][localB.pos],'은는')+' 서두르지 말고 조율해 보십시오.';
+ else if(point)cross=' '+J(name(point,chart),'은는')+' '+J(TOPIC_POS[p.domain][point.pos],'을를')+' 돌아보게 합니다.';
+ else if(a||b)cross=' 이달만의 뚜렷한 교차보다 올해 큰 흐름이 먼저 보입니다.';
+ const contrast=ctx.monthly.stemGroup!==ctx.monthly.branchGroup?' 월간의 '+G[ctx.monthly.stemGroup]+'과 달리 월지에는 '+G[ctx.monthly.branchGroup]+'의 주제도 놓입니다.':'';
+ const body=voice+cross+contrast+' '+(p.secondary&&p.secondary!==p.leading?SECONDARY[p.secondary]:'');
+ // Do not repeat annual balance disclaimers in all sixty blocks. The annual
+ // overview and chapter evidence preserve the limitation and the source.
+ return body.trim()+' '+(used%3===0?action:used%3===1?'스스로 물어 보십시오. '+check+'?': '이번 달에는 '+J(TOPIC_POS[p.domain][point?.pos||'month'],'을를')+' 먼저 살펴도 좋겠습니다.');
 }
 function summary(chart,ctx){
  const parts=['세운 '+pillar(ctx.annual.pillar)+'('+G[ctx.annual.stemGroup]+'·'+G[ctx.annual.branchGroup]+')'];
@@ -87,14 +104,15 @@ function focusWindow(windows,months,chart){
 }
 export function annualChapters(chart,terms=null){
  const p=planAnnual(chart,terms),s=p.model.strength,y=p.year;
- const overview='2027년 정미년은 당신의 명식과 만나는 여러 기운을 함께 읽는 한 해입니다. '+summary(chart,y)+'입니다. 월령에서 읽는 주요 계열은 '+G[s.seasonalGroup]+'이며 '+(s.ownRootPositions.length?'같은 오행의 통근이 확인된 자리는 '+s.ownRootPositions.map(x=>P[x]).join('·')+'입니다.':'알려진 기둥에서 같은 오행의 통근은 확인되지 않습니다.')+' '+(!s.stable?'출생시간에 따라 일간 지지 경향이 달라질 수 있어 해석을 한쪽으로 확정하지 않습니다.':'일간을 돕는 기운의 기울기를 보되 절대적인 신강·신약 판정으로 사용하지 않습니다.')+'\n\n'+(y.decade?'올해의 흐름은 위 대운의 장기 과제와 함께 해석합니다.':'2027년에 적용되는 대운을 확인할 수 없으므로 세운과 월운 중심으로 읽습니다.')+' 명리의 상징을 실제 사건의 확률이나 확정적인 미래와 혼동하지 마십시오.';
+ const overview='한 해를 읽을 때 먼저 살피는 것은 그 해의 기운이 당신의 타고난 결에 어떻게 닿는가입니다. 2027년 정미년을 그 눈으로 들여다보겠습니다. '+summary(chart,y)+'입니다. 월령에서 읽는 주요 계열은 '+G[s.seasonalGroup]+'이며 '+(s.ownRootPositions.length?'같은 오행의 통근이 확인된 자리는 '+s.ownRootPositions.map(x=>P[x]).join('·')+'입니다.':'알려진 기둥에서 같은 오행의 통근은 확인되지 않습니다.')+' '+(!s.stable?'출생시간에 따라 일간 지지 경향이 달라질 수 있어 해석을 한쪽으로 확정하지 않습니다.':'일간을 돕는 기운의 기울기를 보되 절대적인 신강·신약 판정으로 사용하지 않습니다.')+'\n\n'+(y.decade?'올해의 흐름은 위 대운의 장기 과제와 함께 해석합니다.':'2027년에 적용되는 대운을 확인할 수 없으므로 세운과 월운 중심으로 읽습니다.')+' 운의 흐름은 길을 비추는 등불과 같으나, 어디로 걸을지는 당신이 정할 일입니다. 이 글은 전통 명리의 풀이이지 미래를 확정하는 예언은 아닙니다.';
  const fields=DOMAINS.map(d=>D[d]+'\n'+reading(chart,y.domains[d],y)).join('\n\n');
- const monthly=p.months.map(m=>monthName(m)+'\n'+summary(chart,m)+'\n\n'+DOMAINS.map(d=>D[d]+'\n'+reading(chart,m.domains[d],m)).join('\n\n')).join('\n\n');
+ const seen=new Map();
+ const monthly=p.months.map(m=>monthName(m)+'\n'+summary(chart,m)+'\n\n'+DOMAINS.map(d=>D[d]+'\n'+reading(chart,m.domains[d],m,seen)).join('\n\n')).join('\n\n');
  const windows='좋은 달과 조심할 달은 실제 행운이나 위험의 예측이 아니라, 원국과 월운의 교차 신호에 따라 조율 또는 점검의 주제를 선정한 것입니다. 근거가 부족하면 세 개를 채우지 않습니다.\n\n조율을 살필 달\n'+focusWindow(p.best,p.months,chart)+'\n\n점검을 살필 달\n'+focusWindow(p.caution,p.months,chart)+'\n\n두 종류의 신호가 공존하는 달은 어느 한 방향으로 정하지 마십시오. 계약·투자·관계 결정은 실제 상황을 우선하십시오.';
  const candidates=p.model.balance.elements;
  const colors={wood:'초록·청색, 3·8, 동쪽',fire:'붉은색·주황, 2·7, 남쪽',earth:'노랑·황토색, 5·10, 중앙',metal:'흰색·은색, 4·9, 서쪽',water:'검정·남색, 1·6, 북쪽'};
  const symbols=(candidates.length?'일간 지지 구조를 기준으로 조건부 보완 후보를 읽으면 '+candidates.map(e=>E[e]).join('·')+'입니다. 전통적인 대응 상징은 다음과 같습니다.\n'+candidates.map(e=>E[e]+' — '+colors[e]).join('\n'):'일간 지지 구조만으로 보완할 오행을 확정하기 어려워 개인 행운색이나 숫자를 임의로 지정하지 않습니다.')+'\n\n오행의 색, 숫자, 방향은 전통적 상징이며 실제 성공을 보장하지 않습니다. 조후와 격국 등 추가 판단이 필요한 용신의 확정 결과도 아닙니다.';
- const care='올해의 실천은 다섯 영역을 한꺼번에 바꾸는 일이 아니라, 중요한 한 가지를 정하고 변화가 있었는지 확인하는 일입니다.\n\n'+DOMAINS.map(d=>D[d]+': '+COPY[d][y.domains[d].leading][2]).join('\n')+'\n\n세 달마다 실제 상황을 돌아보고 우선순위를 수정하십시오. 감정서는 선택을 돌아보는 자료이며 삶의 결정을 대신하지 않습니다.';
+ const care='한 해를 잘 보낸다는 것은 모든 것을 이루는 일이 아닐지도 모릅니다. 지금 당신에게 소중한 것 하나를 지키고, 필요한 것 하나를 바꾸는 데서 시작해 보십시오.\n\n'+DOMAINS.map(d=>D[d]+': '+COPY[d][y.domains[d].leading][2]).join('\n')+'\n\n석 달에 한 번쯤 지난 시간을 돌아보십시오. 운을 기다리느라 오늘을 놓치지 않기를 바랍니다.';
  return [
  S('2027년 당신의 명식과 흐름',overview,summary(chart,y)+' · 월령·통근·출생정보 범위'),
  S('2027년 분야별 심층 운세',fields,'세운과 활성 대운의 천간·지지 십성 및 원국 교차'),

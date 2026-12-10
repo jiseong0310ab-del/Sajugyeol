@@ -39,17 +39,17 @@ const STAGE_COPY=[
 const state=({past:'이미 지난 계산 구간',current:'2027년이 포함된 계산 구간',future:'2027년 이후 계산 구간'});
 const fields=p=>[['직업',p.work],['재물',p.money],['관계',p.relations],['연애',p.love],['성장',p.growth]].map(([label,v])=>label+' — '+DOMAIN[v.domain][v.leading]+(v.secondary?' / 보조 주제: '+DOMAIN[v.domain][v.secondary]:'')).join('\n');
 function crossed(chart,a,b,context){
- if(!a&&!b)return context+'에서 특정 교차 관계를 우선할 근거는 부족합니다.';
- if(a&&b)return context+'에서는 '+J(signal(a,chart),'과와')+' '+J(signal(b,chart),'이가')+' 함께 나타납니다. 조율의 가능성과 조정이 필요한 조건을 서로 지워지는 길흉으로 보지 않습니다.';
- return context+'에서는 '+J(signal(a||b,chart),'을를')+' 참고합니다. '+(a?'서로 맞춰 볼 조건을 점검하십시오.':'기존 방식과 달라진 요구가 있는지 확인하십시오.');
+ if(!a&&!b)return context+'에서 두드러지는 합이나 마찰이 없다면 십성의 흐름을 먼저 살펴도 좋겠습니다.';
+ if(a&&b)return context+'에서는 '+J(signal(a,chart),'과와')+' '+J(signal(b,chart),'이가')+' 함께 나타납니다. 편안하게 맞는 자리와 다시 손봐야 할 자리가 따로 있다는 뜻으로 읽습니다.';
+ return context+'에서는 '+J(signal(a||b,chart),'을를')+' 참고합니다. '+(a?'잘 맞는 부분부터 차근차근 이어 가십시오.':'익숙한 방식이 지금도 맞는지 돌아보십시오.');
 }
 function yearBlock(y,chart){
  const g=y.annual.stemGroup,h=y.annual.branchGroup,stage=STAGE_COPY[y.annual.stage];
- return y.year+'년('+pillar(y.annual.pillar)+')\n'+G[g]+'·'+G[h]+' / 12운성 '+STAGES[y.annual.stage]+'\n'+PERIOD[g].theme+'라는 관점에서 읽습니다. '+(g!==h?'생활 속에서는 '+PERIOD[h].question:PERIOD[g].question)+' '+stage[1]+'\n'+(y.decade?'이 해가 속하는 '+pillar(y.decade.pillar)+' 대운의 장기 주제는 '+PERIOD[y.decade.stemGroup].theme+'입니다. ':'이 해의 대운은 확인된 계산 범위에 없으므로 세운만 읽습니다. ')+(y.transition?'대운의 연도 단위 전환 표시가 있는 해입니다. ':'')+crossed(chart,y.annualCohesion,y.annualFriction,'세운')+'\n'+fields(y.domains)+'\n'+PERIOD[g].practice;
+ return y.year+'년('+pillar(y.annual.pillar)+')\n'+G[g]+'·'+G[h]+' / 12운성 '+STAGES[y.annual.stage]+'\n'+PERIOD[g].theme+'로 읽겠습니다. '+(g!==h?'생활 속에서는 '+PERIOD[h].question:PERIOD[g].question)+' '+stage[1]+'\n'+(y.decade?'이 해가 속하는 '+pillar(y.decade.pillar)+' 대운의 장기 주제는 '+PERIOD[y.decade.stemGroup].theme+'입니다. ':'이 해에는 확인할 수 있는 대운이 없어 세운의 결만 살핍니다. ')+(y.transition?'대운의 연도 단위 전환 표시가 있는 해입니다. ':'')+crossed(chart,y.annualCohesion,y.annualFriction,'세운')+'\n'+fields(y.domains)+'\n'+PERIOD[g].practice;
 }
 function cycleBlock(c,chart){
  const g=c.stemGroup,h=c.branchGroup,stage=STAGE_COPY[c.stage];
- return '제'+(c.index+1)+'대운 · '+pillar(c.pillar)+'\n'+c.fromYear+'~'+c.toYear+'년 / 시작 나이 약 '+c.age+'세 / '+state[c.timing]+'\n'+TEN_GODS[c.stemGod]+'·'+TEN_GODS[c.branchGod]+' / 12운성 '+STAGES[c.stage]+'\n'+PERIOD[g].theme+'라는 해석을 중심에 둡니다. '+(g!==h?'지지에서는 '+PERIOD[h].theme+'라는 다른 주제를 함께 읽습니다. ':'천간과 지지가 같은 십성 계열을 이루므로 해당 주제를 두 층위에서 검토합니다. ')+stage[0]+'이라는 12운성 상징은 생물학적 나이, 건강이나 수명의 표시가 아닙니다. '+stage[1]+'\n'+crossed(chart,c.cohesion,c.friction,'대운과 원국')+'\n'+fields(c.domains)+'\n돌아볼 질문: '+PERIOD[h].question+' '+PERIOD[g].practice;
+ return '제'+(c.index+1)+'대운 · '+pillar(c.pillar)+'\n'+c.fromYear+'~'+c.toYear+'년 / 시작 나이 약 '+c.age+'세 / '+state[c.timing]+'\n'+TEN_GODS[c.stemGod]+'·'+TEN_GODS[c.branchGod]+' / 12운성 '+STAGES[c.stage]+'\n'+PERIOD[g].theme+'로 먼저 읽겠습니다. '+(g!==h?'지지에서는 '+PERIOD[h].theme+'도 잊지 말아야 할 결입니다. ':'천간과 지지가 같은 십성 계열을 이루므로 해당 주제를 두 층위에서 검토합니다. ')+stage[0]+'의 결이 더해집니다. '+stage[1]+'\n'+crossed(chart,c.cohesion,c.friction,'대운과 원국')+'\n'+fields(c.domains)+'\n돌아볼 질문: '+PERIOD[h].question+' '+PERIOD[g].practice;
 }
 export function decadeChapters(chart,terms=null){
  const p=planLongHorizon(chart,terms),first=p.years[0],last=p.years.at(-1),strength=p.model.strength;
@@ -62,7 +62,7 @@ export function decadeChapters(chart,terms=null){
  S('2027~2036 해마다의 풀이',p.years.map(y=>yearBlock(y,chart)).join('\n\n'),'세운 10년 · 양쪽 십성 · 12운성 · 원국 관계 · 5개 분야'),
  S('대운이 바뀌는 순간',transitions,'대운 시작·종료 연도 및 계산 범위'),
  S('10년을 나누어 돌아보는 질문','2027~2031년\n'+phase(firstHalf)+'\n\n2032~2036년\n'+phase(secondHalf)+'\n\n매년 실제 상황에 따라 질문의 우선순위를 고치십시오. 특정 해가 더 좋다는 순위를 매기지 않습니다.','각 해의 세운 천간 십성'),
- S('10년을 준비하는 처방','2027년의 중심 과제부터 정리하십시오. '+PERIOD[first.annual.stemGroup].practice+' 2036년의 상징적 주제는 '+PERIOD[last.annual.stemGroup].theme+'입니다. 지금부터 결과를 확정해 두기보다 현실적인 목표를 세우고 검토할 기준을 남기는 데 집중하십시오.\n\n한 해가 끝날 때 소득과 지출, 건강 관리, 업무와 관계에서 실제로 변화한 내용을 돌아보십시오. 대운이 달라지더라도 선택은 구체적인 상황과 개인의 의사에 근거해야 합니다.','첫해와 마지막 해의 세운 주제')
+ S('10년을 준비하는 처방','2027년의 중심 과제부터 정리하십시오. '+PERIOD[first.annual.stemGroup].practice+' 2036년의 상징적 주제는 '+PERIOD[last.annual.stemGroup].theme+'입니다. 먼 훗날의 결과를 미리 정해 두지 마십시오. 오늘의 작은 선택이 쌓여 당신의 길이 됩니다.\n\n한 해가 끝날 때 소득과 지출, 건강 관리, 업무와 관계에서 실제로 변화한 내용을 돌아보십시오. 대운이 달라지더라도 선택은 구체적인 상황과 개인의 의사에 근거해야 합니다.','첫해와 마지막 해의 세운 주제')
  ];
 }
 export function lifetimeChapters(chart,terms=null){
@@ -76,6 +76,6 @@ export function lifetimeChapters(chart,terms=null){
  S('아홉 대운 전체 풀이',cycles?cycles.map(c=>cycleBlock(c,chart)).join('\n\n'):missing,'전체 대운 9개 또는 계산 불가 · 천간·지지·12운성·원국 교차'),
  S('인생의 정점과 쉬어 갈 구간','이 장의 정점과 쉼은 실제 성공과 실패의 순위를 의미하지 않습니다. 12운성의 전통적 상징을 활동·정리·전환 등의 주제로 읽습니다.\n\n'+stages+'\n\n어느 구간에서도 건강이나 위험을 단정하지 않습니다. 현실에서 휴식과 활동의 균형을 조절하는 것이 중요합니다.','대운 12운성의 상징적 주제'),
  S('대운 사이의 여덟 전환',changes+'\n\n계산상 시작 연도는 근사값입니다. 지난 전환은 자신의 실제 경험과 비교하고, 미래 전환은 구체적인 목표를 점검하는 계기로만 활용하십시오.','연속 대운의 시작 연도와 십성 비교'),
- S('평생의 운을 쓰는 처방','계산된 구간이 있다면 먼저 지난 구간에서 실제로 어떤 경험을 했는지 적어 보십시오. 예상과 달랐던 일을 제외하지 않는 것이 중요합니다. '+(cycles?'첫 대운의 주제는 '+PERIOD[first.stemGroup].theme+'이며 마지막 계산 구간은 '+PERIOD[last.stemGroup].theme+'라는 상징으로 읽습니다.':'대운을 확정할 수 없는 경우에도 자신의 경험을 기록하고 앞으로의 목표를 정할 수 있습니다.')+'\n\n앞으로는 현실적으로 유지하고 싶은 생활과 바꾸고 싶은 습관을 구분하십시오. 사주를 이유로 삶의 중요한 결정을 미루거나 포기할 필요는 없습니다.','대운 계산 범위와 개인의 실천 과제')
+ S('평생의 운을 쓰는 처방','계산된 구간이 있다면 먼저 지난 구간에서 실제로 어떤 경험을 했는지 적어 보십시오. 예상과 달랐던 일을 제외하지 않는 것이 중요합니다. '+(cycles?'첫 대운의 주제는 '+PERIOD[first.stemGroup].theme+'이며 마지막 계산 구간은 '+PERIOD[last.stemGroup].theme+'라는 상징으로 읽습니다.':'대운을 확정할 수 없는 경우에도 자신의 경험을 기록하고 앞으로의 목표를 정할 수 있습니다.')+'\n\n앞으로 지켜 가고 싶은 삶과 내려놓고 싶은 습관을 가만히 떠올려 보십시오. 명식보다 소중한 것은 그 명식을 살아가는 사람입니다.','대운 계산 범위와 개인의 실천 과제')
  ];
 }
