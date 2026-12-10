@@ -1,6 +1,7 @@
 // Paid collection assembly (server-only; excluded from public assets).
 // A purchase unlocks one collection: every topic in it, for the submitted chart(s).
 import {freeReading,factsFor} from '../v2/reading-engine.mjs';
+import {partnerChapters} from './premium-partner-ko.mjs';
 import {findCategory,categories} from '../v2/catalog.mjs';
 import * as KO from './content/ko/paid.mjs';
 import * as EN from './content/en/paid.mjs';
@@ -38,7 +39,9 @@ function assemble({collection,a,b,locale,terms,partners=null}){
   if(!free)return null;
   const title=ZH_LOCALES.includes(locale)?topicTitle(q.id,locale):(q.title[locale]||q.title.ko);
   const sections=[],original=new Set();let paidFrom=null;
-  const parts=[...free.sections.map(s=>[s,false]),...paidSections(library,q.id,fa,fb,free.locked).map(s=>[s,true])];
+  // Korean partner pilot: use the actual topic partner and keep other topics/locales unchanged.
+  const premium=locale==='ko'&&q.id==='partner'&&pb?partnerChapters(a,pb,terms):paidSections(library,q.id,fa,fb,free.locked);
+  const parts=[...free.sections.map(s=>[s,false]),...premium.map(s=>[s,true])];
   for(const [section,paid] of parts){
    let body=section.body;
    const before=seen.get(body);
