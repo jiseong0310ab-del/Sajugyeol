@@ -3,7 +3,8 @@
 import {freeReading,factsFor} from '../v2/reading-engine.mjs';
 import {partnerChapters} from './premium-partner-ko.mjs';
 import {marriageChapters,crushChapters} from './premium-romance-ko.mjs';
-const KO_ROMANCE_V3={partner:partnerChapters,couple:marriageChapters,crush:crushChapters};
+import {friendChapters,familyChapters,businessChapters,twoLivesChapters} from './premium-social-ko.mjs';
+const KO_RELATIONSHIPS_V3={partner:partnerChapters,couple:marriageChapters,crush:crushChapters,friends:friendChapters,family:familyChapters,'business-partner':businessChapters,'two-lives':twoLivesChapters};
 import {findCategory,categories} from '../v2/catalog.mjs';
 import * as KO from './content/ko/paid.mjs';
 import * as EN from './content/en/paid.mjs';
@@ -41,8 +42,8 @@ function assemble({collection,a,b,locale,terms,partners=null}){
   if(!free)return null;
   const title=ZH_LOCALES.includes(locale)?topicTitle(q.id,locale):(q.title[locale]||q.title.ko);
   const sections=[],original=new Set();let paidFrom=null;
-  // Korean romance V3: preserve topic-specific partner and V2 for other topics/locales.
-  const renderV3=locale==='ko'&&pb?KO_ROMANCE_V3[q.id]:null;
+  // Korean compatibility V3: preserve topic-specific partner and V2 for other topics/locales.
+  const renderV3=locale==='ko'&&pb?KO_RELATIONSHIPS_V3[q.id]:null;
   const premium=renderV3?renderV3(a,pb,terms):paidSections(library,q.id,fa,fb,free.locked);
   const parts=[...free.sections.map(s=>[s,false]),...premium.map(s=>[s,true])];
   for(const [section,paid] of parts){

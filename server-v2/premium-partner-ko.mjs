@@ -2,6 +2,7 @@
 import {analyzePair} from './premium-interpretation.mjs';
 import {planPartner} from './premium-planner.mjs';
 import {datingExtraChapters} from './premium-romance-ko.mjs';
+import {josa as J} from './premium-ko-grammar.mjs';
 import {STEMS,BRANCHES,TEN_GODS} from '../v2/saju-core.mjs';
 const S=(title,body,evidence)=>({title,body,evidence});
 const POS={year:'연주',month:'월주',day:'일주',hour:'시주'};
@@ -49,7 +50,7 @@ function strengthText(s){
 const timeSignal=s=>((s.transit.startsWith('decade:')?'대운':s.transit.startsWith('month:')?'월운':'세운')+'과 '+POS[s.pos]+'의 '+TYPE[s.type]);
 function timeLine(who,c,p){
  const theme=LENS[c.annual.stemGroup],ground=LENS[c.annual.branchGroup];
- const frame=who+'에게는 '+GROUP[c.annual.stemGroup]+'와 '+GROUP[c.annual.branchGroup]+'의 조합이 놓입니다. '+theme.need+'에 관심을 두면서도 '+ground.need+'이라는 다른 관점도 함께 생각할 만합니다.';
+ const frame=who+'에게는 '+J(GROUP[c.annual.stemGroup],'과와')+' '+GROUP[c.annual.branchGroup]+'의 조합이 놓입니다. '+theme.need+'에 관심을 두면서도 '+J(ground.need,'으로로')+' 읽는 다른 관점도 함께 생각할 만합니다.';
  const signals=[p.cohesion,p.friction].filter(Boolean).map(timeSignal);
  const decade=c.decade?' '+PILLAR(c.decade.pillar)+' 대운의 '+GROUP[c.decade.stemGroup]+' 흐름도 함께 놓입니다.':'';
  return frame+decade+(signals.length?' '+signals.join(', ')+'을 함께 살피되 어느 한 신호만으로 실제 사건을 예언하지 않습니다.':' 직접적인 주요 교차 신호가 두드러지지 않아 구체적인 사건을 정할 근거는 부족합니다.');
@@ -58,13 +59,13 @@ export function partnerChapters(a,b,terms=null){
  const model=analyzePair(a,b,{terms}),p=planPartner(model),v=p.perspectives;
  const A=LENS[v.a.stemGroup],B=LENS[v.b.stemGroup],Ai=LENS[v.a.branchGroup],Bi=LENS[v.b.branchGroup];
  const x=p.intimacy.cohesion,y=p.intimacy.friction;
- const perspective='두 사람은 같은 관계를 서로 다른 자리에서 바라봅니다. 상대의 일간을 당신의 일간과 비교하면 '+TEN_GODS[v.a.stemGod]+'이므로 '+A.receive+'로 풉니다. 반대로 상대가 당신을 읽는 십성은 '+TEN_GODS[v.b.stemGod]+'입니다. 명리의 언어에서는 '+B.receive+'입니다.\n\n가까워졌을 때는 일지 정기도 살펴야 합니다. 당신 쪽에는 '+Ai.need+', 상대 쪽에는 '+Bi.need+'이 각각 해석의 주제가 됩니다. '+(v.a.branchGroup===v.b.branchGroup?'비슷한 기대가 있어도 표현과 타이밍은 서로 다를 수 있습니다.':'한쪽이 애정이라고 여긴 행동을 다른 쪽은 같은 의미로 받아들이지 않을 수 있습니다.')+' 실제로 무엇을 원하는지는 대화로 확인할 일입니다.';
- const attraction=(x?signal(x,a,b)+'이 친밀감의 해석에서 우선 드러납니다. '+OPEN[x.type]+' 특히 '+focus(x)+'을 살펴보면 이 상징을 일상의 관계로 옮겨 이해할 수 있습니다.':'두 명식의 주요 교차 합이 뚜렷하지 않습니다. 이것만으로 인연이 약하다고 읽지는 않습니다. 서로에게서 확인하는 '+A.need+'과 '+B.need+'에 더 주목해 보십시오.')+'\n\n'+(y?'동시에 '+signal(y,a,b)+'도 놓여 있습니다. '+FRICTION[y.type]+' 합과 마찰은 서로 지워지는 점수가 아닙니다. 접점을 느끼는 장면과 기대를 다시 맞출 장면은 다를 수 있습니다.':'친밀감 영역에 우선할 만한 주요 마찰 신호가 적습니다. 그러나 실제 갈등이 없다는 뜻은 아닙니다. 평소 각자가 편안하게 여기는 거리와 연락 방식을 알아 두십시오.');
+ const perspective='두 사람은 같은 관계를 서로 다른 자리에서 바라봅니다. 상대의 일간을 당신의 일간과 비교하면 '+TEN_GODS[v.a.stemGod]+'이며 '+J(A.receive,'으로로')+' 풉니다. 반대로 상대가 당신을 읽는 십성은 '+TEN_GODS[v.b.stemGod]+'입니다. 명리의 언어에서는 '+B.receive+'입니다.\n\n가까워졌을 때는 일지 정기도 살펴야 합니다. 당신 쪽에는 '+Ai.need+', 상대 쪽에는 '+Bi.need+'이 각각 해석의 주제가 됩니다. '+(v.a.branchGroup===v.b.branchGroup?'비슷한 기대가 있어도 표현과 타이밍은 서로 다를 수 있습니다.':'한쪽이 애정이라고 여긴 행동을 다른 쪽은 같은 의미로 받아들이지 않을 수 있습니다.')+' 실제로 무엇을 원하는지는 대화로 확인할 일입니다.';
+ const attraction=(x?signal(x,a,b)+'이 친밀감의 해석에서 우선 드러납니다. '+OPEN[x.type]+' 특히 '+J(focus(x),'을를')+' 살펴보면 이 상징을 일상의 관계로 옮겨 이해할 수 있습니다.':'두 명식의 주요 교차 합이 뚜렷하지 않습니다. 이것만으로 인연이 약하다고 읽지는 않습니다. 서로에게서 확인하는 '+J(A.need,'과와')+' '+B.need+'에 더 주목해 보십시오.')+'\n\n'+(y?'동시에 '+signal(y,a,b)+'도 놓여 있습니다. '+FRICTION[y.type]+' 합과 마찰은 서로 지워지는 점수가 아닙니다. 접점을 느끼는 장면과 기대를 다시 맞출 장면은 다를 수 있습니다.':'친밀감 영역에 우선할 만한 주요 마찰 신호가 적습니다. 그러나 실제 갈등이 없다는 뜻은 아닙니다. 평소 각자가 편안하게 여기는 거리와 연락 방식을 알아 두십시오.');
  const r=p.routine.friction,c=p.routine.cohesion;
- const routine='연애가 일상으로 들어오면 마음만큼 일정과 약속이 중요해집니다. '+(r?signal(r,a,b)+'을 생활 맥락에서 먼저 살핍니다. '+FRICTION[r.type]+' '+focus(r)+'을 이야기할 때 이를 구체적으로 확인할 수 있습니다.':'생활 맥락에서 특정 마찰을 크게 읽을 근거는 부족합니다.')+'\n\n'+(c?'한편 '+signal(c,a,b)+'은 조율의 가능성을 읽는 근거입니다. ':'조율은 명식의 합이 아니라 실제 행동으로 만들어 갈 수도 있습니다. ')+'당신의 월주 관점에서는 '+LENS[v.aRoutine.stemGroup].need+', 상대의 관점에서는 '+LENS[v.bRoutine.stemGroup].need+'이 해석의 주제가 됩니다. 서로에게 일방적으로 적용하기보다 연락, 쉬는 시간, 약속 변경 중 지금 필요한 주제 하나부터 합의하십시오.';
+ const routine='연애가 일상으로 들어오면 마음만큼 일정과 약속이 중요해집니다. '+(r?signal(r,a,b)+'을 생활 맥락에서 먼저 살핍니다. '+FRICTION[r.type]+' '+J(focus(r),'을를')+' 이야기할 때 이를 구체적으로 확인할 수 있습니다.':'생활 맥락에서 특정 마찰을 크게 읽을 근거는 부족합니다.')+'\n\n'+(c?'한편 '+signal(c,a,b)+'은 조율의 가능성을 읽는 근거입니다. ':'조율은 명식의 합이 아니라 실제 행동으로 만들어 갈 수도 있습니다. ')+'당신의 월주 관점에서는 '+LENS[v.aRoutine.stemGroup].need+', 상대의 관점에서는 '+LENS[v.bRoutine.stemGroup].need+'이 해석의 주제가 됩니다. 서로에게 일방적으로 적용하기보다 연락, 쉬는 시간, 약속 변경 중 지금 필요한 주제 하나부터 합의하십시오.';
  const strength='당신은 '+strengthText(p.strength.a)+' 상대는 '+strengthText(p.strength.b)+'\n\n'+(p.strength.a.stable&&p.strength.b.stable&&p.strength.a.leaning!==p.strength.b.leaning?'두 명식의 기울기가 다르게 나타나므로 결정을 내리는 속도와 개인 공간에 대한 기대를 별도로 확인할 만합니다. 어느 쪽이 더 강하거나 더 많이 사랑한다는 뜻은 아닙니다.':'이 기울기만으로 관계의 주도권을 정할 수는 없습니다. 함께 정할 일과 각자가 정할 일을 구별해 보십시오.')+' 일간의 지지 구조는 전통 해석의 한 기준이며 실제 성격이나 우열의 측정값은 아닙니다.';
  const timeline=p.years.map(q=>q.year+'년 · '+PILLAR(q.a.annual.pillar)+'\n'+timeLine('당신',q.a,q.primaryA)+'\n'+timeLine('상대',q.b,q.primaryB)).join('\n\n');
- const care='두 사람의 관계에 필요한 연습은 상대를 바꾸는 일이 아니라 서로 다른 의미를 확인하는 일입니다. 당신 쪽에서 조심할 장면은 '+A.risk+'이고 상대 쪽에서 살필 장면은 '+B.risk+'입니다.\n\n당신에게 권하는 방법: '+A.action+' 상대와 의논할 방법: '+B.action+' 한 주 동안 실제로 실천해 보고 서로 어떤 배려가 도움이 되었는지 확인해 보십시오. 명식은 상대가 이미 품고 있는 감정이나 관계의 결말을 확인해 주지는 않습니다.';
+ const care='두 사람의 관계에 필요한 연습은 상대를 바꾸는 일이 아니라 서로 다른 의미를 확인하는 일입니다. 당신 쪽에서 조심할 장면은 '+A.risk+'이며 상대 쪽에서 살필 장면은 '+B.risk+'입니다.\n\n당신에게 권하는 방법: '+A.action+' 상대와 의논할 방법: '+B.action+' 한 주 동안 실제로 실천해 보고 서로 어떤 배려가 도움이 되었는지 확인해 보십시오. 명식은 상대가 이미 품고 있는 감정이나 관계의 결말을 확인해 주지는 않습니다.';
  return [
  S('상대의 눈에 비친 당신',perspective,factText(v.a)+' / 상대 기준 '+factText(v.b)),
  S('서로에게 끌리는 이유와 엇갈리는 지점',attraction,[x,y].filter(Boolean).map(s=>signal(s,a,b)).join(' · ')||'두 명식의 교차 관계 및 양방향 십성'),

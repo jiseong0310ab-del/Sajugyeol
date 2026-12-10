@@ -20,6 +20,9 @@ function d1(){
  });
  return {prepare:sql=>stmt(sql),raw:db};
 }
+// Compare direct renderer with the exact solar-term input passed by the worker.
+const source=readFileSync(new URL('../_worker.js',import.meta.url),'utf8');
+const terms=JSON.parse(source.match(/const COMPAT_SOLAR_TERMS=(\{[^\n]+\});/)[1]);
 const root='https://milseo.test';
 const sha=s=>createHash('sha256').update(s).digest('hex');
 const seoulNow=()=>{const d=new Date(Date.now()+9*3600000);return d.toISOString().replace(/[-:T]/g,'').slice(0,14);};
@@ -180,9 +183,9 @@ test('compatibility: each question can be given its own partner once; the purcha
   const reading=await (await worker.fetch(post('/api/v2/reading',{orderId:pair.out.orderId,collection:'relationships',locale:'ko'},{cookie}),e)).json();
   const family=reading.topics.find(t=>t.id==='family'),lover=reading.topics.find(t=>t.id==='partner');
   assert.deepEqual(family.partner.day,mother.day);assert.equal(lover.partner,undefined);
-  const expected=paidCollection({collection:'relationships',a:chart,b:partner,partners:{family:mother},locale:'ko'});
+  const expected=paidCollection({collection:'relationships',a:chart,b:partner,partners:{family:mother},locale:'ko',terms});
   assert.deepEqual(family.sections.map(s=>s.body),expected.topics.find(t=>t.id==='family').sections.map(s=>s.body));
-  const plain=paidCollection({collection:'relationships',a:chart,b:partner,locale:'ko'});
+  const plain=paidCollection({collection:'relationships',a:chart,b:partner,locale:'ko',terms});
   assert.notDeepEqual(family.sections.map(s=>s.body),plain.topics.find(t=>t.id==='family').sections.map(s=>s.body));
   assert.deepEqual(lover.sections.map(s=>s.body),plain.topics.find(t=>t.id==='partner').sections.map(s=>s.body));
   // Only pillars and calculation inputs are stored for the new person.
