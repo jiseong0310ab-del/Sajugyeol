@@ -242,3 +242,85 @@ p,li{text-wrap:pretty}
  #home .category-sub{font-size:11px}
  #home .discovery{padding:12px}
 }
+
+/* DESIGN REFINEMENT D02: question selection and birth details.
+   Only the existing selection and birth form surfaces are targeted. */
+#detail>.detail-hero{border-radius:6px;border-color:#d6cebc;background:#fffcf6}
+#detail>.detail-hero h2{font-weight:600;line-height:1.4;letter-spacing:-.025em;color:#263d37}
+#detail>.detail-hero .eyebrow{color:#856b45;letter-spacing:.12em}
+#detail>.detail-hero img{border-radius:4px;filter:saturate(.72)}
+#detail>#topic-picker{border-radius:6px;border-color:#d6cebc;background:#fffcf6}
+#topic-picker h3,#form-stage h3{font:600 22px/1.45 var(--serif);color:#263d37}
+#topic-picker .topic-choice{min-height:52px;border-radius:4px;background:#faf7ef;border-color:#d9d2c4;font-size:14px;line-height:1.5;padding:10px 12px}
+#topic-picker .topic-choice[aria-pressed=true]{background:#e6ece3;border-color:#526e5d;color:#233e32;box-shadow:inset 3px 0 #526e5d}
+#topic-picker .topic-index{font-size:11px;font-variant-numeric:tabular-nums;color:#795d39}
+#topic-picker .topic-mark{color:#3d604d}
+#form-stage{border-radius:6px;border-color:#d6cebc;background:#fffcf6}
+#reading-form fieldset{padding:0;margin:0 0 20px;min-width:0}
+#reading-form legend{font-size:14px;letter-spacing:.02em;color:#263d37;font-weight:700;margin-bottom:10px}
+#reading-form #person-b fieldset{padding-top:15px;border-top:1px solid #d9d2c4}
+#reading-form label.field{color:#4e5d54;font-size:13px;gap:6px;margin:9px 0}
+#reading-form input:not([type=checkbox]),#reading-form select{min-height:46px;width:100%;border-radius:4px;border-color:#cfc8b9;background:#fffefa;color:#202b27;font-size:16px}
+#reading-form input:not([type=checkbox]):focus,#reading-form select:focus{border-color:#526e5d}
+#reading-form input:disabled{background:#eeebe3;color:#60665f;border-color:#ded8cb}
+#reading-form fieldset>label:not(.field){min-height:44px;color:#4e5d54;gap:9px}
+#reading-form input[type=checkbox]{width:18px;height:18px;accent-color:#365849}
+#reading-form .field-help{color:#56645b;line-height:1.65;font-size:12px}
+#reading-form .birth-grid,#reading-form .time-grid{gap:9px}
+#reading-form #read{border-radius:4px;background:#263d37;min-height:52px;font-weight:650;box-shadow:none}
+#reading-form #error{color:#943a33;line-height:1.65}
+@media(max-width:760px){
+ #detail>.detail-hero h2{font-size:clamp(23px,5.8vw,31px)}
+ #topic-picker h3,#form-stage h3{font-size:20px}
+ #topic-picker .topic-choice{font-size:13px;padding:10px 11px}
+}
+@media(max-width:350px){
+ #reading-form .birth-grid{gap:5px}
+ #reading-form .birth-grid input{padding:8px 5px}
+ #reading-form label.field{font-size:12px}
+}
+
+/* DESIGN REFINEMENT D03: natal chart and time panels.
+   Same values, order, counts and existing responsive columns. No inferred scores. */
+#result .snapshot-card{border-top:1px solid #bbae93;padding:16px 0 13px}
+#result .snapshot-card h4{font:600 19px/1.4 var(--serif);color:#263d37;margin-bottom:13px}
+#result .snapshot-card h5,#result .cycle-panel h5{font:600 15px/1.5 var(--serif);color:#263d37;margin:16px 0 10px}
+#result .pillar-grid{gap:6px}
+#result .pillar{border-radius:3px;border-color:#d7cebd;background:#fffcf6;padding:10px 3px 9px;gap:4px}
+#result .pillar-day{background:#e7ece2;border-color:#718a75;box-shadow:inset 0 3px #526e5d}
+#result .pillar>span{color:#526159;font-size:11px;line-height:1.4;letter-spacing:.03em}
+#result .pillar-symbol{font-family:"Noto Serif KR","Noto Serif JP","Songti SC","Yu Mincho",serif;font-size:30px;font-weight:600;line-height:1.24}
+#result .pillar small{font-size:11px;line-height:1.45;color:#526159}
+#result .element-chart{gap:9px}
+#result .element-row{font-size:13px;color:#34423a;font-variant-numeric:tabular-nums}
+#result .element-row>span:last-child{text-align:right;font-weight:650}
+#result .element-track{height:9px;background:#e8e1d4;border-radius:2px}
+#result .element-fill{border-radius:2px}
+#result .element-0{--element:#426c52}
+#result .element-1{--element:#a34f45}
+#result .element-2{--element:#8c692f}
+#result .element-3{--element:#686c72}
+#result .element-4{--element:#4c657c}
+#result .cycle-grid{gap:7px}
+#result .cycle-cell{border-radius:3px;background:#faf7ef;border-color:#d7cebd;padding:12px 5px}
+#result .cycle-cell>span{font-size:12px;color:#526159;font-variant-numeric:tabular-nums}
+#result .cycle-cell strong{font:600 26px/1.35 var(--serif);color:#263d37}
+#result .cycle-cell small{font-size:11px;line-height:1.5;color:#4e5d54}
+#result .chart-disclosure{border-radius:4px;background:#f4f0e7;border:1px solid #d9d2c4}
+#result .chart-disclosure summary{color:#365849;min-height:32px}
+@media(max-width:460px){
+ #result .pillar-symbol{font-size:25px}
+ #result .pillar small{font-size:10px}
+ #result .cycle-grid{gap:5px}
+ #result .cycle-cell strong{font-size:23px}
+ #result .cycle-cell small{font-size:10px}
+}
+@media(max-width:350px){
+ #result .pillar-grid{gap:4px}
+ #result .pillar{padding:9px 2px}
+ #result .pillar-symbol{font-size:23px}
+}
+@media print{
+ #result .pillar,#result .cycle-cell,#result .chart-disclosure{background:white;color:#111;box-shadow:none}
+ #result .pillar small,#result .cycle-cell small{color:#222}
+}

@@ -66,3 +66,32 @@
 .zh-main{padding:0 18px 20px}
 .zh-main .zh-panel{padding:18px}
 #zh-purchase{padding:16px}}
+
+/* DESIGN REFINEMENT D02: Chinese birth form only; checkout is outside this form. */
+#zh-form fieldset{min-width:0;padding:0;margin:0 0 18px}
+#zh-form legend{font:600 16px/1.5 var(--serif);color:#263d37;margin-bottom:8px}
+#zh-form label{color:#4e5d54;font-size:13px;gap:6px}
+#zh-form input:not([type=checkbox]),#zh-form select{min-height:46px;border-radius:4px;background:#fffefa;border-color:#cfc8b9;color:#202b27;font-size:16px}
+#zh-form input:not([type=checkbox]):focus,#zh-form select:focus{border-color:#526e5d}
+#zh-form input:disabled{background:#eeebe3;color:#60665f}
+#zh-form label:has(input[type=checkbox]){min-height:44px}
+#zh-form input[type=checkbox]{width:18px;height:18px;accent-color:#365849}
+#zh-form .primary{border-radius:4px;background:#263d37;min-height:52px}
+#zh-form #zh-error{color:#943a33;line-height:1.65}
+@media(max-width:350px){#zh-form .birth-grid{gap:5px}#zh-form .birth-grid input{padding:8px 5px}}
+
+/* DESIGN REFINEMENT D03: Chinese four-pillar and element count panels. */
+#zh-results .zh-pillars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#zh-results .zh-pillars>div{min-width:0;border-radius:3px;border:1px solid #d7cebd;background:#fffcf6;padding:10px 3px;color:#526159}
+#zh-results .zh-pillars>div:nth-child(3){background:#e7ece2;border-color:#718a75;box-shadow:inset 0 3px #526e5d}
+#zh-results .zh-pillars strong{font:600 26px/1.5 var(--serif);color:#263d37;overflow-wrap:anywhere}
+#zh-results .zh-elements{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#zh-results .zh-elements>div{min-width:0;padding:9px 3px;border-radius:3px;border:1px solid #d7cebd;background:#faf7ef;color:#34423a}
+#zh-results .zh-elements strong{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+#zh-results .zh-elements>div:nth-child(1){border-top:3px solid #426c52}
+#zh-results .zh-elements>div:nth-child(2){border-top:3px solid #a34f45}
+#zh-results .zh-elements>div:nth-child(3){border-top:3px solid #8c692f}
+#zh-results .zh-elements>div:nth-child(4){border-top:3px solid #686c72}
+#zh-results .zh-elements>div:nth-child(5){border-top:3px solid #4c657c}
+@media(max-width:350px){#zh-results .zh-pillars{gap:4px}#zh-results .zh-pillars strong{font-size:21px}}
+@media print{#zh-results .zh-pillars>div,#zh-results .zh-elements>div{background:white;box-shadow:none;color:#111}}
