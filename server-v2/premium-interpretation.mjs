@@ -93,7 +93,7 @@ function timeContext(chart,facts,year,month=null){
  if(month!==null&&(!m||facts.annual[0].year!==year))throw new Error('MONTH_OUT_OF_RANGE');
  const signals=[...transit(chart,d?.pillar,'decade:'+year),...transit(chart,y.pillar,'year:'+year),...transit(chart,m?.pillar,'month:'+year+':'+month)];
  return {year,month,decade:d?{fromYear:d.fromYear,toYear:d.toYear,pillar:d.pillar,stemGroup:TEN_GOD_GROUPS[d.stemGod],branchGroup:TEN_GOD_GROUPS[d.branchGod]}:null,
-  annual:{pillar:y.pillar,stemGroup:TEN_GOD_GROUPS[y.stemGod],branchGroup:TEN_GOD_GROUPS[y.branchGod]},
+  annual:{pillar:y.pillar,stage:y.stage,stemGod:y.stemGod,branchGod:y.branchGod,stemGroup:TEN_GOD_GROUPS[y.stemGod],branchGroup:TEN_GOD_GROUPS[y.branchGod]},
   monthly:m?{pillar:m.pillar,startMs:m.startMs,stemGroup:TEN_GOD_GROUPS[m.stemGod],branchGroup:TEN_GOD_GROUPS[m.branchGod]}:null,
   signals,tensions:tensions(signals)};
 }
@@ -101,7 +101,8 @@ export function analyzeNatal(chart,options={}){
  assertChart(chart);
  const facts=chartFacts(chart,{sex:chart.meta?.sex,birthYear:chart.meta?.birthYear,startYears:chart.meta?.startYears,...options});
  const str=strength(chart),signals=natalSignals(chart);
- return {model:MODEL_VERSION,coverage:{hourKnown:!!chart.hour,decadeKnown:!!facts.daeun,knownPositions:ownPositions(chart)},
+ const cycles=facts.daeun?.map(d=>{const signals=transit(chart,d.pillar,'decade:'+d.fromYear);return {...d,stemGroup:TEN_GOD_GROUPS[d.stemGod],branchGroup:TEN_GOD_GROUPS[d.branchGod],signals,tensions:tensions(signals)};})??null;
+ return {model:MODEL_VERSION,cycles,coverage:{hourKnown:!!chart.hour,decadeKnown:!!facts.daeun,knownPositions:ownPositions(chart)},
   strength:str,balance:balancing(str,chart.day.s),signals,tensions:tensions(signals),
   annual:facts.annual.map(y=>timeContext(chart,facts,y.year)),
   monthly:facts.monthly.map(m=>timeContext(chart,facts,facts.annual[0].year,m.index))};
