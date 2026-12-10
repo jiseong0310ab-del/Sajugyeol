@@ -52,7 +52,7 @@ test('D08 Chromium: baseline vs refinement layout, ads, free offer and paid read
     const chunks=[];for await(const c of req)chunks.push(c);
     const body=chunks.length?JSON.parse(Buffer.concat(chunks)):null;calls.push({p,body});
     let value,status=200;
-    if(p.endsWith('/config'))value={payments:{krw:true,usd:true},access:true,license:true,gumroad:{future:'https://example.test/future',relationships:'https://example.test/relationships','all-access':'https://example.test/all'}};
+    if(p.endsWith('/config'))value={payments:{krw:true,usd:true},access:true,license:true,chinesePayments:true,gumroad:{future:'https://example.test/future',relationships:'https://example.test/relationships','all-access':'https://example.test/all'}};
     else if(p.endsWith('/entitlements'))value={orders:owned?[order]:[]};
     else if(p.endsWith('/excerpt')){const e=paidExcerpt({...body,terms});value=e?{excerpt:e}:{error:'unavailable'};status=e?200:404}
     else if(p.endsWith('/more')){const e=freeExtras({...body,terms});value=e?{topic:body.topic,sections:e}:{error:'unavailable'};status=e?200:404}
