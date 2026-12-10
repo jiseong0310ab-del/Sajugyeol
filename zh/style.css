@@ -95,3 +95,18 @@
 #zh-results .zh-elements>div:nth-child(5){border-top:3px solid #4c657c}
 @media(max-width:350px){#zh-results .zh-pillars{gap:4px}#zh-results .zh-pillars strong{font-size:21px}}
 @media print{#zh-results .zh-pillars>div,#zh-results .zh-elements>div{background:white;box-shadow:none;color:#111}}
+
+/* DESIGN REFINEMENT D04: Chinese free reading, screen typography only. */
+@media screen{
+ #zh-results>h2{color:#263d37;font-weight:600;letter-spacing:.015em;line-height:1.4}
+ #zh-results>h3{color:#263d37;font:600 21px/1.5 var(--serif)}
+ #zh-results>p{font-size:16px;line-height:1.9;color:#4e5d54}
+ #zh-results article.zh-chapter{border-top:1px solid #d6cdbd;padding-top:14px}
+ #zh-results .zh-chapter h3{font:600 19px/1.5 var(--serif);color:#263d37}
+ #zh-results .zh-chapter h4{color:#263d37}
+ #zh-results .zh-body{font-size:16px;line-height:1.95;color:#202b27}
+ #zh-results .reading-note{color:#526159;line-height:1.7}
+ #zh-results .free-extras h5{font:600 19px/1.5 var(--serif);color:#263d37}
+ #zh-results .free-extras .extra-chapters li{border-radius:3px;background:#f1ece1;color:#263d37}
+ #zh-results .free-extras .extra-open{border-radius:4px;background:#263d37}
+}

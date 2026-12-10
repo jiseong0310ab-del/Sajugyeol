@@ -324,3 +324,44 @@ p,li{text-wrap:pretty}
  #result .pillar,#result .cycle-cell,#result .chart-disclosure{background:white;color:#111;box-shadow:none}
  #result .pillar small,#result .cycle-cell small{color:#222}
 }
+
+/* DESIGN REFINEMENT D04: free-reading editorial typography.
+   Screen only. Keep the reading wrapper and advertising containers unchanged. */
+@media screen{
+ #result>.eyebrow{color:#795d39;letter-spacing:.15em}
+ #result>h3{font:600 clamp(25px,4vw,32px)/1.35 var(--serif);color:#263d37}
+ #result .featured-reading>h4{font-weight:600;line-height:1.45;letter-spacing:-.025em;color:#263d37}
+ #result .featured-reading>.eyebrow{color:#795d39;letter-spacing:.13em}
+ #result .reading-opening{font-size:16px;line-height:1.9;color:#4e5d54}
+ #result .key-findings{border-color:#c9b99a;border-radius:5px;background:#fffcf6}
+ #result .key-findings>.eyebrow{color:#795d39;letter-spacing:.13em}
+ #result .key-conclusion{color:#263d37;font-weight:600;line-height:1.55;letter-spacing:-.018em}
+ #result .key-findings h5.key-title{color:#526159;font-weight:650}
+ #result .key-row{border-radius:3px;background:#f4f0e7;border:1px solid #e1d9c9}
+ #result .key-row:hover{background:#ede7da;border-color:#c9b99a}
+ #result .key-label{color:#526159;font-weight:600}
+ #result .key-plain{color:#202b27;font-size:15px;line-height:1.7}
+ #result .key-value{color:#795d39;font-size:12.5px;line-height:1.6}
+ #result .key-note{color:#526159}
+ #result .reading-chapter{border-top-style:solid;border-top-color:#d6cdbd}
+ #result .chapter-number{font-size:11px;color:#795d39;letter-spacing:.16em;font-variant-numeric:tabular-nums}
+ #result .reading-chapter h5,#result .reading-teaser h5{font:600 clamp(19px,3vw,23px)/1.5 var(--serif);color:#263d37;letter-spacing:-.015em}
+ #result .reading-body{font-size:17px;line-height:1.9;color:#202b27}
+ #result .portrait-card{background:#263d37;border-radius:5px}
+ #result .portrait-card:after{color:#ffffff0d}
+ #result .portrait-card .eyebrow{color:#e0c89e}
+ #result .portrait-card h5{font:600 20px/1.5 var(--serif);color:#fff8eb}
+ #result .portrait-card .reading-body{color:#ece7da;font-size:16px;line-height:1.9}
+ #result .evidence summary{color:#526159;font-size:12.5px}
+ #result .evidence p{color:#4e5d54;font-size:13px;line-height:1.7}
+ #result .reading-note{color:#526159}
+ #result .free-extras h5{font:600 19px/1.5 var(--serif);color:#263d37}
+ #result .free-extras .extra-chapters li{border-radius:3px;background:#f1ece1;color:#263d37}
+ #result .free-extras .extra-open{border-radius:4px;background:#263d37}
+}
+@media screen and (max-width:460px){
+ #result .reading-body{font-size:16px;line-height:1.9}
+ #result .reading-opening{font-size:15px}
+ #result .portrait-card .reading-body{font-size:15.5px}
+ #result .key-plain{font-size:14.5px}
+}
