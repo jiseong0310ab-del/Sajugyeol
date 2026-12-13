@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {paidCollection,paidExcerpt} from '../server-v2/premium-engine.mjs';
+import {fixJosa} from '../v2/content/ko/josa-fix.mjs';
 import {freeReading} from '../v2/reading-engine.mjs';
 import {friendChapters,familyChapters,businessChapters,twoLivesChapters} from '../server-v2/premium-social-ko.mjs';
 import {josa} from '../server-v2/premium-ko-grammar.mjs';
@@ -24,7 +25,7 @@ test('four social compatibility topics deliver independent chapters across 24 ca
    assert.equal(direct.length,9);
    assert.ok(direct.every(s=>s.body.length>=100&&s.evidence&&!/undefined|NaN|\bnull\b/.test(s.body)));
    for(const title of free.locked)assert.ok(t.sections.some(s=>s.title===title),id+' '+title);
-   for(const s of direct)assert.ok(t.sections.some(x=>x.title===s.title&&x.body===s.body),id+' '+s.title);
+   for(const s of direct)assert.ok(t.sections.some(x=>x.title===s.title&&x.body===fixJosa(s.body)),id+' '+s.title);
    const ex=paidExcerpt({topic:id,a,b,locale:'ko',terms}),body=t.sections.find(s=>s.title===ex.title).body;
    assert.ok(body.includes(ex.lead));assert.ok((ex.lead+ex.rest).length<=220);assert.ok((ex.lead+ex.rest).length<body.length);
   }
@@ -33,7 +34,7 @@ test('four social compatibility topics deliver independent chapters across 24 ca
 });
 test('scope limits, ten-year timeline and topic-specific partner assignment',()=>{
  const a=charts[0],b=charts[1],c=charts[2],r=paidCollection({collection:'relationships',a,b,locale:'ko',terms,partners:{family:c}});
- assert.ok(r.topics.find(t=>t.id==='family').sections.some(s=>s.body===familyChapters(a,c,terms)[0].body));
+ assert.ok(r.topics.find(t=>t.id==='family').sections.some(s=>s.body===fixJosa(familyChapters(a,c,terms)[0].body)));
  assert.match(twoLivesChapters(a,b,terms)[1].body,/현재 대운을 확정할 수 없습니다/);
  const timeline=twoLivesChapters(a,b,terms).find(s=>s.title==='함께 지나는 10년').body;
  assert.equal((timeline.match(/\d{4}년 · /g)||[]).length,10);

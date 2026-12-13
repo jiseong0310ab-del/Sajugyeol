@@ -445,3 +445,9 @@ p,li{text-wrap:pretty}
  #paid-reading .paid-topic .reading-body{white-space:pre-line;font-size:11pt;line-height:1.7;color:#111;orphans:3;widows:3}
  #paid-reading .paid-cover,#paid-reading .paid-subject{color:#333}
 }
+/* DESIGN REFINEMENT D09: sex choice before checkout, inside the purchase panel only. */
+#purchase-panel .sex-ask{margin:14px 0;padding:14px 16px;border:1px solid #b8c7b5;border-radius:6px;background:#f6f8f3}
+#purchase-panel .sex-ask h4{margin:0 0 6px}
+#purchase-panel .sex-ask-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+#purchase-panel .sex-ask-row strong{margin-right:4px}
+#purchase-panel .sex-ask-row .premium-toggle{padding-left:18px;padding-right:18px}

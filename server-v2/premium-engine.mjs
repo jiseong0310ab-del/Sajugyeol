@@ -1,6 +1,8 @@
 // Paid collection assembly (server-only; excluded from public assets).
 // A purchase unlocks one collection: every topic in it, for the submitted chart(s).
 import {freeReading,factsFor} from '../v2/reading-engine.mjs';
+import {fixJosa} from '../v2/content/ko/josa-fix.mjs';
+import {koExcerptHook,koSpecificFirst} from './excerpt-hooks-ko.mjs';
 import {partnerChapters} from './premium-partner-ko.mjs';
 import {marriageChapters,crushChapters} from './premium-romance-ko.mjs';
 import {friendChapters,familyChapters,businessChapters,twoLivesChapters} from './premium-social-ko.mjs';
@@ -50,7 +52,8 @@ function assemble({collection,a,b,locale,terms,partners=null}){
   const futureV3=locale==='ko'&&collection==='future'?KO_FUTURE_V3[q.id]:null;
   const premium=futureV3?futureV3(a,terms):renderV3?renderV3(a,pb,terms):paidSections(library,q.id,fa,fb,free.locked);
   const parts=[...free.sections.map(s=>[s,false]),...premium.map(s=>[s,true])];
-  for(const [section,paid] of parts){
+  for(let [section,paid] of parts){
+   if(locale==='ko'&&paid&&section.body){const fixed=fixJosa(section.body);if(fixed!==section.body)section={...section,body:fixed};}
    let body=section.body;
    const before=seen.get(body);
    if(before)body=library.crossReference(before.topic)+library.TOPIC_TIP[q.id];
@@ -99,10 +102,12 @@ export function paidExcerpt({topic,a,b=null,locale='ko',terms=null}){
  const paid=t.sections.map((s,i)=>({s,i})).filter(({s,i})=>i>=t.paidFrom&&s.body&&!opens.has(s.title));
  const own=paid.filter(({i})=>t.original.has(i)).map(x=>x.s),all=t.sections.filter((s,i)=>i>=t.paidFrom&&t.original.has(i)&&s.body);
  const chapters=own.length?own:paid.length?paid.map(x=>x.s):all;
+ // Korean: show a line only this chart produces (a month, a year, a luck period), when the chapter has one.
+ if(locale==='ko'){const hook=koExcerptHook(topic,chapters);if(hook)return {topic,...hook};}
  // Prefer the first chapter long enough to show its opening and still keep part of it sealed.
  const first=chapters.find(s=>s.body.includes('\n')||split(s.body).length>=3)||chapters[0];
  if(!first)return null;
- const sentences=split(first.body);
+ const sentences=locale==='ko'?koSpecificFirst(split(first.body)):split(first.body);
  if(!sentences.length)return null;
  // Never the whole chapter: a one-line chapter keeps at least its last sentence sealed, and a
  // one-sentence chapter shows only its first half.
@@ -126,5 +131,5 @@ export function freeExtras({topic,a,b=null,locale='ko',terms=null}){
  if(!free)return null;
  const fa=factsFor(a,terms),fb=pb?factsFor(pb,terms):null;
  const keep=new Set(paidLockedTitles(topic,free.locked,locale)),already=new Set(free.sections.map(s=>s.body));
- return paidSections(library,topic,fa,fb,free.locked).filter(s=>s.body&&!keep.has(s.title)&&!already.has(s.body)).map(({title,body,evidence})=>({title,body,evidence}));
+ return paidSections(library,topic,fa,fb,free.locked).filter(s=>s.body&&!keep.has(s.title)&&!already.has(s.body)).map(({title,body,evidence})=>({title,body:locale==='ko'?fixJosa(body):body,evidence}));
 }

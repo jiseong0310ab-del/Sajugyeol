@@ -441,6 +441,81 @@ const decadeLead=f=>decadeCounts(f)[0][0];
 const bigYears=f=>f.annual.filter(y=>y.hits.some(h=>h.type==='clash'||h.pos==='day'));
 const DECADE_LEAD={peer:'내 힘으로 서고 내 몫을 키우는 시기가 길게 이어진다는 뜻입니다. 독립과 경쟁의 기회가 잦으니 함께할 사람을 신중하게 고르십시오.',output:'재능과 아이디어를 밖으로 꺼내는 시기가 길게 이어진다는 뜻입니다. 이 10년에 만든 결과물이 당신의 이름이 됩니다.',wealth:'돈과 현실의 성과가 자주 눈앞에 나타나는 시기라는 뜻입니다. 들어올 때 지키는 계획을 세우면 10년 뒤의 재산이 달라집니다.',power:'책임과 역할이 커지는 시기가 길게 이어진다는 뜻입니다. 부담을 피하지 않고 받아들일수록 사회적 이름이 높아집니다.',resource:'배우고 채우는 시기가 길게 이어진다는 뜻입니다. 자격과 공부, 좋은 스승과의 인연이 이 10년의 가장 큰 재산이 됩니다.'};
 const LIFE_RISE=['차오르는 구간이 적은 대신 조용히 쌓는 시기가 길어, 늦게 꽃피우고 오래 피는 대기만성형 흐름입니다.','오르는 구간과 쉬어 가는 구간이 고르게 섞여 있어, 언제 밀고 언제 다질지 때를 고르는 것이 평생의 숙제입니다.','기운이 차오르는 구간이 많아, 평생 여러 번 크게 도약할 기회가 찾아오는 흐름입니다.'];
+// ── 2027년 풀이: 그 해의 십성(주제)과 未의 12운성(기운 단계)을 한 결론으로 묶습니다 ──
+// 두 갈래를 따로 쓰면 "채우는 해"와 "밀어붙이는 만큼 결과가 따라옵니다"처럼 서로 어긋나기 쉬워, 열다섯 조합을 하나씩 씁니다.
+const YEAR_BAND_KO={rising:'기운이 차오르는 단계',settling:'기운이 무르익어 거두어들이는 단계',seeding:'기운이 새로 싹을 틔우는 단계'};
+const YEAR_STAGE={
+ peer:{rising:'나를 세우는 해에 기운까지 차오르니, 독립이든 새 역할이든 내 이름을 건 일을 시작하기에 알맞습니다. 다만 힘이 넘치는 만큼 혼자 다 하려 들기 쉬우니, 돈이 걸린 일은 혼자 정하지 말고 믿는 한 사람의 의견을 꼭 들으십시오.',settling:'나를 세우는 해이지만 기운은 거두어들이는 단계라, 새 판을 크게 벌이기보다 지금 자리에서 내 몫과 권한을 분명히 하는 해입니다. 독립을 꿈꾼다면 올해는 준비를 마치는 해로 삼고, 실제 출발은 기반이 다져진 뒤로 잡으십시오.',seeding:'나를 세우는 해에 기운은 막 싹을 틔우는 단계라, 내 방식과 함께 갈 사람을 처음 정하는 해입니다. 당장 독립의 결과를 보려 하기보다 내가 지킬 원칙과 곁에 둘 사람을 고르는 데 힘을 쓰면, 2~3년 뒤 그것이 당신의 기반이 됩니다.'},
+ output:{rising:'꺼내 놓는 해에 기운까지 차오르니, 머릿속 계획을 실제 결과물로 내놓기에 가장 좋은 때입니다. 발표, 출시, 새 프로젝트처럼 나를 드러내는 일을 상반기에 시작하되, 말이 앞서지 않도록 약속은 지킬 수 있는 만큼만 하십시오.',settling:'꺼내 놓는 해이지만 기운은 거두어들이는 단계라, 새것을 여럿 벌이기보다 이미 만들어 둔 것을 다듬어 내놓는 해입니다. 미완성으로 남은 작업 하나를 골라 끝까지 완성해 보이면, 그것이 올해의 가장 큰 성과가 됩니다.',seeding:'꺼내 놓는 해에 기운은 막 싹을 틔우는 단계라, 완성된 결과보다 첫 시도를 보여 주는 해입니다. 작게 시험해 보고 반응을 살피는 일, 새 분야의 첫 작품을 내보이는 일이 올해에 맞고, 그 반응이 다음 해의 방향을 정해 줍니다.'},
+ wealth:{rising:'거두는 해에 기운까지 차오르니, 움직인 만큼 돈과 성과가 따라오는 해입니다. 연봉 협상, 새 거래, 사업 확장처럼 숫자가 걸린 일을 미루지 말되, 들어온 돈의 일부는 바로 묶어 두어야 이 해의 수확이 다음 해로 이어집니다.',settling:'거두는 해에 기운도 무르익은 단계라, 새로 벌이기보다 이미 뿌려 둔 것을 거둬들이는 해입니다. 받을 돈을 정리하고 흩어진 수입원을 하나로 모으는 일이 잘 풀리며, 무리한 확장보다 지키는 쪽이 결과가 큽니다.',seeding:'거두는 해이지만 기운은 막 싹을 틔우는 단계라, 큰 수확보다 새 수입의 통로를 여는 해입니다. 부업, 새 거래처, 새 기술처럼 앞으로 돈이 들어올 길을 하나 만들어 두면, 그 길에서 2~3년 뒤 본격적인 수확이 시작됩니다.'},
+ power:{rising:'책임이 커지는 해에 기운까지 차오르니, 승진이나 새 역할을 맡아도 감당할 힘이 있는 해입니다. 제안이 오면 사양하지 말고 받되, 일이 몰리는 만큼 잠과 쉬는 날은 일정표에 먼저 적어 두십시오.',settling:'책임이 커지는 해에 기운은 무르익은 단계라, 새 자리를 좇기보다 지금 맡은 역할을 노련하게 마무리하는 해입니다. 경험에서 나온 판단이 인정받는 해이니, 맡은 일의 결과를 기록으로 남겨 평판으로 바꾸십시오.',seeding:'책임이 커지는 해에 기운은 막 싹을 틔우는 단계라, 낯선 역할이 먼저 주어지고 실력이 뒤따라 자라는 해입니다. 처음에는 버겁게 느껴져도 배우면서 해내면 되니, 도움을 청할 사람을 미리 정해 두십시오.'},
+ resource:{rising:'채우는 해에 기운은 차오르는 단계라, 배운 것을 같은 해에 바로 써먹을 기회가 옵니다. 자격이나 공부를 시작하되 책상에만 머물지 말고, 배운 내용을 일이나 프로젝트에 곧장 적용하면 그해 안에 결과로 돌아옵니다.',settling:'채우는 해에 기운도 무르익은 단계라, 밖으로 나서기보다 안을 다지는 데 가장 좋은 해입니다. 미뤄 둔 공부, 서류, 계약을 마무리하고 몸과 생활을 정비하면, 이 해에 쌓은 것이 다음 상승기의 발판이 됩니다.',seeding:'채우는 해에 기운은 막 싹을 틔우는 단계라, 새로운 배움의 방향을 정하는 해입니다. 무엇을 배울지, 누구에게 배울지를 정하는 것만으로도 올해의 몫은 충분하고, 그 선택이 몇 해 뒤 당신의 무기가 됩니다.'}
+};
+const YEAR_THEME_PLAIN={peer:'나를 세우는',output:'재능을 꺼내 놓는',wealth:'돈과 성과를 거두는',power:'책임과 이름이 커지는',resource:'실력과 기반을 채우는'};
+const YEAR_BAND_HEAD={rising:'기운까지 차오르는 자리라 움직인 만큼 결과가 붙습니다',settling:'기운은 무르익은 자리라 새로 벌이기보다 거두고 다질 때 결과가 큽니다',seeding:'기운은 막 싹트는 자리라 당장의 결과보다 방향을 정할 때 다음 몇 해가 열립니다'};
+const DAEUN_TASK={peer:'내 힘으로 서는 일',output:'재능을 결과로 남기는 일',wealth:'현실의 성과를 쌓는 일',power:'책임과 이름을 키우는 일',resource:'실력과 기반을 채우는 일'};
+const POS_PLAIN={year:'가족과 뿌리의 자리',month:'일과 사회의 자리',day:'나와 배우자의 자리',hour:'자녀와 앞날의 자리'};
+const HIT_HEAD={clash:'충을 이뤄 자리와 관계가 움직이기 쉬운 해입니다.',harmony:'합을 이뤄 사람과 계약이 묶이기 쉬운 해입니다.',punishment:'형을 이뤄 말과 서류를 꼼꼼히 챙겨야 하는 해입니다.'};
+const stageName=i=>STAGE_LINE[STAGES[i]].split(' —')[0];
+const strongestHit=y=>['clash','harmony','punishment'].map(t=>[t,y.hits.filter(h=>h.type===t)]).find(([,l])=>l.length);
+const HIT_ORDER=['day','month','year','hour'];
+function annualHeadline(y,g,band){
+ const hit=strongestHit(y);
+ const pos=hit?hit[1].map(h=>h.pos).sort((a,b)=>HIT_ORDER.indexOf(a)-HIT_ORDER.indexOf(b))[0]:null;
+ return '2027년은 당신에게 '+YEAR_THEME_PLAIN[g]+' 해이고, '+YEAR_BAND_HEAD[band]+'.'+(hit?' 그해의 未가 당신의 '+POS_KO[pos]+'('+POS_PLAIN[pos]+')와 '+HIT_HEAD[hit[0]]:'');
+}
+function annualStage(f,y,g){
+ const band=BAND_OF(STAGES[y.stage]),cur=f.currentDaeun;
+ const daeun=cur?'지금 지나는 '+pillarLabel(cur.pillar)+' 대운('+cur.fromYear+'~'+cur.toYear+')의 중심 기운은 '+josa(GROUP_KO[groupOf(cur.stemGod)],'이라라')+', 올해의 일은 '+josa(DAEUN_TASK[groupOf(cur.stemGod)],'이라라')+'는 더 긴 숙제 위에서 펼쳐집니다.':'성별을 선택하면 지금 지나는 대운(10년 흐름)까지 함께 읽어, 올해가 어떤 긴 숙제 위에 놓였는지도 알려 드립니다.';
+ return '2027년의 지지 未는 일간 '+STEM[f.dayMaster.stem]+'('+STEM_HANJA[f.dayMaster.stem]+')에게 '+stageName(y.stage)+'의 자리, 곧 '+YEAR_BAND_KO[band]+'입니다. '+YEAR_STAGE[g][band]+' '+daeun;
+}
+// ── 10년·평생 풀이의 첫 줄 ──
+const DECADE_PLAIN={peer:'내 힘으로 서고 내 몫을 키우는 일',output:'재능을 꺼내 결과물로 남기는 일',wealth:'돈과 현실의 성과를 거두는 일',power:'책임과 역할을 키우는 일',resource:'배우고 실력을 채우는 일'};
+const RISING_STAGES=['장생','관대','건록','제왕'];
+const LIFE_SHAPE=['늦게 꽃피우고 오래 피는 대기만성형','오르막과 쉼이 고르게 섞인 흐름','여러 번 크게 도약하는 흐름'];
+const GROUP_PLAIN={peer:'"나 자신"의 힘',output:'표현하고 만드는 힘',wealth:'현실을 움직이는 힘',power:'책임과 명예의 힘',resource:'배움과 지혜의 힘'};
+function decadeHeadline(f){
+ const lead=decadeLead(f),cur=f.currentDaeun,change=(f.daeun||[]).find(d=>d.fromYear>=2028&&d.fromYear<=2036);
+ const head='앞으로 10년 당신에게 가장 자주 돌아오는 주제는 '+DECADE_PLAIN[lead]+'입니다.';
+ if(change)return head+' 그리고 '+change.fromYear+'년에 '+pillarLabel(change.pillar)+' 대운으로 넘어가며 큰 흐름이 한 번 바뀝니다.';
+ if(cur)return head+' 이 10년 동안 큰 대운의 방향은 바뀌지 않아, 한 방향으로 꾸준히 밀고 갈 수 있는 시기입니다.';
+ const n=bigYears(f).length;
+ return head+(n?' 열 해 가운데 당신의 명식이 크게 움직이는 해는 '+n+'번 있습니다.':' 열 해 내내 명식을 크게 흔드는 해 없이 고르게 흐릅니다.');
+}
+function lifetimeHeadline(f){
+ const d=f.daeun;
+ if(!d)return '당신의 평생을 관통하는 힘은 '+GROUP_PLAIN[f.tenGods.dominantGroup]+'입니다. 성별을 선택하면 그 위에 열 해 단위의 대운 흐름까지 이어서 읽어 드립니다.';
+ const rising=d.filter(x=>RISING_STAGES.includes(STAGES[x.stage])),shape=LIFE_SHAPE[Math.min(2,Math.floor(rising.length/2))];
+ const cur=f.currentDaeun,now=cur&&RISING_STAGES.includes(STAGES[cur.stage]),next=rising.find(x=>x.fromYear>(cur?cur.fromYear:2026));
+ return '당신의 평생은 '+shape+'입니다. '+(now?'지금 지나는 '+pillarLabel(cur.pillar)+' 대운('+cur.fromYear+'~'+cur.toYear+')이 바로 기운이 차오르는 구간입니다.':next?'다음으로 기운이 크게 차오르는 구간은 '+next.fromYear+'년에 시작하는 '+pillarLabel(next.pillar)+' 대운입니다.':'기운이 차오르는 구간은 이미 지나왔고, 남은 대운은 거둔 것을 다지고 나누는 흐름입니다.');
+}
+// ── 궁합 풀이의 첫 줄: 두 명식에서 가장 두드러진 사실 하나 ──
+const PAIR_HEAD_LEAD={partner:'연인으로 보면 상대는',couple:'부부로 보면 상대는',crush:'당신이 마음에 둔 사람은',friends:'친구로 보면 상대는',family:'가족으로 보면 상대는','business-partner':'사업 파트너로 보면 상대는','two-lives':'두 사람의 인생을 나란히 놓으면 상대는'};
+const VIEW_SHORT={peer:'당신과 생각의 리듬이 닮은 거울 같은 사람',output:'당신이 표현하고 돌보고 싶어지는 사람',wealth:'당신이 이끌고 곁에 두고 싶은 사람',power:'당신을 긴장시키고 단련시키는 사람',resource:'당신이 기대고 배우는 사람'};
+const PAIR_FACT={
+ stemHarmony:'일간끼리 서로 끌어당기는 천간합(天干合)으로 묶인',
+ dayharmony:'가장 가까운 자리(일지)가 합(合)으로 묶인',dayclash:'가장 가까운 자리(일지)가 충(沖)으로 부딪히며 서로를 깨우는',daypunishment:'가장 가까운 자리(일지)에 형(刑)이 걸려 서로를 다듬으려 드는',dayresentment:'가장 가까운 자리(일지)에 원진(怨嗔)이 닿아 서운함이 쌓이기 쉬운',
+ stemClash:'생각의 출발점이 정반대인 천간충(天干沖)으로 마주 선',
+ monthharmony:'생활의 리듬(월지)이 합으로 맞물리는',monthclash:'생활의 리듬(월지)이 정반대로 부딪히는',monthpunishment:'생활 습관(월지)을 서로 고쳐 주고 싶어지는',monthresentment:'생활 속 사소한 습관(월지)이 묘하게 신경 쓰이는',
+ yeartrine:'띠가 삼합(三合)으로 같은 방향을 보는',yearharmony:'띠가 육합(六合)으로 서로를 돕는',yearclash:'띠가 충(沖)으로 마주 보아 자라 온 환경이 다른',
+ same:'일간이 같은 글자라 반응까지 닮은',
+ none:'크게 부딪히지도 묶이지도 않아 담백하게 오래가는'
+};
+const PAIR_FACT_ORDER={couple:['day','month','stem','comp','year'],family:['day','year','stem','comp','month'],friends:['year','stem','day','comp','month'],'business-partner':['month','comp','stem','day','year']};
+function pairHeadline(topic,fa,fb,P){
+ const sp=stemPair(fa.dayMaster.stem,fb.dayMaster.stem);
+ const comp=fa.elements.missing.filter(e=>fb.elements.counts[['wood','fire','earth','metal','water'].indexOf(e)]>=2);
+ const pick={
+  stem:()=>sp==='harmony'?PAIR_FACT.stemHarmony:sp==='clash'?PAIR_FACT.stemClash:null,
+  day:()=>PAIR_FACT['day'+P.day]||null,
+  month:()=>PAIR_FACT['month'+P.month]||null,
+  year:()=>PAIR_FACT['year'+P.year]||null,
+  comp:()=>comp.length?'상대가 당신에게 비어 있는 '+comp.map(e=>ELEMENT_KO[e]).join('·')+' 기운을 채워 주는':null
+ };
+ const order=PAIR_FACT_ORDER[topic]||['stem','day','comp','month','year'];
+ const fact=order.map(k=>pick[k]()).find(Boolean)||(sp==='same'&&P.view!=='peer'?PAIR_FACT.same:PAIR_FACT.none);
+ return PAIR_HEAD_LEAD[topic]+' '+VIEW_SHORT[P.view]+'이고, 두 사람은 '+fact+' 사이입니다.';
+}
 // ── 주제별 무료 풀이 (3개 장 + 2027 미리보기 + 유료 장 제목) ─────────────
 const S=(title,body,evidence)=>({title,body,evidence});
 export const FREE={
@@ -505,7 +580,7 @@ export const FREE={
    'business-partner':[S('두 사람의 역할 분담',P.roles,'식상·재성·관성 비교 — 나 '+[fa,fb].map(x=>x.tenGods.groups.output+'·'+x.tenGods.groups.wealth+'·'+x.tenGods.groups.power).join(' / 상대 ')),monthSec,other(DM_WORK[fb.dayMaster.stem].replaceAll('당신','상대'),'상대가 일하는 방식')],
    'two-lives':[S('두 사람의 계절','당신은 '+SEASON_KO[fa.season]+', 상대는 '+SEASON_KO[fb.season]+'에 태어났습니다. '+(fa.season===fb.season?'같은 계절에 태어난 두 사람은 세상을 받아들이는 속도가 닮았습니다. 함께 있으면 편하지만, 같은 시기에 함께 지치기도 하니 서로의 쉼을 챙겨 주십시오. 기분이 오르내리는 리듬까지 비슷해, 좋을 때는 누구보다 신나게 함께하고 힘들 때는 함께 가라앉기 쉽습니다. 한 사람이 처질 때 다른 사람이 일부러 밝게 버텨 주는 약속을 해 두십시오.':'다른 계절에 태어난 두 사람은 같은 일도 다른 온도로 받아들입니다. 한 사람이 서두를 때 다른 사람은 기다리고, 한 사람이 지칠 때 다른 사람은 힘이 납니다. 그 차이를 불편함이 아니라 서로의 빈자리를 메우는 장치로 쓸 때, 두 사람은 혼자서는 볼 수 없던 풍경을 함께 보게 됩니다.'),'월지 '+BRANCH_CHAR[fa._chart.month.b]+' · '+BRANCH_CHAR[fb._chart.month.b]),viewSec,S('두 사람의 첫 글자','당신은 '+STEM_SHORT[fa.dayMaster.stem]+', 상대는 '+STEM_SHORT[fb.dayMaster.stem]+'입니다. '+PAIR_STEM[stemPair(fa.dayMaster.stem,fb.dayMaster.stem)],'일간 '+STEM_HANJA[fa.dayMaster.stem]+' · '+STEM_HANJA[fb.dayMaster.stem])]
   }[topic];
-  return {headline:ROLE_FRAME[topic],sections,
+  return {headline:pairHeadline(topic,fa,fb,P),sections,
    teaser:{title:'2027년, 두 사람의 기운',body:'2027년 정미년에 당신에게는 '+GROUP_KO[yearGroup(fa.annual[0])]+'의 기운이, 상대에게는 '+GROUP_KO[yearGroup(fb.annual[0])]+'의 기운이 들어옵니다. 같은 해를 서로 다른 계절로 지나는 두 사람은 한쪽이 바쁠 때 다른 쪽이 여유롭고, 한쪽이 흔들릴 때 다른 쪽이 버팀목이 되기도 합니다. 두 사람이 어디서 부딪히고 어디서 힘을 합칠지, 함께 지나는 다섯 해의 흐름은 심층 감정서에서 풀어 드립니다.',evidence:'2027 丁未 · 나 '+godLabel(fa.annual[0].stemGod)+' / 상대 '+godLabel(fb.annual[0].stemGod)},
    locked:PAIR_LOCKED[topic]};
  }])),
@@ -615,23 +690,23 @@ export const FREE={
  },
  // ── 미래와 운세 ──
  annual(f){
-  const y=f.annual[0],g=yearGroup(y),hits=y.hits.map(h=>josa(POS_KO[h.pos],'과와')+' '+{clash:'충',harmony:'합',punishment:'형'}[h.type]);
-  return {headline:'2027년 정미(丁未)년, 당신에게는 '+GROUP_KO[g]+'의 해가 옵니다.',
-   sections:[S('2027년의 큰 흐름',YEAR_THEME[g],'2027 丁未 · 천간 '+godLabel(y.stemGod)+' · 지지 '+godLabel(y.branchGod)),S('2027년 당신의 기운 단계',stageText(y.stage,'year'),'일간 '+STEM_CHAR[f.dayMaster.stem]+' · 未 12운성 '+STAGES[y.stage]),S('명식과 2027년의 만남',(hits.length?'2027년의 지지 未는 당신의 '+hits.join(', ')+'을 이룹니다. '+(y.hits.some(h=>h.type==='clash')?'움직임과 변화가 큰 해이니 큰 결정은 서두르지 말고 충분히 검토하십시오. 이사, 이직, 관계의 변화처럼 삶의 자리가 바뀌는 일이 생기기 쉬우나, 준비된 사람에게 충은 도약의 계기가 됩니다.':y.hits.some(h=>h.type==='harmony')?'인연과 협력이 맺어지는 해이니 사람을 만나는 자리를 늘리십시오. 계약, 동업, 연애처럼 무언가가 하나로 묶이는 일에 유리하며, 이 해에 맺은 인연이 오래 이어집니다.':'마찰을 조정하며 나아가는 해이니 말과 계약을 꼼꼼히 하십시오. 가까운 사람과의 사소한 의견 차이가 커지지 않도록, 서류와 약속은 글로 남기고 감정이 상했을 때는 하루 쉬어 말하는 것이 좋습니다.'):'2027년의 지지 未는 당신의 명식과 크게 부딪히거나 묶이지 않습니다. 외부의 큰 변화보다 내가 어떻게 쓰느냐에 따라 결과가 정해지는 해입니다. 바깥에서 기회가 저절로 굴러오기를 기다리기보다, 올해 꼭 이룰 목표 하나를 정하고 꾸준히 밀고 가는 사람에게 이 해는 조용하지만 확실한 성과를 남깁니다.')+(f.samjae.active?' '+SAMJAE_LINE[f.samjae.phase]:''),'未와의 관계: '+(hits.join(', ')||'없음')+' · 삼재: '+(SAMJAE_KO[f.samjae.phase]||'해당 없음'))],
+  const y=f.annual[0],g=yearGroup(y),hits=y.hits.map(h=>josa(POS_KO[h.pos]+'('+POS_PLAIN[h.pos]+')','과와')+' '+{clash:'충',harmony:'합',punishment:'형'}[h.type]);
+  return {headline:annualHeadline(y,g,BAND_OF(STAGES[y.stage])),
+   sections:[S('2027년의 큰 흐름',YEAR_THEME[g],'2027 丁未 · 천간 '+godLabel(y.stemGod)+' · 지지 '+godLabel(y.branchGod)),S('2027년 당신의 기운 단계',annualStage(f,y,g),'일간 '+STEM_CHAR[f.dayMaster.stem]+' · 未 12운성 '+STAGES[y.stage]),S('명식과 2027년의 만남',(hits.length?'2027년의 지지 未는 당신의 '+hits.join(', ')+'을 이룹니다. '+(y.hits.some(h=>h.type==='clash')?'움직임과 변화가 큰 해이니 큰 결정은 서두르지 말고 충분히 검토하십시오. 이사, 이직, 관계의 변화처럼 삶의 자리가 바뀌는 일이 생기기 쉬우나, 준비된 사람에게 충은 도약의 계기가 됩니다.':y.hits.some(h=>h.type==='harmony')?'인연과 협력이 맺어지는 해이니 사람을 만나는 자리를 늘리십시오. 계약, 동업, 연애처럼 무언가가 하나로 묶이는 일에 유리하며, 이 해에 맺은 인연이 오래 이어집니다.':'마찰을 조정하며 나아가는 해이니 말과 계약을 꼼꼼히 하십시오. 가까운 사람과의 사소한 의견 차이가 커지지 않도록, 서류와 약속은 글로 남기고 감정이 상했을 때는 하루 쉬어 말하는 것이 좋습니다.'):'2027년의 지지 未는 당신의 명식과 크게 부딪히거나 묶이지 않습니다. 외부의 큰 변화보다 내가 어떻게 쓰느냐에 따라 결과가 정해지는 해입니다. 바깥에서 기회가 저절로 굴러오기를 기다리기보다, 올해 꼭 이룰 목표 하나를 정하고 꾸준히 밀고 가는 사람에게 이 해는 조용하지만 확실한 성과를 남깁니다.')+(f.samjae.active?' '+SAMJAE_LINE[f.samjae.phase]:''),'未와의 관계: '+(hits.join(', ')||'없음')+' · 삼재: '+(SAMJAE_KO[f.samjae.phase]||'해당 없음'))],
    teaser:{title:'2027년 열두 달',body:'2027년은 입춘(2월 4일경)에 시작해 이듬해 소한까지 열두 달이 저마다 다른 기운으로 흐릅니다. 같은 해라도 어떤 달은 당신의 명식과 합을 이루어 일이 술술 풀리고, 어떤 달은 충을 이루어 계획이 흔들립니다. 계약과 이동에 좋은 달, 사람을 만나기 좋은 달, 몸을 아끼고 쉬어야 할 달이 언제인지, 달마다의 풀이는 심층 감정서에서 열립니다.',evidence:'壬寅월 ~ 癸丑월'},
    locked:['2027년 열두 달 풀이','좋은 달 3개, 조심할 달 3개','2027년 도사의 처방']};
  },
  decade(f){
   const names=f.annual.map(y=>y.year+' '+pillarLabel(y.pillar)).join(' · ');
   const cur=f.currentDaeun;
-  return {headline:'앞으로의 10년, 당신은 어떤 계절을 지나게 될까요?',
+  return {headline:decadeHeadline(f),
    sections:[S('지금 당신이 서 있는 대운',cur?'지금 당신은 '+pillarLabel(cur.pillar)+' 대운('+cur.fromYear+'~'+cur.toYear+')을 지나고 있습니다. 이 대운의 중심 기운은 '+GROUP_KO[groupOf(cur.stemGod)]+'입니다. '+GROUP_LIFE[groupOf(cur.stemGod)].split('. ').slice(1).join('. '):'성별을 선택하지 않아 대운(10년 단위의 큰 흐름)은 계산하지 않았습니다. 대운은 전통적으로 성별과 태어난 해의 음양으로 흐르는 방향이 정해지기 때문입니다. 대신 해마다 바뀌는 세운만으로도 앞으로 10년의 큰 그림은 보입니다. 2027년부터 2036년까지 가장 자주 찾아오는 기운은 '+GROUP_KO[decadeLead(f)]+'이며, '+DECADE_LEAD[decadeLead(f)]+' 출생정보에서 성별을 선택하면 지금 당신이 어느 대운에 서 있는지까지 읽어 드립니다.',cur?'대운 '+pillarLabel(cur.pillar)+' · '+godLabel(cur.stemGod):'대운 미계산'),S('10년 동안의 기운 분포',(()=>{const top=decadeCounts(f);return '2027년부터 2036년까지 열 해의 천간과 지지를 함께 펼치면 '+top.map(([g,n])=>GROUP_KO[g]+' '+n+'번').join(', ')+'이 들어옵니다. 가장 많이 돌아오는 '+GROUP_KO[top[0][0]]+'의 기운이 이 10년의 주제입니다. '+{peer:'나를 세우고 독립하는 일이 10년의 화두가 됩니다.',output:'표현하고 만들고 시작하는 일이 10년의 화두가 됩니다.',wealth:'돈과 기회를 거두는 일이 10년의 화두가 됩니다.',power:'책임과 명예를 쌓는 일이 10년의 화두가 됩니다.',resource:'배우고 채우며 내공을 쌓는 일이 10년의 화두가 됩니다.'}[top[0][0]];})(),'세운 2027~2036의 천간 십성'),S('10년의 간지',names+'. 이 열 해가 당신의 명식과 만날 때 어떤 일이 열리고 닫히는지, 해마다의 풀이가 심층 감정서에 담겨 있습니다.','세운 2027~2036')],
    teaser:{title:'10년 중 가장 큰 해',body:'열 해 가운데 당신의 명식이 크게 움직이는 해(명식과 충을 이루거나 일주가 직접 움직이는 해)는 '+bigYears(f).length+'번 있습니다. 일주와 합을 이루는 해에는 인연과 기회가 묶이고, 충을 이루는 해에는 자리와 관계가 움직입니다. 그해가 언제이고, 각각의 해에 무엇을 시작하고 무엇을 지켜야 하는지는 심층 감정서에서 해마다 나누어 알려 드립니다.',evidence:'2027~2036 중 충 또는 일지와 만나는 해 '+bigYears(f).length+'번'},
    locked:['2027~2036 해마다의 풀이','대운이 바뀌는 순간','10년을 준비하는 처방']};
  },
  lifetime(f){
   const d=f.daeun;
-  return {headline:'평생의 운은 열 해씩 바뀌는 대운의 강물 위에 흐릅니다.',
+  return {headline:lifetimeHeadline(f),
    sections:[S('대운의 흐름',d?'당신의 대운은 '+d[0].age+'세 무렵 '+pillarLabel(d[0].pillar)+' 대운으로 시작해 열 해마다 계절을 바꿉니다. 아홉 번의 대운 가운데 기운이 차오르는 구간(장생·관대·건록·제왕)은 '+d.filter(x=>['장생','관대','건록','제왕'].includes(STAGES[x.stage])).length+'번 있습니다. '+LIFE_RISE[Math.min(2,Math.floor(d.filter(x=>['장생','관대','건록','제왕'].includes(STAGES[x.stage])).length/2))]+(f.currentDaeun?' 지금은 '+pillarLabel(f.currentDaeun.pillar)+' 대운('+f.currentDaeun.fromYear+'~'+f.currentDaeun.toYear+')을 지나고 있습니다.':''):'성별을 선택하지 않아 대운을 계산하지 않았습니다. 대운은 전통적으로 성별과 태어난 해의 음양으로 순행·역행이 정해지기 때문입니다. 대신 평생을 관통하는 기질과 중심 기운은 대운 없이도 분명하게 읽히니, 아래 두 장이 당신 평생의 뼈대입니다. 성별을 선택하면 그 뼈대 위에 열 해 단위의 흐름까지 펼쳐 드립니다.',d?'대운 시작 '+d[0].age+'세 · '+pillarLabel(d[0].pillar):'대운 미계산'),S('평생을 관통하는 기질',DM_CORE[f.dayMaster.stem],dmEvidence(f)),S('평생의 중심 기운',GROUP_LIFE[f.tenGods.dominantGroup],'가장 강한 기운 '+GROUP_KO[f.tenGods.dominantGroup])],
    teaser:teaser2027(f,''),locked:['아홉 대운 전체 풀이','인생의 정점과 쉬어 갈 구간','평생의 운을 쓰는 처방']};
  }

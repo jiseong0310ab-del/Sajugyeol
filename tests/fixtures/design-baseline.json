@@ -588,6 +588,10 @@
       "sha": "771364ab3398806db7dc5a12e109e295ccd3102f"
     },
     {
+      "path": "server-v2/excerpt-hooks-ko.mjs",
+      "sha": "9e12a6d2e994a471033f9fa20afa49c0e7ff150e"
+    },
+    {
       "path": "server-v2/love-report.mjs",
       "sha": "db9cfac06660825ab41619be281ef348bed7c1c5"
     },
@@ -609,7 +613,7 @@
     },
     {
       "path": "server-v2/premium-engine.mjs",
-      "sha": "6ac39b62af28c5f9ad09e06cd2d177e20c10b5bb"
+      "sha": "5c5bac3518bdc11090933c07382494c49750f906"
     },
     {
       "path": "server-v2/premium-interpretation.mjs",
@@ -700,6 +704,10 @@
       "sha": "e1147d079fa2c172a427337a10deeb26c0e31b99"
     },
     {
+      "path": "tests/free-reading-fix.test.mjs",
+      "sha": "10bc79cbfc7e7feff9fc7780b7e21742b2773ee5"
+    },
+    {
       "path": "tests/global-birthplace-ux.test.mjs",
       "sha": "a72f44bf2e8caa8e04b86875c2680fe9fd20dd7f"
     },
@@ -757,15 +765,15 @@
     },
     {
       "path": "tests/premium-v3-partner.test.mjs",
-      "sha": "e8145f670d0f074ac39716672addd74cd43974f6"
+      "sha": "e2f65467b76b240b5c8a0143ef66076d0cd5fe7f"
     },
     {
       "path": "tests/premium-v3-romance.test.mjs",
-      "sha": "9be3b2cfaefdcbde2f6dcf2d2f780227079bd10f"
+      "sha": "d430b882c20192e505d4a644899faf9ee736306a"
     },
     {
       "path": "tests/premium-v3-social.test.mjs",
-      "sha": "c54844a7ed9e0c02b794acec41517ce69d53264c"
+      "sha": "5d3f28638489f2d0d6ce9e7daa0a1fa1dabdce82"
     },
     {
       "path": "tests/preview-config.test.mjs",
@@ -869,7 +877,7 @@
     },
     {
       "path": "v2/app.mjs",
-      "sha": "8078fe6df2eb93b5d88e7102dd597eace7731856"
+      "sha": "24e596f4a9800d37cdde5c5e00f77defb805b0b3"
     },
     {
       "path": "v2/catalog.mjs",
@@ -905,11 +913,15 @@
     },
     {
       "path": "v2/content/ko/free.mjs",
-      "sha": "ca0948e80ac573eb3eb7190bc621368b29814983"
+      "sha": "58b65f256439ee9d2766ebe425cedf874e1ec046"
     },
     {
       "path": "v2/content/ko/ilju.mjs",
       "sha": "0c8406bd42bdae73609fc5fb377c0a2b98f074ae"
+    },
+    {
+      "path": "v2/content/ko/josa-fix.mjs",
+      "sha": "adfeaaee89029dc9d3cbde5a40715236adbf9b89"
     },
     {
       "path": "v2/content/zh/catalog.mjs",
@@ -937,7 +949,7 @@
     },
     {
       "path": "v2/reading-engine.mjs",
-      "sha": "04d318193e3a5c4a8a85a7c1fda53960e4a6c458"
+      "sha": "a568ad4c5111b0d6ff3bc24da09de9248da7a324"
     },
     {
       "path": "v2/reading-insight.mjs",

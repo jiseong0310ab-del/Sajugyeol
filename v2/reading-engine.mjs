@@ -1,6 +1,7 @@
 // Free reading assembly (public). Paid sections are assembled server-side in server-v2/premium-engine.mjs.
 import {chartFacts} from './saju-core.mjs';
 import * as KO from './content/ko/free.mjs';
+import {fixJosaDeep} from './content/ko/josa-fix.mjs';
 import * as EN from './content/en/free.mjs';
 import * as JA from './content/ja/free.mjs';
 import {HANS,HANT} from './content/zh/free.mjs';
@@ -50,5 +51,7 @@ export function freeReading({topic,a,b=null,locale='ko',terms=null}){
  if(!out)return null;
  const collection=COLLECTION_OF[topic];
  const lib=LIBRARIES[locale],portraits=[lib.portrait?.(a.day,false),b?lib.portrait?.(b.day,true):null].filter(Boolean);
- return {locale,topic,collection,opening:lib.opening(fa,collection),portraits,...out,findings:findingsOf(out,locale)};
+ const result={locale,topic,collection,opening:lib.opening(fa,collection),portraits,...out,findings:findingsOf(out,locale)};
+ // Korean templates attach fixed particles to some terms; correct them to the noun's final consonant.
+ return locale==='ko'?fixJosaDeep(result):result;
 }

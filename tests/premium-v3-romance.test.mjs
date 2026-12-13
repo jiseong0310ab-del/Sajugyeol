@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {paidCollection,paidExcerpt} from '../server-v2/premium-engine.mjs';
+import {fixJosa} from '../v2/content/ko/josa-fix.mjs';
 import {freeReading} from '../v2/reading-engine.mjs';
 import {partnerChapters} from '../server-v2/premium-partner-ko.mjs';
 import {marriageChapters,crushChapters} from '../server-v2/premium-romance-ko.mjs';
@@ -24,7 +25,7 @@ test('romance products generate distinct chapter sets for 24 real calculated pai
    assert.ok(direct.length>=(id==='partner'?10:id==='couple'?8:7));
    assert.ok(direct.every(s=>s.body.length>=100&&s.evidence&&!bad.test(s.body)));
    for(const title of free.locked)assert.ok(topic.sections.some(s=>s.title===title),id+' '+title);
-   for(const s of direct)assert.ok(topic.sections.some(x=>x.title===s.title&&x.body===s.body),id+' '+s.title);
+   for(const s of direct)assert.ok(topic.sections.some(x=>x.title===s.title&&x.body===fixJosa(s.body)),id+' '+s.title);
    const x=paidExcerpt({topic:id,a,b,locale:'ko',terms}),s=topic.sections.find(s=>s.title===x.title);
    assert.ok(s.body.includes(x.lead));assert.ok((x.lead+x.rest).length<=220);
    assert.ok(x.lead.length+x.rest.length<s.body.length);
@@ -46,7 +47,7 @@ test('topic overrides independently alter marriage and crush outputs',()=>{
  const r=paidCollection({collection:'relationships',a,b,locale:'ko',terms,partners:{couple:c,crush:d}});
  for(const [id,other] of [['couple',c],['crush',d]]){
   const direct=map[id](a,other,terms);
-  assert.ok(r.topics.find(t=>t.id===id).sections.some(s=>s.body===direct[0].body));
+  assert.ok(r.topics.find(t=>t.id===id).sections.some(s=>s.body===fixJosa(direct[0].body)));
  }
 });
 test('sample diagnostic: actual generated chapter counts and character lengths',()=>{

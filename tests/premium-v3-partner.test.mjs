@@ -4,6 +4,7 @@ import {analyzePair} from '../server-v2/premium-interpretation.mjs';
 import {prioritizePair,planPartner} from '../server-v2/premium-planner.mjs';
 import {partnerChapters} from '../server-v2/premium-partner-ko.mjs';
 import {paidCollection,paidExcerpt} from '../server-v2/premium-engine.mjs';
+import {fixJosa} from '../v2/content/ko/josa-fix.mjs';
 import {freeReading} from '../v2/reading-engine.mjs';
 const a={year:{s:0,b:0},month:{s:2,b:2},day:{s:0,b:0},hour:{s:8,b:0},meta:{sex:'male',birthYear:1984,startYears:4}};
 const b={year:{s:6,b:6},month:{s:5,b:1},day:{s:0,b:0},hour:null};
@@ -30,7 +31,7 @@ test('actual paid collection delivers all promised titles and excerpt matches',(
  const topic=result.topics.find(t=>t.id==='partner');
  const free=freeReading({topic:'partner',a,b,locale:'ko'});
  for(const title of [...titles,...free.locked])assert.ok(topic.sections.some(s=>s.title===title),title);
- for(const section of partnerChapters(a,b))assert.ok(topic.sections.some(s=>s.title===section.title&&s.body===section.body),section.title);
+ for(const section of partnerChapters(a,b))assert.ok(topic.sections.some(s=>s.title===section.title&&s.body===fixJosa(section.body)),section.title);
  const excerpt=paidExcerpt({topic:'partner',a,b,locale:'ko'});
  assert.ok(topic.sections.find(s=>s.title===excerpt.title).body.includes(excerpt.lead));
  assert.ok((excerpt.lead+excerpt.rest).length<=220);
