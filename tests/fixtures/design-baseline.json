@@ -36,6 +36,58 @@
       "sha": "fb97ffdaf49e6cf74220775913ed43bfe844c697"
     },
     {
+      "path": "2027/dog/index.html",
+      "sha": "2d187e6263fc6f23f0f70e48fc431d9dccbd3e56"
+    },
+    {
+      "path": "2027/dragon/index.html",
+      "sha": "04f8f5f5fb682ac2c25798a59254fcba43ee0a2c"
+    },
+    {
+      "path": "2027/horse/index.html",
+      "sha": "d2e00fdeed8a83df2440146cd940a694ed7629c0"
+    },
+    {
+      "path": "2027/index.html",
+      "sha": "a346897acc9a160df525ee71606df8a415e73ed2"
+    },
+    {
+      "path": "2027/monkey/index.html",
+      "sha": "c7d7ebe48b8b4ec87a1f1a72f8f581fcb4d20ad2"
+    },
+    {
+      "path": "2027/ox/index.html",
+      "sha": "199221a9c639dbea853c0ed15b75925a867616b7"
+    },
+    {
+      "path": "2027/pig/index.html",
+      "sha": "6fadd2b8041378130676759e3d08c04799544b1d"
+    },
+    {
+      "path": "2027/rabbit/index.html",
+      "sha": "fecaef2892337edbd06484c0cfca1cd917e5458d"
+    },
+    {
+      "path": "2027/rat/index.html",
+      "sha": "2bcbb14ec079605f86936cbc28fbe9d841e9f591"
+    },
+    {
+      "path": "2027/rooster/index.html",
+      "sha": "a1292e4d74cbe1e616b08002c488bf5379388b7c"
+    },
+    {
+      "path": "2027/sheep/index.html",
+      "sha": "4d5be6038f47fbd8ad18dc016ffed0a1c9545b00"
+    },
+    {
+      "path": "2027/snake/index.html",
+      "sha": "4449bc41831a2abba9cb39a81d746cea2fd91222"
+    },
+    {
+      "path": "2027/tiger/index.html",
+      "sha": "fa329e2eb5cbc552973f5825345e0ef1a94c7ffa"
+    },
+    {
       "path": "GLOBAL_LAUNCH_PLAN.md",
       "sha": "26a594eef00be149a1015bf10f44093cd76ab704"
     },
@@ -266,6 +318,58 @@
     {
       "path": "google4c25c28936d41843.html",
       "sha": "63fc64af7915f8f267eecf872c7b6f995f322d93"
+    },
+    {
+      "path": "gunghap/dog/index.html",
+      "sha": "b8e68c299bf6173e77621277220744912a542381"
+    },
+    {
+      "path": "gunghap/dragon/index.html",
+      "sha": "5914d24b63f806adbe9b90d15c847990c9e1deee"
+    },
+    {
+      "path": "gunghap/horse/index.html",
+      "sha": "4585d16bd8f46044b771e65e518dc5c2c192fd95"
+    },
+    {
+      "path": "gunghap/index.html",
+      "sha": "6fcc26ba39ca891f918c3c8e4c3ada7ec682e98c"
+    },
+    {
+      "path": "gunghap/monkey/index.html",
+      "sha": "f5c473e3afc16ce985293deab56a89ad69f0e12e"
+    },
+    {
+      "path": "gunghap/ox/index.html",
+      "sha": "812f7ad41ebc1bf5aad6682912d029658cda13c2"
+    },
+    {
+      "path": "gunghap/pig/index.html",
+      "sha": "ca30363dbbe4c5e1811570e3e804ab217296927f"
+    },
+    {
+      "path": "gunghap/rabbit/index.html",
+      "sha": "b6f90e99420926c07253e82468d059651bfc6eb6"
+    },
+    {
+      "path": "gunghap/rat/index.html",
+      "sha": "9206fb0d59fe69ab7ad734790b3b5e272d9202a5"
+    },
+    {
+      "path": "gunghap/rooster/index.html",
+      "sha": "373a3e99f6c1f278b05e7f695c78577575e66cb3"
+    },
+    {
+      "path": "gunghap/sheep/index.html",
+      "sha": "e743304ff8866010c8187123f0847587d8aaa1ad"
+    },
+    {
+      "path": "gunghap/snake/index.html",
+      "sha": "13aa4e6eaa62bdcb39caaafb82af6159de0aa8e8"
+    },
+    {
+      "path": "gunghap/tiger/index.html",
+      "sha": "6b3a41c9a8b8eafccc294b779fe8aa6b2d1e1f80"
     },
     {
       "path": "index.html",
@@ -541,11 +645,19 @@
     },
     {
       "path": "robots.txt",
-      "sha": "3a7992c0c647a4899d3a31041aa624a7723ba6cf"
+      "sha": "425b9bffe5eeaae4ee596bae69b9b20c1511270a"
     },
     {
       "path": "schema.sql",
       "sha": "0d27202ce7dfca0dc669e73b688a3da9442ecf68"
+    },
+    {
+      "path": "scripts/seo-ddi-content.mjs",
+      "sha": "098c57f861ecfce7810e4d7453280b5351d2998b"
+    },
+    {
+      "path": "scripts/seo-ddi.mjs",
+      "sha": "75397353fa67414f449ace972832edc5b63b2e91"
     },
     {
       "path": "scripts/seo-intros.mjs",
@@ -690,6 +802,10 @@
     {
       "path": "share/wealth.png",
       "sha": "3a2516c92f35fb58e97103164e7f0c3d9a1e9e42"
+    },
+    {
+      "path": "sitemap-ddi.xml",
+      "sha": "d714d3e511a39df36ac8374d1bf470eb669a2f1a"
     },
     {
       "path": "sitemap.xml",
