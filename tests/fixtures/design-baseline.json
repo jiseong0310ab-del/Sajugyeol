@@ -849,7 +849,7 @@
     },
     {
       "path": "tests/operations-hardening.test.mjs",
-      "sha": "a801fc076db4fd4468765bba926b1d37b65ae8ee"
+      "sha": "96f736d5d6431b316a320af86dc4054fe378fdb1"
     },
     {
       "path": "tests/personal-content-14cases.test.mjs",
@@ -1077,7 +1077,7 @@
     },
     {
       "path": "wrangler.jsonc",
-      "sha": "1d6bc9e96e842633c656502fef0af7e0930ce371"
+      "sha": "a869d59bcec7b81e11688689075081df939ebd43"
     },
     {
       "path": "zh-tw/index.html",

@@ -36,6 +36,9 @@
       }
     }
   ],
+  "triggers": {
+    "crons": []
+  },
   "previews": {
     "vars": {
       "ENABLE_PAYMENTS": "false",

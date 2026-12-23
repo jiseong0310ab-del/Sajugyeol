@@ -24,5 +24,5 @@ test('wrangler keeps the per-IP limiter for the upcoming v2 checkout and has no 
  const config=JSON.parse(readFileSync(new URL('../wrangler.jsonc',import.meta.url),'utf8'));
  const limiter=config.ratelimits.find(x=>x.name==='CHECKOUT_LIMITER');
  assert.ok(limiter&&[10,60].includes(limiter.simple.period)&&/^\d+$/.test(limiter.namespace_id));
- assert.equal(config.triggers,undefined,'v1 orders are kept, not purged');
+ assert.deepEqual(config.triggers,{crons:[]},'v1 orders are kept, not purged; the empty list removes the old deployed cron');
 });
